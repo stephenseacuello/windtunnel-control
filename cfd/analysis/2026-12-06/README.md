@@ -7,11 +7,14 @@ static rotor; the rotor Ks sweep was dropped because the rotor gain is mesh-depe
 
 ```
 nice -n 10 python3 cfd/analysis/2026-12-06/src/b2_effects.py    # seconds; after cfd/hpc/pull_results.py
+for c in cfd/rotor2d/runs/*_surf; do python3 cfd/post/rotor_surface.py "$c"; done   # the four surface runs
+nice -n 10 python3 cfd/analysis/2026-12-06/src/b2_rotor_surface.py                  # J3, then the report
 ```
 
 | Script | Reads (read only) | Writes |
 |---|---|---|
 | `b2_effects.py` | `cfd/stage2/results/stage2_polars.csv`, `cfd/section2d/results/section_polars.csv`, `cfd/rotor2d/results/rotor_static.csv` | `out/b2_wf_sweep.csv`, `out/b2_tex_levels.csv`, `out/b2_ks_equivalent.csv`, `out/b2_timestep.csv`, `out/b2_static_rotor.csv`, `out/b2_check.csv` |
+| `b2_rotor_surface.py` | `cfd/rotor2d/runs/<case>/surface_phase.csv` of the four surface runs (`priorityG_mechanisms.txt`, surf=1; made by `cfd/post/rotor_surface.py`) | `out/b2_rotor_surface.csv` (azimuth bin: leading tip, face-mean Cp with 2u, reversed-flow fraction of each long face), `out/b2_rotor_surface_sectors.csv` (Ks 0, Ks 400 and the change by sector), `fig/b2_rotor_surface.png/.pdf` |
 
 It runs on whatever rows exist, so it can be run while B2 is still going; the report prints "pending" for
 anything missing.
@@ -27,6 +30,10 @@ anything missing.
   smallest steps when they halve and change monotonically; otherwise the note says why not.
 - **Static rotor**: the mean over θ 0–105° at 15° is one blade-passage period (three blades), the
   quasi-steady mean.
+- **Reversed-flow fraction** (J3): the share of a long face's length where the wall shear has the sign
+  opposite to flow from the leading tip (the tip nearer the stagnation point, from the largest Cp). It
+  summarises separation through the turn; it is not a separation point. Tested on the 15 Nov smoke run
+  (`runs/_smoke_surf_A_coarse_lam0.10_Ks0`, one revolution, blade 1: `--blade 1 --case ...`).
 
 ## Checks (`out/b2_check.csv`)
 - The rough-wall drag changes at α 90 and 180, Ks 50–400, reproduce `../2026-10-15/out/roughness_wf_effects.csv`.
