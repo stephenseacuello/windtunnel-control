@@ -373,3 +373,83 @@
 [render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_rot_U23.0_lam0.100_SST_fine_Ks400_senseCCW_rev60a55/fields)
 [record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_rot_U23.0_lam0.100_SST_fine_Ks400_senseCCW_rev60a55 : 4.36 MB, 37 files
 
+=== 2026-12-06 23:07:56 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th000.0_SST_medium_Ks0
+[record] A_sta_U23.0_th000.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th000.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th000.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th000.0_SST_medium_Ks0 : 3.40 MB, 36 files
+
+=== 2026-12-06 23:08:09 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th000.0_SST_medium_Ks400
+[record] A_sta_U23.0_th000.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th000.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th000.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th000.0_SST_medium_Ks400 : 3.34 MB, 36 files
+
+=== 2026-12-06 23:08:19 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th015.0_SST_medium_Ks0
+[record] A_sta_U23.0_th015.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th015.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th015.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th015.0_SST_medium_Ks0 : 3.34 MB, 36 files
+
+=== 2026-12-06 23:08:29 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th015.0_SST_medium_Ks400
+[record] A_sta_U23.0_th015.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th015.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th015.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th015.0_SST_medium_Ks400 : 3.35 MB, 36 files
+
+=== 2026-12-06 23:08:40 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th030.0_SST_medium_Ks0
+[record] A_sta_U23.0_th030.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th030.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th030.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th030.0_SST_medium_Ks0 : 3.30 MB, 36 files
+
+=== 2026-12-06 23:08:50 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th030.0_SST_medium_Ks400
+[record] A_sta_U23.0_th030.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th030.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th030.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th030.0_SST_medium_Ks400 : 3.27 MB, 36 files
+
+=== 2026-12-06 23:08:59 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th045.0_SST_medium_Ks0
+[record] A_sta_U23.0_th045.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th045.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th045.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th045.0_SST_medium_Ks0 : 3.21 MB, 36 files
+
+=== 2026-12-06 23:09:09 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th045.0_SST_medium_Ks400
+[record] A_sta_U23.0_th045.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th045.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th045.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th045.0_SST_medium_Ks400 : 3.27 MB, 36 files
+
+=== 2026-12-06 23:09:19 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th060.0_SST_medium_Ks0
+[record] A_sta_U23.0_th060.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th060.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th060.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th060.0_SST_medium_Ks0 : 3.23 MB, 36 files
+
+=== 2026-12-06 23:09:29 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th060.0_SST_medium_Ks400
+[record] A_sta_U23.0_th060.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th060.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th060.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th060.0_SST_medium_Ks400 : 3.22 MB, 36 files
+
+=== 2026-12-06 23:09:39 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th075.0_SST_medium_Ks0
+[record] A_sta_U23.0_th075.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th075.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th075.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th075.0_SST_medium_Ks0 : 3.39 MB, 36 files
+
+=== 2026-12-06 23:09:49 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th075.0_SST_medium_Ks400
+[record] A_sta_U23.0_th075.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th075.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th075.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th075.0_SST_medium_Ks400 : 3.36 MB, 36 files
+
+=== 2026-12-06 23:10:00 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th090.0_SST_medium_Ks0
+[record] A_sta_U23.0_th090.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th090.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th090.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th090.0_SST_medium_Ks0 : 3.38 MB, 36 files
+
+=== 2026-12-06 23:10:10 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th090.0_SST_medium_Ks400
+[record] A_sta_U23.0_th090.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th090.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th090.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th090.0_SST_medium_Ks400 : 3.39 MB, 36 files
+
+=== 2026-12-06 23:10:20 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th105.0_SST_medium_Ks0
+[record] A_sta_U23.0_th105.0_SST_medium_Ks0 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th105.0_SST_medium_Ks0
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th105.0_SST_medium_Ks0/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th105.0_SST_medium_Ks0 : 3.37 MB, 36 files
+
+=== 2026-12-06 23:10:30 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_sta_U23.0_th105.0_SST_medium_Ks400
+[record] A_sta_U23.0_th105.0_SST_medium_Ks400 (rotor, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th105.0_SST_medium_Ks400
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th105.0_SST_medium_Ks400/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/results/records/A_sta_U23.0_th105.0_SST_medium_Ks400 : 3.41 MB, 36 files
+

@@ -15,7 +15,9 @@ Writes cfd/analysis/2026-12-06/out/:
   b2_ks_equivalent.csv  the Ks at which the rough-wall drag change equals each texture level's drag change
   b2_timestep.csv       smooth section, medium mesh, alpha 90 and 180: Cd and Cl at each maxCo, observed order,
                         Richardson estimate and GCI (Celik et al. 2008) over the three smallest steps
-  b2_static_rotor.csv   static rotor, assembly A: C_Q at each theta, Ks 0 and 400 (same rough wall function)
+  b2_static_rotor.csv   static rotor, assembly A: C_Q at each theta, Ks 0 and 400 (same rough wall function), in the
+                        CCW sense of the rotating runs (the static files are in the auto sense, CW), with 2u from
+                        each run's CQ_sem
   b2_check.csv          reproduction checks
 
 Conventions. Changes are relative to the smooth case of the same family, angle and time step: rough wall
@@ -184,20 +186,32 @@ def main():
                                   "Cd_extrap", "GCI_fine_pct", "note"])
 
     # ------------------------------------------------------------ static rotor, Ks 0 and 400 with the same rough wall function
-    srec = []
+    # rotor_static.csv gives C_Q in each case's own sense (cfd/rotor2d/README.md: Q' = s M_z / dz); the static sweep of
+    # assembly A ran in the auto sense (CW) and its rotating runs in CCW (the sense its static mean torque drives), so
+    # every static value is turned into the CCW sense here, the sense of the rotating B1/B2 runs.
+    def ccw(r):
+        sgn = {"CCW": 1.0, "CW": -1.0}[r["sense"]]
+        return sgn * f(r["CQ_mean"]), f(r.get("CQ_sem", ""))
+
+    srec, us = [], []
     for th in range(0, 120, 15):
-        b, r, s = (f"A_sta_U23.0_th{th:05.1f}_SST_medium_Ks0", f"A_sta_U23.0_th{th:05.1f}_SST_medium_Ks400",
-                   f"A_sta_U23.0_th{th:05.1f}_SST_medium")
+        b, r, s_ = (f"A_sta_U23.0_th{th:05.1f}_SST_medium_Ks0", f"A_sta_U23.0_th{th:05.1f}_SST_medium_Ks400",
+                    f"A_sta_U23.0_th{th:05.1f}_SST_medium")
         if b in sta and r in sta:
-            srec.append(dict(theta_deg=float(th), CQ_Ks0=f(sta[b]["CQ_mean"]), CQ_Ks400=f(sta[r]["CQ_mean"]),
-                             dCQ=f(sta[r]["CQ_mean"]) - f(sta[b]["CQ_mean"]),
-                             CQ_spalding=f(sta[s]["CQ_mean"]) if s in sta else "",
+            (q0, e0), (q4, e4) = ccw(sta[b]), ccw(sta[r])
+            us.append(e0 ** 2 + e4 ** 2)
+            srec.append(dict(theta_deg=float(th), sense_in_file=sta[b]["sense"], CQ_Ks0=q0, CQ_Ks400=q4, dCQ=q4 - q0,
+                             two_u=2 * math.sqrt(e0 ** 2 + e4 ** 2),
+                             CQ_spalding=ccw(sta[s_])[0] if s_ in sta else "",
                              ksplus_Ks400=f(sta[r]["ksplus_blade_mean"])))
-    if len(srec) == 8:   # one blade-passage period (120 deg / 3 blades) at 15 deg: the quasi-steady mean
-        srec.append(dict(theta_deg="mean", CQ_Ks0=float(np.mean([x["CQ_Ks0"] for x in srec])),
-                         CQ_Ks400=float(np.mean([x["CQ_Ks400"] for x in srec])),
-                         dCQ=float(np.mean([x["dCQ"] for x in srec])), CQ_spalding="", ksplus_Ks400=""))
-    write("b2_static_rotor.csv", srec, ["theta_deg", "CQ_Ks0", "CQ_Ks400", "dCQ", "CQ_spalding", "ksplus_Ks400"])
+    if len(srec) == 8:   # one blade-passage period (120 deg / 3 blades) at 15 deg: the quasi-steady (starting) mean
+        m0 = float(np.mean([x["CQ_Ks0"] for x in srec]))
+        m4 = float(np.mean([x["CQ_Ks400"] for x in srec]))
+        srec.append(dict(theta_deg="mean", sense_in_file="", CQ_Ks0=m0, CQ_Ks400=m4, dCQ=m4 - m0,
+                         two_u=2 * math.sqrt(sum(us)) / 8, CQ_spalding="", ksplus_Ks400="",
+                         dCQ_pct=100 * (m4 / m0 - 1)))
+    write("b2_static_rotor.csv", srec, ["theta_deg", "sense_in_file", "CQ_Ks0", "CQ_Ks400", "dCQ", "two_u", "dCQ_pct",
+                                        "CQ_spalding", "ksplus_Ks400"])
 
     # ------------------------------------------------------------ checks
     wfe = {r["case"]: r for r in csv.DictReader(open(REPO / "cfd/analysis/2026-10-15/out/roughness_wf_effects.csv"))}

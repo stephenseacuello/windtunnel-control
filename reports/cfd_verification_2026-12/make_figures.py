@@ -805,7 +805,25 @@ N.num("nKsFlackTwentyTwenty", sv("ks_nom_fs20_um") * 2.11 / 4.43, 0,
       "ks_nom_fs20_um x 2.11 / 4.43: the krms fit of Flack, Schultz and Barros (2020) at Sk 0 against Flack and Schultz (2010)")
 bibtxt = use("cfd/docs/literature_savonius_surface.bib").read_text()
 N.num("nLitSources", len(re.findall(r"^@\w+\{", bibtxt, re.M)), 0, "cfd/docs/literature_savonius_surface.bib entries (each checked against Crossref or the publisher)")
-N.num("nStaticDcq", float(mean_st[0]["dCQ"]) if mean_st else None, 4, f"{A1206}/b2_static_rotor.csv mean over theta 0-105 dCQ (Ks400 - Ks0)", sign=True)
+ssrc = f"{A1206}/b2_static_rotor.csv mean over theta 0-105 (CCW sense of the rotating runs)"
+N.num("nStaticDcq", float(mean_st[0]["dCQ"]) if mean_st else None, 4, f"{ssrc} dCQ (Ks400 - Ks0)", sign=True)
+N.num("nStaticDcqU", float(mean_st[0]["two_u"]) if mean_st else None, 4, f"{ssrc} two_u (from each run's CQ_sem)")
+N.num("nStaticDcqPct", float(mean_st[0]["dCQ_pct"]) if mean_st else None, 0, f"{ssrc} dCQ_pct", sign=True)
+B2WF = b2csv("b2_wf_sweep.csv")
+
+
+def b2wf(alpha, ks):
+    hit = [r for r in B2WF if float(r["alpha"]) == alpha and int(r["Ks_um"]) == ks]
+    return float(hit[0]["dCd_pct"]) if hit else None
+
+
+for a, an, kks in ((90.0, "Ninety", (25, 38, 90, 400)), (180.0, "OneEighty", (25, 38, 90, 400)), (270.0, "Seventy", (400,))):
+    for k in kks:
+        kn = {25: "TwentyFive", 38: "ThirtyEight", 90: "NinetyK", 400: "FourHundred"}[k]
+        v = b2wf(a, k)
+        nd = 1 if v is None or abs(v) >= 1 else (2 if abs(v) >= 0.01 else 3)
+        N.num(f"nWfB{an}{kn}", v, nd,
+              f"{A1206}/b2_wf_sweep.csv alpha {a:g} Ks {k} dCd_pct (maxCo 2.5, medium wf mesh)", sign=True)
 N.num("nBoneTOneLevel", B1V["T1"][0], 1, f"{bsrc}: tex0.000 Co1.25n2 Cd_mean vs Co2.5n2, %", sign=True)
 N.num("nBoneTOneEff", B1V["T1"][1], 1, f"{bsrc}: tex0.200 vs tex0.000, Co1.25n2, %", sign=True)
 N.num("nBoneTTwoLevel", B1V["T2a"][0], 1, f"{bsrc}: tex0.000 n10 vs nseg 5, Co2.5n2, %", sign=True)
@@ -1103,10 +1121,19 @@ else:
 
 # =================================================================== figure 4: J4, the change against Ks+
 fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.3, 1.75), gridspec_kw={"wspace": 0.32})
-for a, c, mk in ((90, NAVY, "s"), (180, GOLD, "o")):
-    xs25 = ksp_sec[a]
-    ys25 = [float(wfrow(a, k, 2.5)["dCd_pct"]) for k in KS_SWEEP]
-    axa.plot(xs25, ys25, mk + "-", color=c, ms=4.5, lw=1.0, label=f"α {a}°")
+for a, c, mk in ((90, NAVY, "s"), (180, GOLD, "o"), (270, INK2, "^")):
+    rows_a = sorted((r for r in B2WF if float(r["alpha"]) == a), key=lambda r: int(r["Ks_um"]))
+    if rows_a:
+        xs25 = [float(r["ksplus_blade_mean"]) for r in rows_a]
+        ys25 = [float(r["dCd_pct"]) for r in rows_a]
+    elif a in ksp_sec:
+        xs25 = ksp_sec[a]
+        ys25 = [float(wfrow(a, k, 2.5)["dCd_pct"]) for k in KS_SWEEP]
+    else:
+        continue
+    axa.plot(xs25, ys25, mk + "-", color=c, ms=4.0, lw=1.0, label=f"α {a}°")
+    if a == 270:
+        continue
     ks5 = [k for k in KS_SWEEP if f"a{a:05.1f}_U23.0_SST_wf_Ks{k}_Tu1.0" in WF]
     axa.plot([float(wfrow(a, k, 5)["ksplus_mean"]) for k in ks5], [float(wfrow(a, k, 5)["dCd_pct"]) for k in ks5],
              mk, mfc="white", mec=c, ms=4.5, lw=0)
@@ -1123,7 +1150,7 @@ axa.set_xlim(0, 42)
 axa.set_xlabel("Ks+ (blade mean)", fontsize=8.5)
 axa.set_ylabel("Drag change from Ks 0 (%)", fontsize=8.5)
 axa.set_title("(a) Single blade, rough wall, 23 m/s", loc="left", fontsize=9)
-axa.legend(frameon=False, fontsize=7, loc="upper left")
+axa.legend(frameon=False, fontsize=7, loc="upper right")
 axa.tick_params(labelsize=7.5)
 rows_b = []
 for lam, mk, dx in (("0.1", "o", -0.25), ("0.12", "D", 0.25)):

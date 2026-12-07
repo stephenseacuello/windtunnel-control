@@ -259,8 +259,10 @@ may be too narrow.
 by \nBoneTexNinetyA\,\% at maxCo~2.5 and \nBoneTexNinetyB\,\% at 1.25, the blade position where the
 rotor's gain sits, but on the 40\um\ wall that failed at α~180. B2 repeats it on the 20\um\ wall for every
 level, at α~90 and 270 (Table~\ref{tab:b2}); with three random patterns at t~0.20~mm the rise spans
-\nTexSeedLo\ to \nTexSeedHi\,\%. The static rotor (θ~0--105°, Ks 400 against 0, same wall function)
-changes C\textsubscript{Q} by \nStaticDcq\ on average, against \nRotEffTen\ for the turning rotor.
+\nTexSeedLo\ to \nTexSeedHi\,\%. On the static rotor (θ~0--105°, Ks 400 against 0, same wall function)
+the mean starting torque changes by \nStaticDcq\pmu\nStaticDcqU\ in C\textsubscript{Q} (\nStaticDcqPct\,\%),
+the same sign as the turning rotor's \nRotEffTen\ (+\nRotEffTenPct\,\%); by blade position it rises at
+θ~15--60° and falls at 0 and 75--105°.
 
 \begin{figure}[tbp]
 \centering
@@ -304,7 +306,11 @@ at 400\um: section \nKspSecFourLo--\nKspSecFourHi, rotor \nKspRotFour & Ks 200, 
 \textbf{From the scans} the blades sit at \Ksp\ \nKspSecLo--\nKspSecHi. The rough wall function is smooth
 below \Ksp~\nKspSmoothLimit\ and transitional to \nKspRoughLimit, so it changes little there: at Ks 50 and
 100\um\ the drag changes by \nWfNinetyFifty\ and \nWfNinetyHundred\,\% edge-on, \nWfOneEightyFifty\ and
-\nWfOneEightyHundred\,\% at α~180 (Fig.~\ref{fig:ksplus}a). On the rotor the net change at Ks~100\um\ is
+\nWfOneEightyHundred\,\% at α~180 (Fig.~\ref{fig:ksplus}a). B2 ran the scanned heights themselves: at Ks
+25 and 38\um\ the drag changes by \nWfBNinetyTwentyFive\ and \nWfBNinetyThirtyEight\,\% edge-on and
+\nWfBOneEightyTwentyFive\ and \nWfBOneEightyThirtyEight\,\% at α~180; at 90\um\ (FS~0.20 scanned)
+\nWfBNinetyNinetyK\ and \nWfBOneEightyNinetyK\,\%. At α~270, the other edge-on position, Ks~400\um\ gives
+\nWfBSeventyFourHundred\,\% against \nWfBNinetyFourHundred\,\% at α~90. On the rotor the net change at Ks~100\um\ is
 within its noise (\nRotHunTen\pmu\nRotHunTenU\ at λ~0.10, \nRotHunTwelve\pmu\nRotHunTwelveU\ at 0.12), but
 the advancing sector's is resolved: \nAdvHun\pmu\nAdvHunU\ at λ~0.10, with the sign and place of the Ks-400
 gain (Fig.~\ref{fig:ksplus}b). If the rotor's intervals are too narrow, as the blade-to-blade check in
@@ -361,7 +367,8 @@ rough wall; tripping a laminar layer is a separate question that no family repre
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{fig4_ksplus}
-\caption{Roughness effect against \Ksp: (a) single-blade drag, rough wall (filled: maxCo~2.5; open: 5;
+\caption{Roughness effect against \Ksp: (a) single-blade drag, rough wall (filled: maxCo~2.5, with B2's
+Ks 25, 38, 90 and 211\um\ and α~270; open: 5;
 ticks: nominal Ks of FS~0.10, 0.20); (b) rotor torque, all blades and advancing sector (±2u). Grey: the
 printed blades if Ks equals the scanned height.}
 \label{fig:ksplus}

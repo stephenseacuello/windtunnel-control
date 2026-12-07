@@ -1,0 +1,173 @@
+{
+ "case": "A_sta_U23.0_th090.0_SST_medium_Ks0",
+ "kind": "rotor",
+ "stage": "rotor2d",
+ "status": "finished",
+ "status_reason": "solver log ends with End",
+ "recorded_at": "2026-12-06T23:10:00",
+ "record_version": 1,
+ "source": "cfd/rotor2d/runs/A_sta_U23.0_th090.0_SST_medium_Ks0",
+ "source_log": {
+  "name": "log.pimpleFoam",
+  "bytes": 24362377,
+  "mtime": "2026-12-06T21:07:50"
+ },
+ "mesh": {
+  "n_cells": 61910,
+  "first_cell_m": 0.0008696781982136295,
+  "level": "medium",
+  "cells": 61910,
+  "points": 125380,
+  "max_aspect_ratio": 4.62369636828,
+  "max_non_orthogonality_deg": 57.0627222465,
+  "avg_non_orthogonality_deg": 5.07977816236,
+  "max_skewness": 2.0472905855,
+  "min_volume_m3": 1.06190255154e-09,
+  "mesh_ok": true
+ },
+ "run": {
+  "n_steps": 14295,
+  "t_first_s": 1.19997425293e-06,
+  "t_last_s": 0.3701560578,
+  "t_last_nd": 39.99999999891111,
+  "nd_unit": "t U / D",
+  "dt_mean_s": 2.58940928898426e-05,
+  "dt_min_s": 1.1999743e-06,
+  "dt_last_s": 3.5478379e-05,
+  "Co_max_mean": 3.9964695144861837,
+  "Co_max_max": 4.4222212,
+  "cpu_s": 1277.21,
+  "clock_s": 1304.0,
+  "s_per_step_cpu": 0.08934662469394894,
+  "sessions": [
+   {
+    "date": "Dec 07 2026",
+    "start": "01:46:05",
+    "nprocs": 8,
+    "n_steps": 14295,
+    "t_first": 1.19997425293e-06,
+    "t_last": 0.3701560578,
+    "cpu_s": 1277.21,
+    "clock_s": 1304.0,
+    "clock_over_cpu": 1.02
+   }
+  ],
+  "warnings": {
+   "--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.": 1
+  },
+  "endTime_s": 0.3701560578100765,
+  "fraction_of_endTime": 0.9999999999727777
+ },
+ "window": {
+  "t0_s": 0.1388085216687022,
+  "t1_s": 0.3701560578,
+  "t0_nd": 14.99999999891111,
+  "t1_nd": 39.99999999891111,
+  "intended_nd": 25,
+  "complete": true,
+  "unit": "t U / D"
+ },
+ "CQ_mean": -0.14306716007103054,
+ "CQ_std": 0.10078791691746489,
+ "Cx_mean": 0.6021200994466759,
+ "Cy_mean": 0.11284043979795605,
+ "CQ_blade_mean": [
+  0.11681285584101431,
+  -0.002021511103991358,
+  -0.25785850481809586
+ ],
+ "coefficients_csv_rows": 2000,
+ "St_D": 0.7580462562966972,
+ "ami_weight_min": 1.0,
+ "ami_weight_max": 1.0,
+ "yplus_function_object": {
+  "blade1": {
+   "min": 8.79837542,
+   "max": 86.4145301,
+   "mean": 30.862880853846153,
+   "n_samples": 26
+  },
+  "blade2": {
+   "min": 14.253994,
+   "max": 82.4894751,
+   "mean": 30.78661894230769,
+   "n_samples": 26
+  },
+  "blade3": {
+   "min": 4.52183881,
+   "max": 103.469671,
+   "mean": 37.44269438076923,
+   "n_samples": 26
+  }
+ },
+ "renders": {
+  "rc": 0,
+  "seconds": 8.4,
+  "images": [
+   "cp_near.png",
+   "lic_near.png",
+   "mesh_ami.png",
+   "mesh_cornerA_0p1mm.png",
+   "mesh_cornerA_0p8mm.png",
+   "mesh_cornerA_6mm.png",
+   "mesh_domain.png",
+   "mesh_near.png",
+   "nut_ratio_near.png",
+   "nut_ratio_wake.png",
+   "streamlines_near.png",
+   "surface_inst.png",
+   "velocity_near.png",
+   "velocity_wake.png",
+   "vorticity_near.png",
+   "vorticity_wake.png"
+  ],
+  "time_s": 0.3701560578,
+  "read_as": "reconstructed",
+  "notes": [
+   "no animation: 1 saved field time(s) (purgeWrite keeps the last 3; finished cases keep only the last)"
+  ],
+  "yplus_inst": {
+   "min": 4.600949626383693,
+   "mean": 26.577179575152577,
+   "max": 53.62516625118182,
+   "p95": 49.275834364544764
+  },
+  "yplus_mean": null
+ },
+ "record_bytes": 3365540,
+ "files": [
+  "case.json",
+  "checkMesh.log",
+  "coefficients.csv",
+  "coefficients.png",
+  "fields/cp_near.png",
+  "fields/lic_near.png",
+  "fields/mesh_ami.png",
+  "fields/mesh_cornerA_0p1mm.png",
+  "fields/mesh_cornerA_0p8mm.png",
+  "fields/mesh_cornerA_6mm.png",
+  "fields/mesh_domain.png",
+  "fields/mesh_near.png",
+  "fields/nut_ratio_near.png",
+  "fields/nut_ratio_wake.png",
+  "fields/render_log.txt",
+  "fields/render_manifest.json",
+  "fields/streamlines_near.png",
+  "fields/surface_inst.csv",
+  "fields/surface_inst.png",
+  "fields/velocity_near.png",
+  "fields/velocity_wake.png",
+  "fields/vorticity_near.png",
+  "fields/vorticity_wake.png",
+  "log_excerpt.txt",
+  "mesh_info.json",
+  "residuals.csv",
+  "residuals.png",
+  "results.json",
+  "settings.txt",
+  "spectrum.png",
+  "timestep.png",
+  "timing.json",
+  "yplus.png"
+ ]
+}

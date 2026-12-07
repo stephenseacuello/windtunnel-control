@@ -49,16 +49,16 @@
 \newcommand{\nRestartCoreH}{304}% cfd/section2d/runs/{_cont,_hyst}*/case.json restart estimates (local)
 \newcommand{\nBoneLongestDays}{3.6}% stated_values.csv b1_longest_days: cfd/stage2/queues/S2f_verify.txt (header, Cost)
 \newcommand{\nRunsSec}{125}% cfd/section2d/results/section_polars.csv rows (October)
-\newcommand{\nRunsWf}{45}% cfd/stage2/results/stage2_polars.csv rows, wall wf
+\newcommand{\nRunsWf}{58}% cfd/stage2/results/stage2_polars.csv rows, wall wf
 \newcommand{\nRunsTex}{32}% cfd/stage2/results/stage2_polars.csv rows, wall tex
-\newcommand{\nRunsRotor}{69}% cfd/rotor2d/results/rotor_cp.csv + rotor_static.csv rows
-\newcommand{\nRunsAll}{271}% sum of the four
+\newcommand{\nRunsRotor}{85}% cfd/rotor2d/results/rotor_cp.csv + rotor_static.csv rows
+\newcommand{\nRunsAll}{300}% sum of the four
 \newcommand{\nRunsSecSST}{35}% section_polars.csv rows, model SST
 \newcommand{\nRunsSecLM}{90}% section_polars.csv rows, model LM
 \newcommand{\nRunsTexSST}{12}% stage2_polars.csv rows, wall tex, model SST
 \newcommand{\nRunsTexLM}{20}% stage2_polars.csv rows, wall tex, model LM
 \newcommand{\nRunsRotRot}{53}% cfd/rotor2d/results/rotor_cp.csv rows (rotating)
-\newcommand{\nRunsRotStat}{16}% cfd/rotor2d/results/rotor_static.csv rows (static)
+\newcommand{\nRunsRotStat}{32}% cfd/rotor2d/results/rotor_static.csv rows (static)
 \newcommand{\nCellsRotLo}{33}% rotor_cp.csv n_cells, coarse mesh of assembly A (thousands)
 \newcommand{\nCellsRotHi}{119}% rotor_cp.csv n_cells, fine mesh of assembly A (thousands)
 \newcommand{\nCellsSecLo}{69}% section_polars.csv n_cells, coarse grid cases (thousands)
@@ -279,9 +279,9 @@
 \newcommand{\nRotKsOverYp}{0.92}% rotor_cp.csv Ks_over_yP, Ks 400 B1 rotor rows (one value)
 \newcommand{\nRotXfinePairLo}{3{,}900}% 2 x min(fine B1 rotor run core-h: rotor_cp.csv wall_time_s x nProcs) x ROTOR_LEVEL_CELLS[fine] x ROTOR_LEVEL_STEPS[fine] (hpc_common.py), to 100
 \newcommand{\nRotXfinePairHi}{4{,}800}% as nRotXfinePairLo, max
-\newcommand{\nKsEqTwentyNinety}{424$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 wall 40 um seed 1 Ks_eq_extrap_um (above Ks 400)
+\newcommand{\nKsEqTwentyNinety}{423$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 wall 40 um seed 1 Ks_eq_extrap_um (above Ks 400)
 \newcommand{\nKsEqTwentyNinetyWall}{40}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv: wall spacing (um) used for nKsEqTwentyNinety
-\newcommand{\nKsEqTwentyOneEighty}{427$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 180 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
+\newcommand{\nKsEqTwentyOneEighty}{426$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 180 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
 \newcommand{\nKsEqBQuarterNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.025 (walls (20,)) [no data yet]
 \newcommand{\nKsEqBQuarterSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.025 (walls (20,)) [no data yet]
 \newcommand{\nTexBQuarterNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.025 wall 20 um seed 1 dCd_pct [no data yet]
@@ -306,7 +306,18 @@
 \newcommand{\nSecNinetySmallestNote}{\pending}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 note (observed order over the three smallest steps)
 \newcommand{\nKsFlackTwentyTwenty}{201}% ks_nom_fs20_um x 2.11 / 4.43: the krms fit of Flack, Schultz and Barros (2020) at Sk 0 against Flack and Schultz (2010)
 \newcommand{\nLitSources}{47}% cfd/docs/literature_savonius_surface.bib entries (each checked against Crossref or the publisher)
-\newcommand{\nStaticDcq}{\pending}% cfd/analysis/2026-12-06/out/b2_static_rotor.csv mean over theta 0-105 dCQ (Ks400 - Ks0) [no data yet]
+\newcommand{\nStaticDcq}{+0.0134}% cfd/analysis/2026-12-06/out/b2_static_rotor.csv mean over theta 0-105 (CCW sense of the rotating runs) dCQ (Ks400 - Ks0)
+\newcommand{\nStaticDcqU}{0.0051}% cfd/analysis/2026-12-06/out/b2_static_rotor.csv mean over theta 0-105 (CCW sense of the rotating runs) two_u (from each run's CQ_sem)
+\newcommand{\nStaticDcqPct}{+23}% cfd/analysis/2026-12-06/out/b2_static_rotor.csv mean over theta 0-105 (CCW sense of the rotating runs) dCQ_pct
+\newcommand{\nWfBNinetyTwentyFive}{+0.002}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 90 Ks 25 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBNinetyThirtyEight}{+0.23}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 90 Ks 38 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBNinetyNinetyK}{+3.7}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 90 Ks 90 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBNinetyFourHundred}{+45.4}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 90 Ks 400 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBOneEightyTwentyFive}{+0.06}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 180 Ks 25 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBOneEightyThirtyEight}{+0.09}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 180 Ks 38 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBOneEightyNinetyK}{+0.60}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 180 Ks 90 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBOneEightyFourHundred}{+5.5}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 180 Ks 400 dCd_pct (maxCo 2.5, medium wf mesh)
+\newcommand{\nWfBSeventyFourHundred}{+10.4}% cfd/analysis/2026-12-06/out/b2_wf_sweep.csv alpha 270 Ks 400 dCd_pct (maxCo 2.5, medium wf mesh)
 \newcommand{\nBoneTOneLevel}{+1.9}% B1 rows of the result tables (section_polars.csv, stage2_polars.csv, rotor_cp.csv): tex0.000 Co1.25n2 Cd_mean vs Co2.5n2, %
 \newcommand{\nBoneTOneEff}{+16.9}% B1 rows of the result tables (section_polars.csv, stage2_polars.csv, rotor_cp.csv): tex0.200 vs tex0.000, Co1.25n2, %
 \newcommand{\nBoneTTwoLevel}{+16.0}% B1 rows of the result tables (section_polars.csv, stage2_polars.csv, rotor_cp.csv): tex0.000 n10 vs nseg 5, Co2.5n2, %
