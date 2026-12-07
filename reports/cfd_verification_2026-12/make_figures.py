@@ -801,6 +801,10 @@ for a, an in ((180.0, "OneEighty"), (90.0, "Ninety")):
     N.tex(f"nSec{an}SmallestNote", hit[0]["note"] if hit and hit[0]["note"] else r"\pending",
           f"{A1206}/b2_timestep.csv alpha {a:g} maxCo 0.3125 note (observed order over the three smallest steps)")
 mean_st = [r for r in B2ST if r["theta_deg"] == "mean"]
+N.num("nKsFlackTwentyTwenty", sv("ks_nom_fs20_um") * 2.11 / 4.43, 0,
+      "ks_nom_fs20_um x 2.11 / 4.43: the krms fit of Flack, Schultz and Barros (2020) at Sk 0 against Flack and Schultz (2010)")
+bibtxt = use("cfd/docs/literature_savonius_surface.bib").read_text()
+N.num("nLitSources", len(re.findall(r"^@\w+\{", bibtxt, re.M)), 0, "cfd/docs/literature_savonius_surface.bib entries (each checked against Crossref or the publisher)")
 N.num("nStaticDcq", float(mean_st[0]["dCQ"]) if mean_st else None, 4, f"{A1206}/b2_static_rotor.csv mean over theta 0-105 dCQ (Ks400 - Ks0)", sign=True)
 N.num("nBoneTOneLevel", B1V["T1"][0], 1, f"{bsrc}: tex0.000 Co1.25n2 Cd_mean vs Co2.5n2, %", sign=True)
 N.num("nBoneTOneEff", B1V["T1"][1], 1, f"{bsrc}: tex0.200 vs tex0.000, Co1.25n2, %", sign=True)

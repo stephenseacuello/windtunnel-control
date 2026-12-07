@@ -1,0 +1,581 @@
+% literature_savonius_surface.bib
+% Sources of cfd/docs/LITERATURE_SAVONIUS_SURFACE.md, 6 Dec 2026. One entry per verified paper (47).
+% Metadata checked against Crossref or the publisher; corrected titles, authors, years and issues used.
+% annote: what was read (full text or abstract only) and the verified finding, labelled measured or
+% modelled as the source states; "calculated" and "figure-read" mark values derived during checking.
+
+% ---------------------------------------------------------------- Savonius surface treatments
+
+@article{matyazik2023effect,
+  author  = {{Mat Yazik}, Muhamad Hasfanizam and Chang, Wei Shyang and Ishak, Mohammad Hafifi Hafiz and Fatahian, Esmaeel and Ismail, Farzad},
+  title   = {Effect of surface roughness and blade material on the performance of a stationary {Savonius} wind turbine under different operating conditions},
+  journal = {Physics of Fluids},
+  year    = {2023},
+  volume  = {35},
+  number  = {3},
+  pages   = {035133},
+  doi     = {10.1063/5.0141119},
+  annote  = {Read: abstract only (closed access). Modelled: 3D CFD of a static rotor with one-way fluid-structure interaction, several blade angles, roughness levels, speeds and materials. Abstract: surface roughness ``decreases the static coefficient''. No roughness heights, speeds, Re, turbulence model or size of the effect given.}
+}
+
+@inproceedings{abhista2024numerical,
+  author    = {Abhista, Nadhif Rayhan and Sakti, Gunawan and Wulansari, Ajeng},
+  title     = {{3D} Numerical Study of Surface Roughness on Convex Surface Turbine {Savonius} for Aerodynamic Performance Improvement},
+  booktitle = {Proceeding of International Conference of Advanced Transportation, Engineering, and Applied Social Science ({ICATEASS})},
+  year      = {2024},
+  volume    = {3},
+  pages     = {17--22},
+  publisher = {Politeknik Penerbangan Surabaya},
+  issn      = {3026-7951},
+  url       = {https://ejournal.poltekbangsby.ac.id/index.php/icateass/article/view/1899},
+  note      = {Issue 1, dated 6 Dec 2024. The DOI on the landing page, 10.46491/icateas.v3i1.1899, did not resolve on 6 Dec 2026; cite by URL},
+  annote    = {Read: full text (conference paper). Modelled: 3D rotating-rotor CFD (Fluent 19.2), two buckets, 5 m/s; sandpaper no. 120, 180, 320 on the convex faces lowered performance at every grit: peak Cm $-3.38$\,\%, Cp $-3.34$\,\% (body text); mean Cd 0.8705 smooth, 0.8927--0.8985 rough ($+2.5$ to $+3.2$\,\%, Fig. 6). The abstract's figures are not supported by the body. TSR, turbulence model and roughness height per grit not stated; geometry inconsistent between text and tables.}
+}
+
+@article{sumiati2024zigzag,
+  author  = {Sumiati, Ruzita and Dinata, Uyung Gatot S. and Saputra, Dendi Adi},
+  title   = {Enhancing {Savonius} Rotor Performance With Zigzag Surface Investigated at Drag Force, Pressure, and Flow Visualization Analysis},
+  journal = {TEM Journal},
+  year    = {2024},
+  volume  = {13},
+  number  = {2},
+  pages   = {866--874},
+  doi     = {10.18421/TEM132-03},
+  annote  = {Read: full text (open access). Modelled: 3D URANS, $k$--$\omega$ SST, sliding mesh; two blades, D = H = 200 mm, 5 m/s; zigzag t = 0.25, 0.75, 1 mm on the concave face; no experiment, no grid study found. Cp 0.315 at t = 1 mm, TSR 0.6, from the peak torque of one revolution: +29\,\% in the text, about +42\,\% from its Fig. 5 (figure-read). Mean CD 1.20, 1.22, 1.24 at the three heights (figure-read); no Cp for t = 0.25 mm.}
+}
+
+@article{sumiati2024tiered,
+  author  = {Sumiati, Ruzita and Dinata, Uyung Gatot S. and Saputra, Dendi Adi},
+  title   = {Enhancing the performance of {Savonius} rotor using tiered-height zigzag patterns in concave surface},
+  journal = {Journal of Applied Engineering Science},
+  year    = {2024},
+  volume  = {22},
+  number  = {1},
+  pages   = {113--122},
+  doi     = {10.5937/jaes0-46250},
+  note    = {Paper no. 1172; the Crossref deposit lists issue 2},
+  annote  = {Read: full text. Measured: open-jet tunnel (450 x 450 mm), Prony brake, 3.34--6.00 m/s; two-blade rotors printed in PLA+ (D 90 mm, H 198 mm). At 6 m/s, Cp 0.286 at TSR 0.54--0.55 for the tiered zigzag against 0.24 plain: +16\,\% stated, +19\,\% from the two values (calculated). Zigzag heights not stated; no surface measurement, blockage correction or uncertainty.}
+}
+
+@article{dinata2025experimental,
+  author  = {Dinata, Uyung Gatot S. and Saputra, Dendi Adi and Sumiati, Ruzita},
+  title   = {Experimental Investigation of Zigzag Height Variation on the Concave Blade Surface and Its Impact on {Savonius} Rotor Performance},
+  journal = {International Journal on Advanced Science, Engineering and Information Technology},
+  year    = {2025},
+  volume  = {15},
+  number  = {1},
+  pages   = {20--26},
+  doi     = {10.18517/ijaseit.15.1.20577},
+  annote  = {Read: full text (publisher PDF via the Internet Archive). Measured: tunnel, Prony brake; two-blade rotors printed in PLA, D = H = 200 mm; zigzag 0.5, 1, 2 mm on the centre of the concave face; 4, 5, 6 m/s. Paper: 2 mm best, Cp 0.315 at TSR 0.8, +26.5\,\% at 6 m/s. Figure-read: the gain rises with height at every speed; 0.5 mm gives +18.4\,\% at 4 m/s but $-4.5$ and $-2.6$\,\% at 5 and 6 m/s; no optimum up to 2 mm. No blockage correction (rotor 20\,\% of the section, calculated), repeats or uncertainties; no comparison with plain below TSR 0.25.}
+}
+
+@article{mishra2020numerical,
+  author  = {Mishra, Nishant and Jain, Apurva and Nair, Anijith and Khanna, Bhavook and Mitra, Santanu},
+  title   = {Numerical and Experimental Investigations on a Dimpled {Savonius} Vertical Axis Wind Turbine},
+  journal = {International Journal of Renewable Energy Research},
+  year    = {2020},
+  volume  = {10},
+  number  = {2},
+  pages   = {646--653},
+  doi     = {10.20508/ijrer.v10i2.10566.g7935},
+  annote  = {Read: full text. Measured: electrical Cp (dynamo into a fixed 50 ohm load); two-blade PVC rotors; dimples 1 mm deep, 4.5 mm across, 10 mm apart, on the convex face (from the figures). Cp higher at every tabulated speed, 0.86--3.85 m/s; peak Cp +11\,\% (one stage) and +4\,\% (two stages), figure-read. Authors' explanation: delayed separation behind the returning blade, as on a golf ball. Static CFD contours only; no TSR, Re, repeats or uncertainties.}
+}
+
+@article{alabsi2021experimental,
+  author  = {{Al Absi}, Salih Meri and Jabbar, Abdullah Hasan and Mezan, Salim Oudah and Al-Rawi, Bakir Ahmed and {Al Attabi}, Salah Thajeel},
+  title   = {An experimental test of the performance enhancement of a {Savonius} turbine by modifying the inner surface of a blade},
+  journal = {Materials Today: Proceedings},
+  year    = {2021},
+  volume  = {42},
+  pages   = {2233--2240},
+  doi     = {10.1016/j.matpr.2020.12.309},
+  note    = {Part 5. The publisher spells the last author Al\_Attabi},
+  annote  = {Read: abstract and publisher preview (closed access). Measured: open tunnel, 9 m/s; elliptical rotor with a zigzag concave face, maximum Cp 0.292 against 0.26 classical (+12.3\,\%, calculated). Modelled: 2D SST, classical rotor, overlap 0.2 best. Zigzag size, rotor size, TSR and uncertainties not available.}
+}
+
+@article{gong2026numerical,
+  author  = {Gong, Zhaoye and Lou, Qin and Gu, Qingqing},
+  title   = {Numerical study of passive flow control on a {Savonius} wind turbine with concave-surface triangular serrations},
+  journal = {Physics of Fluids},
+  year    = {2026},
+  volume  = {38},
+  number  = {11},
+  pages   = {115136},
+  doi     = {10.1063/5.0353931},
+  annote  = {Read: abstract only (subscriber access). Modelled: 2D URANS, sliding mesh, two-blade rotor, triangular serrations on the concave face. Height 0.175 r, spacing 4 deg: Cp 0.294 at TSR 1.2 (+9.08\,\% over the baseline peak), +22.31\,\% at TSR 1.4, by weakening the separated vortex on the advancing blade. Height 0.375 r: $-12$\,\% at TSR 0.6, the lowest TSR named in the abstract.}
+}
+
+@article{sampelawang2024enhancing,
+  author  = {Sampelawang, Petrus and Salam, Nasaruddin and Sule, Luther and Tarakka, Rustan},
+  title   = {Enhancing {Savonius} rotor model with additional grooves on hydrokinetic turbine performance},
+  journal = {Eastern-European Journal of Enterprise Technologies},
+  year    = {2024},
+  volume  = {1},
+  number  = {8(127)},
+  pages   = {28--37},
+  doi     = {10.15587/1729-4061.2024.298915},
+  annote  = {Read: full text (open access). Measured: two-blade PVC rotor in an irrigation channel, held at 60 rpm; eight concave-face grooves 4 mm deep, 5--17.5 mm wide. Peak efficiency 30.96\,\% plain, 35.66\,\% with 12.5 mm grooves at TSR 1.26 (about +4.7 points). Static CD in a wind tunnel (Re 0.34--1.01e5): 3.081 with 12.5 mm grooves against 2.71 plain, rising then falling with width (peak at 12.5--15 mm). Efficiency undefined; no torque, blockage correction or uncertainty.}
+}
+
+@article{ang2026performance,
+  author  = {Ang, Edward and Honra, Jaime},
+  title   = {Performance Analysis of a Novel {3D}-Printed Three-Blade {Savonius} Wind Turbine Rotor with Pointed Deflectors},
+  journal = {Fluids},
+  year    = {2026},
+  volume  = {11},
+  number  = {1},
+  pages   = {9},
+  doi     = {10.3390/fluids11010009},
+  note    = {Published online 29 Dec 2025},
+  annote  = {Read: full text (open access). Measured: three-blade ABS-printed rotor with deflectors (D 0.205 m), Eiffel tunnel, 3--5 m/s, one trial per speed, blockage 12.02\,\% corrected. Peak Cp 0.181--0.186 at TSR 0.51--0.58, 26\,\% below the authors' earlier CFD. Suggested causes: prototype weight (infill), bearing friction, material surface roughness, weight distribution. Surface described as smooth and matte; not measured.}
+}
+
+@article{rathod2019effect,
+  author  = {Rathod, Umang H. and Talukdar, Parag K. and Kulkarni, Vinayak and Saha, Ujjwal K.},
+  title   = {Effect of Capped Vents on Torque Distribution of a Semicircular-Bladed {Savonius} Wind Rotor},
+  journal = {Journal of Energy Resources Technology},
+  year    = {2019},
+  volume  = {141},
+  number  = {10},
+  pages   = {101201},
+  doi     = {10.1115/1.4043791},
+  annote  = {Read: abstract only (paywalled). Measured and modelled: capped vents at vent ratios 7, 14 and 21\,\% performed worse than an unvented rotor, reducing positive and increasing negative torque by disturbing the blade pressure distribution. No Cp, speed or Re in the abstract.}
+}
+
+% ---------------------------------------------------------------- printed and AM roughness, ks
+
+@article{harmon2026design,
+  author  = {Harmon, G. B. and Nzebuka, G. C. and Jin, C. and Abdelaal, A. and Alvarado, J. and Patterson, A. E.},
+  title   = {A design framework for engineered roughness in additively manufactured thermoplastic pipes},
+  journal = {International Journal on Interactive Design and Manufacturing ({IJIDeM})},
+  year    = {2026},
+  volume  = {20},
+  number  = {7},
+  pages   = {3845--3870},
+  doi     = {10.1007/s12008-026-02572-y},
+  annote  = {Read: full text (open access). Measured and modelled: FFF-printed PLA pipes (25.4 mm bore, 0.8 mm nozzle), ridges designed at 0.1, 0.3, 0.6 mm; water at Re about 6,300. Effective roughness about 70, 140, 210 um from an informal depth-gauge check, used as the CFD sand-grain height (0.70, 0.47, 0.35 of design, calculated). Total pressure drop about 503--505 Pa for all three pipes; no smooth pipe tested. ``None of the printed roughness values produced a measurable change in the friction factor under the tested conditions''; sub-mm ridges ``partially masked by intrinsic deposition texture and filament swelling''.}
+}
+
+@article{vesco2025fuzzy,
+  author  = {Vesco, S. and Salvi, D.},
+  title   = {Fuzzy skin in fused filament fabrication: enhancing morphology, wettability, and friction through a full-factorial experimental plan},
+  journal = {Progress in Additive Manufacturing},
+  year    = {2025},
+  volume  = {10},
+  number  = {12},
+  pages   = {11233--11257},
+  doi     = {10.1007/s40964-025-01285-0},
+  annote  = {Read: abstract and figure and table captions only (paywalled). Measured: PLA FFF specimens; layer thickness, fuzzy-skin point distance and fuzzy-skin thickness varied; responses Sa, Wa, Sdq, water contact angle and friction. Fuzzy skin more than halved the contact angle and raised friction against silicone rubber by up to 84.7\,\%. No flow, drag or ks; slicer not named; the measured Sa, Wa and Sdq were not accessible.}
+}
+
+@article{barros2018measurements,
+  author  = {Barros, J. M. and Schultz, M. P. and Flack, K. A.},
+  title   = {Measurements of skin-friction of systematically generated surface roughness},
+  journal = {International Journal of Heat and Fluid Flow},
+  year    = {2018},
+  volume  = {72},
+  pages   = {1--7},
+  doi     = {10.1016/j.ijheatfluidflow.2018.04.015},
+  url     = {https://oist.repo.nii.ac.jp/records/839},
+  annote  = {Read: accepted manuscript in full. Measured: three random power-law surfaces, printed and cast in epoxy; water channel. ES 0.09--0.14; ks 53.0, 33.5, 21.0 um. Unfiltered krms and kt (and ka, from a figure) ranked ks inversely; after a 1 mm high-pass filter krms rose with ks ($R^2$ 0.89); ES tracked ks ($R^2$ 0.93 unfiltered, 0.96 filtered). Transitionally rough from ks+ about 0.7--2, fully rough at about 10--15; neither Nikuradse nor Colebrook.}
+}
+
+@article{flack2020skin,
+  author  = {Flack, K. A. and Schultz, M. P. and Barros, J. M.},
+  title   = {Skin Friction Measurements of Systematically-Varied Roughness: Probing the Role of Roughness Amplitude and Skewness},
+  journal = {Flow, Turbulence and Combustion},
+  year    = {2020},
+  volume  = {104},
+  number  = {2--3},
+  pages   = {317--329},
+  doi     = {10.1007/s10494-019-00077-1},
+  url     = {https://oist.repo.nii.ac.jp/records/1571},
+  note    = {Published online 19 Dec 2019},
+  annote  = {Read: accepted manuscript in full. Measured: seven printed random surfaces, krms 44.9--114 um, Sk $-0.70$ to $+0.84$, ES 0.19--0.47; ks 65--435 um. Fits (with literature data): Sk $>$ 0, $k_s = 2.48\,k_{rms}(1+Sk)^{2.24}$; Sk $<$ 0, $2.73\,k_{rms}(2+Sk)^{-0.45}$; Sk near 0, $2.11\,k_{rms}$ (four surfaces; summarised as about 2 krms). Most surfaces left the smooth regime at ks+ 4--6; the wavy one over 2--15; none follows Colebrook. The printer filtered a designed surface (krms 101 to 91 um, ES 0.39 to 0.30). Restates Flack and Schultz (2010) as $4.43\,k_{rms}(1+Sk)^{1.37}$.}
+}
+
+@article{flack2010review,
+  author  = {Flack, K. A. and Schultz, M. P.},
+  title   = {Review of Hydraulic Roughness Scales in the Fully Rough Regime},
+  journal = {Journal of Fluids Engineering},
+  year    = {2010},
+  volume  = {132},
+  number  = {4},
+  pages   = {041203},
+  doi     = {10.1115/1.4001492},
+  annote  = {Read: full text (open copy on an author's site). Eq. 27, $k_s \approx 4.43\,k_{rms}(1+Sk)^{1.37}$, fitted to 16 fully rough surfaces (13 with ks above 500 um; ks 7.5--6,785 um; Sk $-0.455$ to 1.51), $r^2$ = 0.990. Over-predicts the two smallest, honed pipe +113\,\% and commercial steel pipe +106\,\%. Cites Schultz and Flack (2009): roughness with ES below about 0.35 does not scale on height; wavy roughness excluded. Fully rough regime only. Source of the project's ks = 2.09 t.}
+}
+
+@article{forooghi2017toward,
+  author  = {Forooghi, P. and Stroh, A. and Magagnato, F. and Jakirli{\'c}, S. and Frohnapfel, B.},
+  title   = {Toward a Universal Roughness Correlation},
+  journal = {Journal of Fluids Engineering},
+  year    = {2017},
+  volume  = {139},
+  number  = {12},
+  pages   = {121201},
+  doi     = {10.1115/1.4037280},
+  annote  = {Read: abstract only (paywalled); the correlation as reproduced in open papers by co-authors (arXiv:2106.05995, 2106.08160, 2502.13597): $k_s = \bar{k}_t\,(0.67\,Sk^2 + 0.93\,Sk + 1.3)\cdot 1.07\,(1 - e^{-3.5\,ES})$. Modelled: DNS of channel flow, Re-tau about 500, 38 surfaces, fully rough; fitted ES about 0.2--0.9 (figure-read). At matched krms, Sk, Ku and ES, uniform-size peaks give more drag than mixed sizes.}
+}
+
+@article{garg2023large,
+  author  = {Garg, H. and Wang, L. and Sahut, G. and Fureby, C.},
+  title   = {Large eddy simulations of fully developed turbulent flows over additively manufactured rough surfaces},
+  journal = {Physics of Fluids},
+  year    = {2023},
+  volume  = {35},
+  number  = {4},
+  pages   = {045145},
+  doi     = {10.1063/5.0143863},
+  annote  = {Read: full text (open access). Modelled: wall-resolved LES (OpenFOAM) of pipe flow, bulk Re 11,700; four walls from one scanned metal AM surface rescaled in height (Sk 0.599, ES 0.102--0.216). ks from the roughness function through a Colebrook-type form: ks/Ra 3.20, 5.76, 7.26, 17.87. ks rose 14.0-fold for a 2.5-fold rise in Ra, and 6.2-fold for a 2.0-fold rise past the transitional case (calculated).}
+}
+
+@article{wildgoose2024roughness,
+  author  = {Wildgoose, A. J. and Thole, K. A. and Tuneskog, E. and Wang, L.},
+  title   = {Roughness Related to Cooling Performance of Channels Made Through Additive Manufacturing},
+  journal = {Journal of Turbomachinery},
+  year    = {2024},
+  volume  = {146},
+  number  = {5},
+  pages   = {051008},
+  doi     = {10.1115/1.4064310},
+  annote  = {Read: full text. Measured: 27 DMLS channels (Dh 0.8--1.4 mm), CT-scanned; friction factor at Re about 1,500--35,000. Across AM data sets ks/Ra about 5.5--21 (figure-read), with up to 120\,\% spread at fixed Ra/lambda. Ra-based ks correlations: mean friction-factor error 15--68\,\% (out-of-sample); their fit $f = 2.6\,(R_q/D_h)(1+R_{sk})^{0.3} + 0.074$: 12\,\% (in-sample, 41 of 45 samples).}
+}
+
+@article{stimpson2017scaling,
+  author  = {Stimpson, C. K. and Snyder, J. C. and Thole, K. A. and Mongillo, D.},
+  title   = {Scaling Roughness Effects on Pressure Loss and Heat Transfer of Additively Manufactured Channels},
+  journal = {Journal of Turbomachinery},
+  year    = {2017},
+  volume  = {139},
+  number  = {2},
+  pages   = {021003},
+  doi     = {10.1115/1.4034555},
+  note    = {Published online 27 Sep 2016},
+  annote  = {Read: full text. Measured: ten DMLS channels (Dh 415--1,275 um), Ra 9.27--12.64 um, Rsk 0.93--1.25. The Bons, Goodhand et al. and Flack and Schultz (2010) approaches were tried ``with little or no success''. Fit: $k_s/D_h = 18\,R_a/D_h - 0.05$ (Eq. 9), so ks/Ra about 12--16 for these coupons (calculated). The stated validity, Ra/Dh above 0.028, is probably a misprint for 0.0028 (inferred). The flow data are in the 2016 companion paper, doi:10.1115/1.4032167.}
+}
+
+@article{hartsfield2021understanding,
+  author  = {Hartsfield, C. R. and Shelton, T. E. and Cobb, G. R. and Kemnitz, R. A. and Weber, J.},
+  title   = {Understanding Flow Characteristics in Metal Additive Manufacturing},
+  journal = {Journal of Aerospace Engineering},
+  year    = {2021},
+  volume  = {34},
+  number  = {6},
+  pages   = {04021082},
+  doi     = {10.1061/(ASCE)AS.1943-5525.0001325},
+  url     = {https://www.osti.gov/servlets/purl/1982348},
+  annote  = {Read: full text (open access). Measured: powder-bed IN718 tubes (bore 0.762--3.175 mm), water; ks from pressure drop through Colebrook: 16.04--22.24 um, ks/Ra 1.11--2.25 per tube (calculated). ``There is no correlation between the observed roughness based on the friction factor and any of the standard roughness statistics.'' Measured ks ``at least 40\,\% less'' than the Adams et al. (2012) estimate from Ra; 46--64\,\% of the mean powder diameter. Prints the Adams constant as 5.683 (5.863 in an excerpt of Adams et al.; unresolved).}
+}
+
+@article{napoli2008effect,
+  author  = {Napoli, E. and Armenio, V. and {De Marchis}, M.},
+  title   = {The effect of the slope of irregularly distributed roughness elements on turbulent wall-bounded flows},
+  journal = {Journal of Fluid Mechanics},
+  year    = {2008},
+  volume  = {613},
+  pages   = {385--394},
+  doi     = {10.1017/S0022112008003571},
+  annote  = {Read: abstract only. Modelled: turbulent flow over irregular rough walls. The effective slope ES scales the roughness function across irregular geometries, transitionally and fully rough. At ES about 0.15 friction and pressure drag nearly balance, the roughness function turns from linear to nonlinear in ES and, in the cases investigated, the transitionally and fully rough regimes separate.}
+}
+
+@article{chung2021predicting,
+  author  = {Chung, D. and Hutchins, N. and Schultz, M. P. and Flack, K. A.},
+  title   = {Predicting the Drag of Rough Surfaces},
+  journal = {Annual Review of Fluid Mechanics},
+  year    = {2021},
+  volume  = {53},
+  pages   = {439--471},
+  doi     = {10.1146/annurev-fluid-062520-115127},
+  annote  = {Read: relevant sections in full. Review: no proven method gives ks from topography alone; a correlation is likely to need a height, a slope or frontal-solidity measure and Sk or plan solidity. Use beyond a correlation's fitted region ``involves a dangerous degree of extrapolation''. In the transitionally rough regime ks alone is insufficient: the transition form can change Cf by more than 10\,\% near the smooth curve. For close-packed pyramids with ES below 0.35, drag did not scale with height (Schultz and Flack 2009). Flack et al. (2019) at Sk near 0: $k_s = 2.11\,k_{rms}$, no slope term.}
+}
+
+% ---------------------------------------------------------------- bluff bodies and curved plates
+
+@article{pasam2023influence,
+  author  = {Pasam, A. and {Tudball Smith}, D. and Holmes, J. D. and Burton, D. and Thompson, M. C.},
+  title   = {The influence of surface roughness on postcritical flow over circular cylinders revisited},
+  journal = {Journal of Fluid Mechanics},
+  year    = {2023},
+  volume  = {975},
+  pages   = {A36},
+  doi     = {10.1017/jfm.2023.846},
+  annote  = {Read: full text (open access). Measured: cylinder D 204 mm, blockage 5\,\%, sandpaper P40--P100 (grain 157--412 um; ks/D 1.1--3e-3 with ks = 1.5 k assumed), Re 0.5e5--6.8e5. Critical Re about 1e5 at ks/D 3e-3 and 2e5 at 1.1e-3; CD 0.87 and 1.01 at Re 6.8e5. Past the crisis a rougher wall separates earlier through a larger near-wall momentum deficit. Summarises Achenbach (1971), Nakamura and Tomonari (1982) and G\"uven et al. (1980).}
+}
+
+@article{skeide2020significant,
+  author  = {Skeide, A. K. and Bardal, L. M. and Oggiano, L. and Hearst, R. J.},
+  title   = {The significant impact of ribs and small-scale roughness on cylinder drag crisis},
+  journal = {Journal of Wind Engineering and Industrial Aerodynamics},
+  year    = {2020},
+  volume  = {202},
+  pages   = {104192},
+  doi     = {10.1016/j.jweia.2020.104192},
+  annote  = {Read: full text (open access). Measured: cylinder d 75 mm, Re 2e4--1.6e5, blockage 7.5\,\% uncorrected; 28 sleeves of 3D-printed ribs (0.5, 1, 2 mm) and fabrics (maximum roughness 0.10, 0.20, 0.42 mm). Taller ribs and rougher fabric lower the critical Re and raise the minimum CD; rib spacing near 5 heights gives the lowest critical Re, about 25,000. Best sleeve: mean CD 0.70 against about 0.9 smooth. Lowest mean drag from an intermediate rib height; among plain fabrics, from the roughest.}
+}
+
+@article{nasresfahani2024effect,
+  author  = {{Nasr Esfahani}, V. and Rajavarothayam, V. and Quan, K. and Hanson, R. E. and Lavoie, P.},
+  title   = {Effect of roughness and trips on the drag of a circular cylinder at subcritical flow},
+  journal = {Journal of Wind Engineering and Industrial Aerodynamics},
+  year    = {2024},
+  volume  = {253},
+  pages   = {105847},
+  doi     = {10.1016/j.jweia.2024.105847},
+  annote  = {Read: abstract only. Measured: cylinder in seven fabric sleeves with one or two seams, Re 4e4--1.3e5. One seam: up to 45\,\% less drag; two seams symmetric about the stagnation point: a large drop in critical Re and about 35\,\% less drag. Higher free-stream turbulence lowered both the critical Re and the drag.}
+}
+
+@article{rodriguez2017les,
+  author  = {Rodriguez, I. and Lehmkuhl, O. and Piomelli, U. and Chiva, J. and Borrell, R. and Oliva, A.},
+  title   = {{LES}-based Study of the Roughness Effects on the Wake of a Circular Cylinder from Subcritical to Transcritical {Reynolds} Numbers},
+  journal = {Flow, Turbulence and Combustion},
+  year    = {2017},
+  volume  = {99},
+  number  = {3--4},
+  pages   = {729--763},
+  doi     = {10.1007/s10494-017-9866-2},
+  url     = {https://hdl.handle.net/2117/119394},
+  annote  = {Read: author's proof in full. Modelled: LES (WALE) of a cylinder with resolved random grains, k/D = 0.02, Re 3.0e4, 4.2e4, 4.2e5: CD 1.073, 0.994, 1.095. Roughness triggers transition at all three Re, subcritical included, through roughness-sublayer instabilities; no laminar separation bubble. Doubling the roughness resolution changed CD by 21.4 and 13.6\,\%. Summarises Achenbach (1971).}
+}
+
+@article{bearman1993control,
+  author  = {Bearman, P. W. and Harvey, J. K.},
+  title   = {Control of circular cylinder flow by the use of dimples},
+  journal = {{AIAA} Journal},
+  year    = {1993},
+  volume  = {31},
+  number  = {10},
+  pages   = {1753--1756},
+  doi     = {10.2514/3.11844},
+  annote  = {Read: abstract only. Measured: dimpled cylinder, dimple depth/D 9e-3, Re 2e4--3e5. Lower critical Re than smooth; past the CD minimum, CD stays nearer the smooth value than for sand-roughened cylinders; CD below smooth from Re about 4e4 to 3e5. Not the 1976 golf-ball paper (Aeronautical Quarterly 27(2)).}
+}
+
+@article{choi2006mechanism,
+  author  = {Choi, J. and Jeon, W.-P. and Choi, H.},
+  title   = {Mechanism of drag reduction by dimples on a sphere},
+  journal = {Physics of Fluids},
+  year    = {2006},
+  volume  = {18},
+  number  = {4},
+  pages   = {041702},
+  doi     = {10.1063/1.2191848},
+  annote  = {Read: full text. Measured: 150 mm sphere with 392 dimples 0.6 mm deep (k/d 4e-3), Re 0.5e5--2.8e5. Flow separates locally inside dimples; the shear layer turns turbulent and reattaches with high near-wall momentum; main separation about 110 deg (half-dimpled sphere). CD more than 50\,\% below smooth for Re above about 0.9e5; no reduction at 0.5e5. Deeper dimples start the drop at lower Re but level off at higher CD.}
+}
+
+@article{souppez2022turbulent,
+  author  = {Souppez, J.-B. R. G. and Bot, P. and Viola, I. M.},
+  title   = {Turbulent flow around circular arcs},
+  journal = {Physics of Fluids},
+  year    = {2022},
+  volume  = {34},
+  number  = {1},
+  pages   = {015121},
+  doi     = {10.1063/5.0075875},
+  url     = {https://publications.aston.ac.uk/id/eprint/43483},
+  annote  = {Read: accepted manuscript in full. Measured: thin circular arcs (camber/chord 0.2232, t/c 0.009--0.018), Re 53,530--218,000, incidence up to 30 deg. A step force crisis separates subcritical and transcritical lift and drag; critical Re falls as incidence rises (144,000 $\pm$ 2,000 at 11 deg); set by whether the layer reattached behind the leading-edge bubble relaminarises. Arcs sanded smooth; roughness not tested.}
+}
+
+@article{lyotard2007polymer,
+  author  = {Lyotard, N. and Shew, W. L. and Bocquet, L. and Pinton, J.-F.},
+  title   = {Polymer and surface roughness effects on the drag crisis for falling spheres},
+  journal = {The European Physical Journal B},
+  year    = {2007},
+  volume  = {60},
+  number  = {4},
+  pages   = {469--476},
+  doi     = {10.1140/epjb/e2008-00018-0},
+  eprint  = {0708.4291},
+  archiveprefix = {arXiv},
+  annote  = {Read: arXiv version in full. Measured: steel spheres falling through water, Re 1e4--1e6. On the 40 mm sphere, grooves 0.5 mm deep moved the crisis from Re about 2.8e5 to 0.8e5 (46\,\% less drag); a layer of 0.7 mm glass beads gave a moderate reduction, at most 20\,\%, with no crisis; sanding (about 10 um) changed nothing. At 30 mm, grooved and rough spheres behaved like the smooth one.}
+}
+
+@article{guven1980surface,
+  author  = {G{\"u}ven, O. and Farell, C. and Patel, V. C.},
+  title   = {Surface-roughness effects on the mean flow past circular cylinders},
+  journal = {Journal of Fluid Mechanics},
+  year    = {1980},
+  volume  = {98},
+  number  = {4},
+  pages   = {673--701},
+  doi     = {10.1017/S0022112080000341},
+  annote  = {Read: abstract only. Measured: mean pressure and boundary-layer profiles on cylinders with five sandpaper roughnesses, Re 7e4--5.5e5. Larger roughness gives a thicker, more retarded layer with a larger momentum deficit, which separates earlier and recovers less pressure. Blockage 17.8\,\%, aspect ratio 3.08 (per Pasam et al. 2023).}
+}
+
+@article{nakamura1982effects,
+  author  = {Nakamura, Y. and Tomonari, Y.},
+  title   = {The effects of surface roughness on the flow past circular cylinders at high {Reynolds} numbers},
+  journal = {Journal of Fluid Mechanics},
+  year    = {1982},
+  volume  = {123},
+  pages   = {363--378},
+  doi     = {10.1017/S0022112082003103},
+  annote  = {Read: abstract only. Measured: cylinders smooth, with distributed roughness and with narrow roughness strips, Re 4.0e4--1.7e6. Strips reproduce the transcritical flow of a smooth cylinder; distributed roughness cannot. A similarity parameter correlates the supercritical pressure distributions with distributed roughness.}
+}
+
+@article{achenbach1971influence,
+  author  = {Achenbach, E.},
+  title   = {Influence of surface roughness on the cross-flow around a circular cylinder},
+  journal = {Journal of Fluid Mechanics},
+  year    = {1971},
+  volume  = {46},
+  number  = {2},
+  pages   = {321--335},
+  doi     = {10.1017/S0022112071000569},
+  annote  = {Read: abstract; results as summarised by Pasam et al. (2023) and Rodriguez et al. (2017). Measured: high-pressure tunnel, Re up to 3e6, ks/D 1.1, 4.5 and 9e-3. More roughness lowers the critical Re and raises the minimum and transcritical CD; the subcritical boundary layer is not influenced by roughness; transcritical CD depends on roughness only.}
+}
+
+@article{achenbach1974effects,
+  author  = {Achenbach, E.},
+  title   = {The effects of surface roughness and tunnel blockage on the flow past spheres},
+  journal = {Journal of Fluid Mechanics},
+  year    = {1974},
+  volume  = {65},
+  number  = {1},
+  pages   = {113--125},
+  doi     = {10.1017/S0022112074001285},
+  annote  = {Read: abstract only. Measured: spheres with five roughnesses, Re 5e4--6e6: more roughness lowers the critical Re and raises the transcritical CD, to at most 0.4. Blockage (sphere-to-tube diameter 0.5--0.92) raised both CD and the critical Re.}
+}
+
+% ---------------------------------------------------------------- CFD practice and lift-type rotors
+
+@article{ferrari2017cfd,
+  author  = {Ferrari, G. and Federici, D. and Schito, P. and Inzoli, F. and Mereu, R.},
+  title   = {{CFD} study of {Savonius} wind turbine: {3D} model validation and parametric analysis},
+  journal = {Renewable Energy},
+  year    = {2017},
+  volume  = {105},
+  pages   = {722--734},
+  doi     = {10.1016/j.renene.2016.12.077},
+  annote  = {Read: author post-print in full. Modelled: 2D and 3D URANS (OpenFOAM, $k$--$\omega$ SST) of a two-bucket Savonius against Blackwell et al. (1977). The 2D grid study holds the wall layer ($y^+ < 1$) fixed. 2D Cp exceeds 3D by 17.7, 25.7 and 41.5\,\% at TSR 0.58, 0.81 and 1.01; the gap is in the transverse force, drag differing by under 3\,\%. In 3D, Spalart--Allmaras and realizable $k$--$\varepsilon$ about 10\,\% below SST.}
+}
+
+@article{rezaeiha2018towards,
+  author  = {Rezaeiha, A. and Montazeri, H. and Blocken, B.},
+  title   = {Towards accurate {CFD} simulations of vertical axis wind turbines at different tip speed ratios and solidities: Guidelines for azimuthal increment, domain size and convergence},
+  journal = {Energy Conversion and Management},
+  year    = {2018},
+  volume  = {156},
+  pages   = {301--316},
+  doi     = {10.1016/j.enconman.2017.11.026},
+  annote  = {Read: full text (open access). Modelled: 110 2D URANS runs of a two-blade H-Darrieus. Azimuthal step 0.5 deg for TSR 3.5--5.5, 0.1 deg for 1.5--3.5; sample after 20--30 revolutions; inlet at least 15 D, outlet at least 10 D upstream and downstream. Recommends 0.1 deg after any change that could alter separation, including blade roughness, chord Re below 1e5 and turbulence intensity below 5\,\% (a recommendation; roughness was not simulated).}
+}
+
+@article{balduzzi2016critical,
+  author  = {Balduzzi, F. and Bianchini, A. and Maleci, R. and Ferrara, G. and Ferrari, L.},
+  title   = {Critical issues in the {CFD} simulation of {Darrieus} wind turbines},
+  journal = {Renewable Energy},
+  year    = {2016},
+  volume  = {85},
+  pages   = {419--435},
+  doi     = {10.1016/j.renene.2015.06.048},
+  url     = {https://flore.unifi.it/bitstream/2158/1014162/5/POSTPRINT.pdf},
+  annote  = {Read: accepted manuscript in full. Modelled: 2D URANS (Fluent) of a three-blade H-Darrieus. A revolution-to-revolution change below 1\,\% came after 5 revolutions with CP still about 9\,\% above its final value; 0.1\,\% adopted, needing 20--90 revolutions. About 100 cells along the chord produced a spurious stall. Peak Courant numbers near 40 in a few cells were accepted.}
+}
+
+@article{rezaeiha2019accuracy,
+  author  = {Rezaeiha, A. and Montazeri, H. and Blocken, B.},
+  title   = {On the accuracy of turbulence models for {CFD} simulations of vertical axis wind turbines},
+  journal = {Energy},
+  year    = {2019},
+  volume  = {180},
+  pages   = {838--857},
+  doi     = {10.1016/j.energy.2019.05.053},
+  url     = {https://lirias.kuleuven.be/retrieve/acde7562-b747-40e1-9d05-6fd5645eac9e},
+  annote  = {Read: full text (open access). Modelled: 2D URANS of three H-Darrieus turbines (chord Re 0.5--2.14e5), seven eddy-viscosity models and an inviscid model against three tunnel data sets. CP deviation: transition SST 18.6\,\%, SST 20.1\,\%, $k$--$k_l$--$\omega$ 21.1\,\%, RNG 34.4\,\%, SST with intermittency 36.1\,\%, realizable $k$--$\varepsilon$ 45.9\,\%, Spalart--Allmaras 57.7\,\%. Only SST and its two transitional forms rated acceptable (CP and blade-flow physics); transitional forms recommended below chord Re about 2.5e5.}
+}
+
+@article{kacprzak2013numerical,
+  author  = {Kacprzak, K. and Li{\'s}kiewicz, G. and Sobczak, K.},
+  title   = {Numerical investigation of conventional and modified {Savonius} wind turbines},
+  journal = {Renewable Energy},
+  year    = {2013},
+  volume  = {60},
+  pages   = {578--585},
+  doi     = {10.1016/j.renene.2013.06.009},
+  annote  = {Read: abstract only. Modelled: quasi-2D ANSYS CFX of Classical, Bach-type and elliptical-blade Savonius rotors at several TSR; comparison with tunnel data ``revealed the importance of applying a laminar--turbulent transition model''. No model name, TSR, Re or Cp in the abstract.}
+}
+
+@article{nasef2013evaluation,
+  author  = {Nasef, M. H. and El-Askary, W. A. and {AbdEL-hamid}, A. A. and Gad, H. E.},
+  title   = {Evaluation of {Savonius} rotor performance: Static and dynamic studies},
+  journal = {Journal of Wind Engineering and Industrial Aerodynamics},
+  year    = {2013},
+  volume  = {123},
+  pages   = {1--11},
+  doi     = {10.1016/j.jweia.2013.09.009},
+  annote  = {Read: abstract only. Modelled: static and rotating two-blade semicircular Savonius rotors, overlap ratio 0--0.5, four turbulence models against experiments: ``the SST $k$--$\omega$ turbulence model gives more accurate results compared with the other studied turbulence models''. Static torque coefficient rises with overlap; best rotating performance at overlap 0.15.}
+}
+
+@article{blocken2007cfd,
+  author  = {Blocken, B. and Carmeliet, J. and Stathopoulos, T.},
+  title   = {{CFD} evaluation of wind speed conditions in passages between parallel buildings---effect of wall-function roughness modifications for the atmospheric boundary layer flow},
+  journal = {Journal of Wind Engineering and Industrial Aerodynamics},
+  year    = {2007},
+  volume  = {95},
+  number  = {9--11},
+  pages   = {941--962},
+  doi     = {10.1016/j.jweia.2007.01.013},
+  annote  = {Read: preprint in full. Rough wall functions need the wall-adjacent cell centre above the roughness, $y_P > K_s$ (Fluent 6.1 and CFX 10.0 both warn). Roughness shifts the log-law intercept by $\Delta B(K_s^+)$; Fluent 6.1.22 uses Cebeci--Bradshaw: zero below $K_s^+$ = 2.25, transitional to 90, $\ln(1 + C_s K_s^+)/\kappa$ above. Cs is usually left at its default, 0.5, for lack of guidelines (CFX 10.0 fixes 0.3). ``There is no universal roughness function that is valid for all types of roughness.'' Runs used realizable $k$--$\varepsilon$.}
+}
+
+@article{eca2011numerical,
+  author  = {E{\c{c}}a, L. and Hoekstra, M.},
+  title   = {Numerical aspects of including wall roughness effects in the {SST} $k$--$\omega$ eddy-viscosity turbulence model},
+  journal = {Computers \& Fluids},
+  year    = {2011},
+  volume  = {40},
+  number  = {1},
+  pages   = {299--314},
+  doi     = {10.1016/j.compfluid.2010.09.035},
+  annote  = {Read: abstract only (plus the 2011 ITTC Resistance Committee summary). Modelled: flat plate, sand-grain roughness in SST through the $\omega$ wall condition, the $k$ and $\omega$ wall conditions, or a wall function. All three reach acceptable numerical uncertainty, ``but the numerical settings to achieve that goal differ significantly''. Plate Re 1e7--1e9 (ITTC summary).}
+}
+
+@article{rezaeiha2017effect,
+  author  = {Rezaeiha, A. and Kalkman, I. and Montazeri, H. and Blocken, B.},
+  title   = {Effect of the shaft on the aerodynamic performance of urban vertical axis wind turbines},
+  journal = {Energy Conversion and Management},
+  year    = {2017},
+  volume  = {149},
+  pages   = {616--630},
+  doi     = {10.1016/j.enconman.2017.07.055},
+  url     = {https://lirias.kuleuven.be/retrieve/462864},
+  annote  = {Read: full text (open access). Modelled: 2D URANS (Fluent), $k$--$\omega$ SST with an intermittency submodel, Cebeci--Bradshaw rough-wall law (Cs 0.5). Rough-cylinder validation (ks/D 1.1e-3 to 30e-3, Re 29,000--80,000): Cd within $-4.8$ to $+9.4$\,\%. Shaft roughness ks/ds 0.08 raised turbine CP by 1.7\,\%, which the authors read as shaft flow changing from subcritical to critical; gradual onset from about 1.6e-3, plateau from 0.08 (figure-read).}
+}
+
+@article{howell2010wind,
+  author  = {Howell, R. and Qin, N. and Edwards, J. and Durrani, N.},
+  title   = {Wind tunnel and numerical study of a small vertical axis wind turbine},
+  journal = {Renewable Energy},
+  year    = {2010},
+  volume  = {35},
+  number  = {2},
+  pages   = {412--422},
+  doi     = {10.1016/j.renene.2009.07.025},
+  url     = {https://eprints.whiterose.ac.uk/10229/1/Howell1.pdf},
+  annote  = {Read: author version in full. Measured: two- and three-blade H-rotors (NACA0022, c 0.1 m) in a 1.2 m tunnel. As-made roughness about 0.5 mm (k/c about 0.005), sanded about 0.0005: smoothing lowered performance below Re about 30,000 and raised it above (authors' hypothesis: roughness brings transition forward). Modelled: 2D Cp significantly higher than 3D and experiment.}
+}
+
+@inproceedings{langel2015analysis,
+  author    = {Langel, C. M. and Chow, R. and Hurley, O. F. and {van Dam}, C. P. and Ehrmann, R. S. and White, E. B. and Maniaci, D. C.},
+  title     = {Analysis of the Impact of Leading Edge Surface Degradation on Wind Turbine Performance},
+  booktitle = {33rd Wind Energy Symposium, {AIAA} {SciTech} 2015},
+  address   = {Kissimmee, FL},
+  year      = {2015},
+  note      = {Paper AIAA 2015-0489; also SAND2015-7509C},
+  doi       = {10.2514/6.2015-0489},
+  url       = {https://www.osti.gov/servlets/purl/1323041},
+  annote    = {Read: full text. Measured: NACA 63(3)-418, c 0.813 m, Re 0.8--4.4e6, distributed leading-edge roughness 100--200 um at 3--15\,\% density; 140 um at 15\,\% density cut maximum Cl by 7\,\% and maximum L/D by 42\,\%. Modelled: OVERFLOW-2 with $\gamma$--$Re_\theta$ plus a roughness-amplification equation; agreement on transition and drag judged from figures. Blade-element estimate: about 5\,\% power loss for the NREL 5 MW turbine.}
+}
+
+@article{sareen2014effects,
+  author  = {Sareen, A. and Sapre, C. A. and Selig, M. S.},
+  title   = {Effects of leading edge erosion on wind turbine blade performance},
+  journal = {Wind Energy},
+  year    = {2014},
+  volume  = {17},
+  number  = {10},
+  pages   = {1531--1542},
+  doi     = {10.1002/we.1649},
+  note    = {Published online 12 Jul 2013},
+  annote  = {Read: full text. Measured: DU 96-W-180 aerofoil, Re 1.0--1.85e6, simulated leading-edge erosion: drag $+6$ to $+500$\,\%, lift coefficient down by up to 0.17. Modelled (PROPID, 2.5 MW-class rotor): annual energy loss about 5\,\% for $+80$\,\% drag, up to about 25\,\% for heavy erosion.}
+}

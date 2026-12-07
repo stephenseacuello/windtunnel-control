@@ -323,9 +323,23 @@ wall function's (same angle and time step; Table~\ref{tab:b2}) gives t~0.20~mm a
 α~180 (20\um\ wall), against \nKsNomFsTwenty\um\ from the correlation Ks~=~4.43~Rq (Flack and Schultz,
 2010) for the nominal texture (x: extrapolated beyond the 400\um\ run). So the rough wall function, given
 the correlation's Ks, reproduces the resolved texture's drag change at this level (modelled against
-modelled; neither is measured). The two families differ in smooth drag level, so only relative changes
-are matched. The rotor Ks sweep (25, 50, 200\um) is dropped by the B1 rule, since the rotor's gain is
-mesh-dependent.
+modelled; neither is measured). The agreement depends on the correlation: a later fit, Ks~$\approx$~2.11
+k\textsubscript{rms} (Flack et al., 2020), gives about \nKsFlackTwentyTwenty\um. The two families differ in
+smooth drag level, so only relative changes are matched. The rotor Ks sweep (25, 50, 200\um) is dropped
+by the B1 rule, since the rotor's gain is mesh-dependent.
+
+\textbf{Literature} (\nLitSources\ sources, each checked against the publisher;
+\nolinkurl{cfd/docs/LITERATURE_SAVONIUS_SURFACE.md}). Every Savonius experiment with a deliberate
+texture (zigzags, grooves, dimples, 0.25--4~mm high) found a gain with its best texture, in air at
+9~m/s or less and tip-speed ratios of 0.25 or more, and none reports an uncertainty (Sumiati et al.,
+2024; Dinata et al., 2025; Mishra et al., 2020; Sampelawang et al., 2024). The two studies of distributed
+roughness, both CFD, found a loss (Mat Yazik et al., 2023; Abhista et al., 2024). No study has measured
+the sand-grain height of a printed surface in external flow; on additively made surfaces Ks/Ra ranges
+from about 1 to 21, so Ra does not fix Ks (Hartsfield et al., 2021; Stimpson et al., 2017; Wildgoose et
+al., 2024). On cylinders, roughness lowers the Reynolds number of the drag crisis and raises the drag
+beyond it (Pasam et al., 2023); a rough wall function represents only the second effect (our inference).
+And 2D Savonius CFD over-predicts the power of the 3D rotor by 17.7--41.5\,\% (Ferrari et al., 2017), so
+the 2D rotor's C\textsubscript{Q} is not a tunnel prediction.
 
 \begin{table}[tbp]
 \centering\footnotesize
