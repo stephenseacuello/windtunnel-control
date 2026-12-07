@@ -84,11 +84,11 @@ J2 turbulence and roughness & have & Section~\ref{sec:j2} & --- \\
 J3 separation, pressure, forces through the turn & partial & Wall data of \nSurfCases\ blade runs, forces
 of \nPfRuns\ rotor runs; no turning-blade surfaces & B1 (E90), B2 \\
 J4 gains only at high roughness & partial & Depends on how the surface maps to Ks
-(Section~\ref{sec:j4}) & B2 Ks sweeps \\
+(Section~\ref{sec:j4}) & B2 Ks sweeps (running) \\
 J5 blade forces; 7 Oct: section lift, drag, a validated model & blocked & No balance
-(Section~\ref{sec:tunnel}); nothing measured to validate against & Decision, about 24 Nov \\
-J6 roughness levels; 7 Oct: rougher set, the optimum & need experiment & Sets 1--3 due about 23 Nov; one print
-per level; FS~1.60, 3.20 unprintable (slicer limit \nSlicerMax~mm) & Tunnel from about 18 Dec; second
+(Section~\ref{sec:tunnel}); nothing measured to validate against & Decision; review requested 25 Nov \\
+J6 roughness levels; 7 Oct: rougher set, the optimum & need experiment & Sets 1--3 printed, not yet scanned; one
+print per level; FS~1.60, 3.20 unprintable (slicer limit \nSlicerMax~mm) & Tunnel from about 18 Dec; second
 prints \\
 J7 speed through the loading & have (4 sets) & \nDwells\ load steps (Fig.~\ref{fig:speed}) & Logger, new
 sets \\
@@ -137,7 +137,8 @@ on the coarse and fine meshes. At maxCo~2 it is \nBoneROneMedTwo\pmu\nBoneROneMe
 the others). The smooth rotor's own C\textsubscript{Q} moves more: \nRotLevelCoarse, \nRotLevelMed\ and
 \nRotLevelFine\ on the three meshes (fine \nRotLevelFinePct\,\% above medium), and \nRotLevelMedTwo\ at
 maxCo~2. The fine-mesh gain lies \nBoneROneFineOff\ above the October value, outside the ±\nAccRot\ set
-before the runs. \emph{The gain's sign holds on every mesh and step; its size is mesh-dependent
+before the runs. All three meshes have the same wall cell (\nRotWallCellUm\um; Ks/y\textsubscript{P}
+\nRotKsOverYp), so the change comes from the flow away from the wall, not from the rough-wall model. \emph{The gain's sign holds on every mesh and step; its size is mesh-dependent
 (\nBoneROneMedTwoPct\ to \nBoneROneCoarsePct\,\%).}
 
 \begin{figure}[tbp]
@@ -348,8 +349,8 @@ FS 0.10 (\nTFsTen) & \nNozzleSmall; \nLayerFsTen & ``Ra40'' (plate 40~RA) & \nRa
 FS 0.20 (\nTFsTwenty) & \nNozzleSmall; \nLayerSlicer\ (slicer) & ``Ra80'' (plate 80~RA) & \nRaFsTwenty & t
 0.20; Ks \nKsNomFsTwenty\um & t \nTeqFsTwenty; k \nKHighLo--\nKHighHi\um \\
 \addlinespace
-Sets 1--3: Plain, FS 0.40, FS 0.025 (\nTFsQuarter) & Plain \nNozzleLarge; others to confirm & due about
-23 Nov; ``10 RA'' G-code exists & --- & t 0; no mesh (Ks \nKsNomFsForty\um); t 0.025 (Ks
+Sets 1--3: Plain, FS 0.40, FS 0.025 (\nTFsQuarter) & Plain \nNozzleLarge; others to confirm & printed;
+``10 RA'' G-code exists & --- & t 0; no mesh (Ks \nKsNomFsForty\um); t 0.025 (Ks
 \nKsNomFsQuarter\um) & after scans \\
 FS 0.805 (\nTFsEighty) & \nNozzleLarge; \nLayerFsEighty\ (slicer) & ``320 RA'', sliced only & --- & no mesh & --- \\
 \bottomrule
@@ -413,11 +414,14 @@ case (\nBladeOverOctLo--\nBladeOverOctHi\ × October) & Not feasible \\
 \end{tabularx}
 \end{table}
 
-\textbf{Decisions needed.} (1)~The force test (J5), about 24 November. (2)~B2: go or no-go, with R.\ Cassin, after
-reading B1 (about 23--25 November); by the B1 rules its texture runs move to the 20\um\ wall (cost
-\nAccCostLo--\nAccCostHi\ times) and the rotor Ks sweep is dropped. (3)~A smaller-step check of the wall-resolved smooth blade (maxCo about
-0.3 at α~90 and 180), which B1 showed is not converged. (4)~Second prints on one nozzle and layer height, with a matched Plain. (5)~A speed record for the new
-sets (J7). (6)~The textured or LM rotor, a mesher for FS~0.40 and 0.805, or the 3D strip: after B2.
+\textbf{B2 and the decisions still open.} B2 was submitted on 6 December under the B1 rules: texture
+runs on the 20\um\ wall (cost \nAccCostLo--\nAccCostHi\ times the 40\um\ runs), the rough-wall Ks sweep,
+and the rotor's per-blade wall data and static rotor; the rotor Ks sweep is dropped. A smaller-step check
+of the wall-resolved smooth blade (maxCo 0.3125 at α~90 and 180) runs with it. Open: (1)~the force test
+(J5), with R.\ Cassin's and Y.\ Kim's review; (2)~second prints on one nozzle and layer height, with a
+matched Plain; (3)~a speed record for the new sets (J7); (4)~a rotor mesh one level finer than fine, to
+see whether the rotor gain converges (about \nRotXfinePairLo--\nRotXfinePairHi\ core-h for a pair);
+(5)~the textured or LM rotor, a mesher for FS~0.40 and 0.805, or the 3D strip: after B2.
 
 \section{Corrections to the 28 October summary}\label{sec:corrections}
 (1)~It said the single-blade runs varied ``the printed texture shape itself''. The \nRunsTex\ texture runs

@@ -1,0 +1,15 @@
+# Smaller-step check of the smooth wall-resolved section (B1 follow-up; decision (3) of
+# reports/cfd_verification_2026-12), submitted 6 Dec 2026. Prof. Jahangiri's first point (1 Nov):
+# time-step sensitivity.
+#
+# B1 (priority7_verify.txt; section_polars.csv): on the medium mesh Cd(180) is 1.479, 1.220 and 0.903 at
+# maxCo 2.5, 1.25 and 0.625 (still falling), and edge-on Cd falls 37 % from maxCo 2.5 to 1.25. maxCo 0.3125
+# halves the step again at alpha 180 and 90; alpha 90 also gets 0.625, so both angles have four steps.
+# Alpha 0 is left out: its two flow states depend on the start, not on the step (B1, S2).
+# SST, 23 m/s, Tu 1 %, medium mesh, 150 c/U with the last 100 averaged (the defaults).
+# Cost (scaled from the B1 runs: a180 medium Co0.625 169 core-h on 16 ranks; a090 medium Co1.25 55
+# core-h on 8): about 340 (alpha 180), 220 and 110 (alpha 90) core-h.
+# Submit: python3 cfd/hpc/submit.py --stage section2d cfd/section2d/queues/priority8_smallstep.txt --ntasks 16
+180  23.0  SST  medium  1.0  maxco=0.3125
+90   23.0  SST  medium  1.0  maxco=0.3125
+90   23.0  SST  medium  1.0  maxco=0.625

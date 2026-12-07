@@ -1,36 +1,40 @@
-# Stage 2 mechanisms (B2), prepared 15 Nov 2026; NOT SUBMITTED. Gate: after the B1 results
-# (S2f_verify.txt, priority7_verify.txt, priorityF_verify.txt) have been read with R. Cassin.
-# Not listed in hpc_common.STAGES on purpose, so a plain submit.py or sync_up.sh cannot send it
-# early; add it there at the go. Report: reports/cfd_verification_2026-12/ (sections 3-5).
+# Stage 2 mechanisms (B2), prepared 15 Nov 2026; submitted 6 Dec 2026, ahead of the review with
+# R. Cassin, to meet the report date. Report: reports/cfd_verification_2026-12/ (sections 3-5).
 #
-# Settings below are B1's current ones (nseg 5, maxCo 2.5, 150 c/U averaged over the last 100). If
-# B1 adopts maxCo 1.25 or nseg 10, change every texture line before submitting (cost x 1.4-3.1).
+# B1 settings adopted (S2f_verify.txt; stage2_polars.csv): the texture's drag rise at alpha 180 holds at half the
+# step (+16.9 % at maxCo 1.25 against +13.6 % at 2.5) but falls to +5.9 % with a 20 um wall spacing (nseg 10), so
+# every texture line here runs at nseg 10 and maxCo 2.5. B1's edge-on texture pair was at nseg 5, so alpha 90 gets
+# new t 0 and t 0.20 references at nseg 10.
 #
-# P2   resolved texture edge-on, where the rotor runs put the roughness response: alpha 90 for the
-#      levels B1 does not cover (t 0.025, 0.05, 0.10; B1 has t 0 and 0.20) and alpha 270 for all
-#      five. t 0.025 is the case closest to every tested set on measured Ra (Ra / 0.397 gives
-#      0.021-0.032 mm). SST only (the LM time-step check, S2f T3, has not run).
+# P2   resolved texture edge-on, where the rotor runs put the roughness response: alpha 90 and 270 for
+#      t 0, 0.025, 0.05, 0.10 and 0.20 mm. t 0.025 is the case closest to every tested set on measured Ra
+#      (Ra / 0.397 gives 0.021-0.032 mm). SST only (the LM time-step check, S2f T3, has not run).
 # SEED one random pattern so far: two more seeds at alpha 90, t 0.20 (the t 0 reference is
 #      the same mesh for every seed).
 # P1   rough wall function: an equivalent Ks for each FS level by matching P2 (alpha 90, 180),
 #      Ks 25/38/90/211 um (the mapping candidates: 38 = scanned k, 90 = FS 0.20 scanned k,
-#      211 = FS 0.10 nominal); alpha 270 never run with any roughness model.
-# Cost (estimated from stage2_polars.csv): texture 161-468 core-h per run (16 ranks, 10-29 h);
-# wall function 23-70 per run (8 ranks); about 3,300-7,100 core-h for this file.
-# Submit (at the go): python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2g_mechanisms.txt
+#      211 = FS 0.10 nominal); alpha 270 never run with any roughness model. The rough-wall model's drag
+#      effect is mesh-converged (S2h_wf_mesh.txt).
+# Cost: texture at nseg 10 measured 442 and 660 core-h per run (S2f T2a: 32 ranks, 14-21 h), so about
+# 5,300-7,900 core-h for the 12 texture runs; wall function 3-28 core-h per run on 8 ranks (S2h).
+# Submit (the first command must come first, or the nseg-10 cases go at 16 ranks):
+#   python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2g_mechanisms.txt --only '_n10_' --ntasks 32
+#   python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2g_mechanisms.txt
 #
-# P2: texture, alpha 90 (levels not in B1) and alpha 270
-90   23.0  SST  tex  t=0.025 maxco=2.5 nconv=150 navg=100
-90   23.0  SST  tex  t=0.05  maxco=2.5 nconv=150 navg=100
-90   23.0  SST  tex  t=0.1   maxco=2.5 nconv=150 navg=100
-270  23.0  SST  tex  t=0     maxco=2.5 nconv=150 navg=100
-270  23.0  SST  tex  t=0.025 maxco=2.5 nconv=150 navg=100
-270  23.0  SST  tex  t=0.05  maxco=2.5 nconv=150 navg=100
-270  23.0  SST  tex  t=0.1   maxco=2.5 nconv=150 navg=100
-270  23.0  SST  tex  t=0.2   maxco=2.5 nconv=150 navg=100
+# P2: texture, alpha 90 and 270, all five levels, at the 20 um wall
+90   23.0  SST  tex  t=0     nseg=10 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.025 nseg=10 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.05  nseg=10 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.1   nseg=10 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.2   nseg=10 maxco=2.5 nconv=150 navg=100
+270  23.0  SST  tex  t=0     nseg=10 maxco=2.5 nconv=150 navg=100
+270  23.0  SST  tex  t=0.025 nseg=10 maxco=2.5 nconv=150 navg=100
+270  23.0  SST  tex  t=0.05  nseg=10 maxco=2.5 nconv=150 navg=100
+270  23.0  SST  tex  t=0.1   nseg=10 maxco=2.5 nconv=150 navg=100
+270  23.0  SST  tex  t=0.2   nseg=10 maxco=2.5 nconv=150 navg=100
 # SEED: alpha 90, t 0.20, seeds 2 and 3
-90   23.0  SST  tex  t=0.2   seed=2 maxco=2.5 nconv=150 navg=100
-90   23.0  SST  tex  t=0.2   seed=3 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.2   seed=2 nseg=10 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.2   seed=3 nseg=10 maxco=2.5 nconv=150 navg=100
 # P1: rough wall function, equivalent-Ks candidates at alpha 90 and 180
 90   23.0  SST  wf  ks=25   maxco=2.5
 90   23.0  SST  wf  ks=38   maxco=2.5

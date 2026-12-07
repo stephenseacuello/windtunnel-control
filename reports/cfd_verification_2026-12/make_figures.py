@@ -726,6 +726,24 @@ N.num("nRotLevelFinePct", 100 * (float(rf["CQ_Ks0"]) / float(r["CQ_Ks0"]) - 1) i
       f"{psrc} fine last55 CQ_Ks0 / medium_oct last45 CQ_Ks0 - 1, %", sign=True)
 N.num("nBoneROneFineOff", B1V["R1"][0] - float(p10["dCQ"]) if B1V["R1"][0] is not None else None, 4,
       f"nBoneROneFine - nRotEffTen (rotor_cp.csv; {rsrc})")
+# the three rotor meshes share one wall cell (rotor_cp.csv h0_m, Ks_over_yP of the B1 rotor rows)
+r1rows = [rcp[n] for _, n in B1["R1"] if n in rcp]
+h0s = {r["h0_m"] for r in r1rows}
+ksy = {r["Ks_over_yP"] for r in r1rows if r["Ks_over_yP"] not in ("", "0")}
+if len(h0s) != 1 or len(ksy) > 1:
+    raise SystemExit(f"rotor_cp.csv: B1 rotor rows differ in h0_m {h0s} or Ks_over_yP {ksy}")
+N.num("nRotWallCellUm", float(h0s.pop()) * 1e6, 0, "rotor_cp.csv h0_m (one value over the B1 rotor rows, coarse/medium/fine), um")
+N.num("nRotKsOverYp", float(ksy.pop()) if ksy else None, 2, "rotor_cp.csv Ks_over_yP, Ks 400 B1 rotor rows (one value)")
+# a pair one level finer than fine: the fine runs' core-h x the fine/medium cell and step ratios (hpc_common)
+fine_ch = [float(rcp[n]["wall_time_s"]) * float(rcp[n]["nProcs"]) / 3600 for _, n in B1["R1"][:2] if n in rcp]
+import sys  # noqa: E402
+sys.path.insert(0, str(REPO / "cfd/hpc"))
+import hpc_common as HC  # noqa: E402
+INPUTS["cfd/hpc/hpc_common.py"] = [REPO / "cfd/hpc/hpc_common.py"]
+xf = HC.ROTOR_LEVEL_CELLS["fine"] * HC.ROTOR_LEVEL_STEPS["fine"]
+N.num("nRotXfinePairLo", rnd(2 * min(fine_ch) * xf / 100, 0) * 100 if len(fine_ch) == 2 else None, 0,
+      "2 x min(fine B1 rotor run core-h: rotor_cp.csv wall_time_s x nProcs) x ROTOR_LEVEL_CELLS[fine] x ROTOR_LEVEL_STEPS[fine] (hpc_common.py), to 100")
+N.num("nRotXfinePairHi", rnd(2 * max(fine_ch) * xf / 100, 0) * 100 if len(fine_ch) == 2 else None, 0, "as nRotXfinePairLo, max")
 N.num("nBoneTOneLevel", B1V["T1"][0], 1, f"{bsrc}: tex0.000 Co1.25n2 Cd_mean vs Co2.5n2, %", sign=True)
 N.num("nBoneTOneEff", B1V["T1"][1], 1, f"{bsrc}: tex0.200 vs tex0.000, Co1.25n2, %", sign=True)
 N.num("nBoneTTwoLevel", B1V["T2a"][0], 1, f"{bsrc}: tex0.000 n10 vs nseg 5, Co2.5n2, %", sign=True)

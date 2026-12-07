@@ -275,6 +275,10 @@
 \newcommand{\nRotLevelMed}{0.0186}% cfd/analysis/2026-11-15/out/b1_rotor_pairs.csv medium_oct last45 CQ_Ks0
 \newcommand{\nRotLevelFinePct}{+41}% cfd/analysis/2026-11-15/out/b1_rotor_pairs.csv fine last55 CQ_Ks0 / medium_oct last45 CQ_Ks0 - 1, %
 \newcommand{\nBoneROneFineOff}{0.0044}% nBoneROneFine - nRotEffTen (rotor_cp.csv; cfd/analysis/2026-10-15/out/rotor_roughness.csv)
+\newcommand{\nRotWallCellUm}{870}% rotor_cp.csv h0_m (one value over the B1 rotor rows, coarse/medium/fine), um
+\newcommand{\nRotKsOverYp}{0.92}% rotor_cp.csv Ks_over_yP, Ks 400 B1 rotor rows (one value)
+\newcommand{\nRotXfinePairLo}{3{,}900}% 2 x min(fine B1 rotor run core-h: rotor_cp.csv wall_time_s x nProcs) x ROTOR_LEVEL_CELLS[fine] x ROTOR_LEVEL_STEPS[fine] (hpc_common.py), to 100
+\newcommand{\nRotXfinePairHi}{4{,}800}% as nRotXfinePairLo, max
 \newcommand{\nBoneTOneLevel}{+1.9}% B1 rows of the result tables (section_polars.csv, stage2_polars.csv, rotor_cp.csv): tex0.000 Co1.25n2 Cd_mean vs Co2.5n2, %
 \newcommand{\nBoneTOneEff}{+16.9}% B1 rows of the result tables (section_polars.csv, stage2_polars.csv, rotor_cp.csv): tex0.200 vs tex0.000, Co1.25n2, %
 \newcommand{\nBoneTTwoLevel}{+16.0}% B1 rows of the result tables (section_polars.csv, stage2_polars.csv, rotor_cp.csv): tex0.000 n10 vs nseg 5, Co2.5n2, %
