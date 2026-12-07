@@ -1,0 +1,241 @@
+"""B2 effects (submitted 6 Dec 2026): the rough-wall Ks sweep, the resolved texture on the 20 um wall at alpha 90
+and 270, the equivalent Ks of each texture level, the smaller-step check of the smooth section, and the static
+rough rotor. Runs on whatever rows exist: a case not yet finished is absent from the outputs, and the report
+prints "pending" for it.
+
+Reads (read only):
+  cfd/stage2/results/stage2_polars.csv        rough wall (wf) and texture (tex) runs
+  cfd/section2d/results/section_polars.csv    smooth wall-resolved section
+  cfd/rotor2d/results/rotor_static.csv        static rotor
+  cfd/analysis/2026-10-15/out/roughness_wf_effects.csv   (check: the October rough-wall effects)
+  reports/cfd_verification_2026-12/numbers.tex           (check: the B1 texture effects quoted in the report)
+Writes cfd/analysis/2026-12-06/out/:
+  b2_wf_sweep.csv       alpha, Ks: Cd, Cl, change from Ks 0 at the same alpha, Ks+ (maxCo 2.5, medium wf mesh)
+  b2_tex_levels.csv     alpha, wall spacing (nseg), t, seed: Cd, Cl, St, change from t 0 seed 1 of the same mesh family
+  b2_ks_equivalent.csv  the Ks at which the rough-wall drag change equals each texture level's drag change
+  b2_timestep.csv       smooth section, medium mesh, alpha 90 and 180: Cd and Cl at each maxCo, observed order,
+                        Richardson estimate and GCI (Celik et al. 2008) over the three smallest steps
+  b2_static_rotor.csv   static rotor, assembly A: C_Q at each theta, Ks 0 and 400 (same rough wall function)
+  b2_check.csv          reproduction checks
+
+Conventions. Changes are relative to the smooth case of the same family, angle and time step: rough wall
+against Ks 0 (nutkRoughWallFunction, Cs 0.5), texture against t 0 with seed 1 on the same wall spacing. The two
+families have different smooth levels (wall function against wall resolved), so the equivalent Ks matches
+relative drag changes, not drag levels. Completeness: a stage-2 or section row counts when t_end_conv reaches its
+run length (150 c/U, or N in an _N<N>A<n> name); a static rotor row when avg_window_complete is True.
+"""
+import csv
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+
+BASE = Path(__file__).resolve().parents[1]
+REPO = BASE.parents[2]
+OUT = BASE / "out"
+ALPHAS = (90.0, 180.0, 270.0)
+TEX_T = (0.025, 0.05, 0.1, 0.2)
+
+
+def rows(rel):
+    with open(REPO / rel, newline="") as f:
+        return {r["name"]: r for r in csv.DictReader(f)}
+
+
+def complete(name, r):
+    m = re.search(r"_N(\d+)A\d+", name)
+    need = float(m.group(1)) if m else 150.0
+    return r.get("t_end_conv") not in (None, "") and float(r["t_end_conv"]) >= need - 0.5
+
+
+def f(x):
+    return float(x) if x not in (None, "") else float("nan")
+
+
+def pct(a, b):
+    return 100.0 * (a / b - 1.0)
+
+
+def write(name, recs, cols):
+    OUT.mkdir(exist_ok=True)
+    with open(OUT / name, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+        w.writeheader()
+        for r in recs:
+            w.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in r.items()})
+
+
+def wf_name(alpha, ks):
+    return f"a{alpha:05.1f}_U23.0_SST_wf_Ks{ks}_Tu1.0_Co2.5n2"
+
+
+def tex_name(alpha, t, seed, nseg):
+    return f"a{alpha:05.1f}_U23.0_SST_tex{t:.3f}_s{seed}{'_n10' if nseg == 10 else ''}_Tu1.0_Co2.5n2"
+
+
+def main():
+    st2 = {n: r for n, r in rows("cfd/stage2/results/stage2_polars.csv").items() if complete(n, r)}
+    sec = {n: r for n, r in rows("cfd/section2d/results/section_polars.csv").items() if complete(n, r)}
+    sta = {n: r for n, r in rows("cfd/rotor2d/results/rotor_static.csv").items() if r.get("avg_window_complete") == "True"}
+    checks = []
+
+    # ------------------------------------------------------------ rough-wall sweep (maxCo 2.5, medium wf mesh)
+    wf, wf_curves = [], {}
+    for a in ALPHAS:
+        pat = re.compile(rf"^a{a:05.1f}_U23\.0_SST_wf_Ks(\d+)_Tu1\.0_Co2\.5n2$")
+        ks = sorted(int(m.group(1)) for n in st2 if (m := pat.match(n)))
+        if 0 not in ks:
+            continue
+        b = st2[wf_name(a, 0)]
+        curve = []
+        for k in ks:
+            r = st2[wf_name(a, k)]
+            rec = dict(alpha=a, Ks_um=k, case=r["name"], Cd=f(r["Cd_mean"]), Cl=f(r["Cl_mean"]),
+                       dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])), dCl=f(r["Cl_mean"]) - f(b["Cl_mean"]),
+                       ksplus_blade_mean=f(r["ksplus_blade_mean"]), Ks_over_yP=f(r["Ks_over_yP"]))
+            wf.append(rec)
+            curve.append((k, rec["dCd_pct"]))
+        wf_curves[a] = dict(curve=curve, Cd0=f(b["Cd_mean"]))
+    write("b2_wf_sweep.csv", wf, ["alpha", "Ks_um", "case", "Cd", "Cl", "dCd_pct", "dCl", "ksplus_blade_mean", "Ks_over_yP"])
+
+    # ------------------------------------------------------------ texture levels (maxCo 2.5; 40 um wall nseg 5, 20 um nseg 10)
+    tex = []
+    for a in ALPHAS:
+        for nseg in (5, 10):
+            bn = tex_name(a, 0.0, 1, nseg)
+            if bn not in st2:
+                continue
+            b = st2[bn]
+            for t in TEX_T:
+                for seed in (1, 2, 3):
+                    n = tex_name(a, t, seed, nseg)
+                    if n not in st2:
+                        continue
+                    r = st2[n]
+                    tex.append(dict(alpha=a, nseg=nseg, wall_um=40 if nseg == 5 else 20, t_mm=t, seed=seed, case=n,
+                                    Cd=f(r["Cd_mean"]), Cl=f(r["Cl_mean"]), St=f(r["St"]), Cd0=f(b["Cd_mean"]),
+                                    dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])), dCl=f(r["Cl_mean"]) - f(b["Cl_mean"])))
+    write("b2_tex_levels.csv", tex, ["alpha", "nseg", "wall_um", "t_mm", "seed", "case", "Cd", "Cl", "St", "Cd0", "dCd_pct", "dCl"])
+
+    # ------------------------------------------------------------ equivalent Ks: rough-wall drag change = texture drag change
+    eq = []
+    for r in tex:
+        c = wf_curves.get(r["alpha"])
+        if not c or len(c["curve"]) < 3:
+            continue
+        ks = np.array([k for k, _ in c["curve"]], float)
+        d = np.array([v for _, v in c["curve"]], float)
+        monotone = bool(np.all(np.diff(d) > 0))
+        target = r["dCd_pct"]
+        rec = dict(alpha=r["alpha"], nseg=r["nseg"], wall_um=r["wall_um"], t_mm=r["t_mm"], seed=r["seed"],
+                   tex_dCd_pct=target, wf_Ks_max_um=float(ks[-1]), wf_dCd_max_pct=float(d[-1]),
+                   wf_Cd0=c["Cd0"], tex_Cd0=r["Cd0"], wf_monotone=monotone, Ks_eq_um="", flag="", Ks_eq_extrap_um="")
+        if target <= d[0]:
+            rec["flag"] = "at or below Ks 0"
+        elif target > d[-1]:
+            rec["flag"] = f"above Ks {int(ks[-1])}"
+            slope = (d[-1] - d[-2]) / (ks[-1] - ks[-2])
+            rec["Ks_eq_extrap_um"] = float(ks[-1] + (target - d[-1]) / slope) if slope > 0 else ""
+        else:
+            # first crossing along increasing Ks (the curve need not be monotone)
+            for i in range(len(ks) - 1):
+                lo, hi = d[i], d[i + 1]
+                if (lo - target) * (hi - target) <= 0 and hi != lo:
+                    rec["Ks_eq_um"] = float(ks[i] + (target - lo) * (ks[i + 1] - ks[i]) / (hi - lo))
+                    break
+            rec["flag"] = "interpolated" if monotone else "interpolated (curve not monotone: first crossing)"
+        eq.append(rec)
+    write("b2_ks_equivalent.csv", eq, ["alpha", "nseg", "wall_um", "t_mm", "seed", "tex_dCd_pct", "Ks_eq_um", "flag",
+                                       "Ks_eq_extrap_um", "wf_Ks_max_um", "wf_dCd_max_pct", "wf_Cd0", "tex_Cd0", "wf_monotone"])
+
+    # ------------------------------------------------------------ smaller-step check, smooth section, medium mesh
+    ts = []
+    for a in (90.0, 180.0):
+        seq = []
+        for co, tag in ((5.0, ""), (2.5, "_Co2.5n2"), (1.25, "_Co1.25n2"), (0.625, "_Co0.625n2"), (0.3125, "_Co0.3125n2")):
+            n = f"a{a:05.1f}_U23.0_SST_medium_Tu1.0{tag}"
+            if n in sec:
+                seq.append((co, n, f(sec[n]["Cd_mean"]), f(sec[n]["Cl_mean"]), f(sec[n].get("St", ""))))
+        for i, (co, n, cd, cl, st) in enumerate(seq):
+            rec = dict(alpha=a, maxCo=co, case=n, Cd=cd, Cl=cl, St=st, dCd_from_previous_pct="", p_obs="", Cd_extrap="",
+                       GCI_fine_pct="", note="")
+            if i > 0:
+                rec["dCd_from_previous_pct"] = pct(cd, seq[i - 1][2])
+            ts.append(rec)
+        # observed order and Richardson estimate over the three smallest steps, if they halve
+        if len(seq) >= 3:
+            (c3, _, f3, _, _), (c2, _, f2, _, _), (c1, _, f1, _, _) = seq[-3], seq[-2], seq[-1]
+            last = ts[-1]
+            if abs(c3 / c2 - 2) < 1e-9 and abs(c2 / c1 - 2) < 1e-9:
+                e21, e32 = f1 - f2, f2 - f3
+                if e21 == 0 or e32 == 0 or e32 / e21 <= 0:
+                    last["note"] = "oscillatory or flat over the three smallest steps: no observed order"
+                else:
+                    p = math.log(abs(e32 / e21)) / math.log(2.0)
+                    last["p_obs"] = p
+                    if p > 0:
+                        last["Cd_extrap"] = f1 + e21 / (2 ** p - 1)
+                        last["GCI_fine_pct"] = 100 * 1.25 * abs(e21 / f1) / (2 ** p - 1)
+                        last["note"] = "monotone over the three smallest steps"
+                    else:
+                        last["note"] = "diverging over the three smallest steps"
+    write("b2_timestep.csv", ts, ["alpha", "maxCo", "case", "Cd", "Cl", "St", "dCd_from_previous_pct", "p_obs",
+                                  "Cd_extrap", "GCI_fine_pct", "note"])
+
+    # ------------------------------------------------------------ static rotor, Ks 0 and 400 with the same rough wall function
+    srec = []
+    for th in range(0, 120, 15):
+        b, r, s = (f"A_sta_U23.0_th{th:05.1f}_SST_medium_Ks0", f"A_sta_U23.0_th{th:05.1f}_SST_medium_Ks400",
+                   f"A_sta_U23.0_th{th:05.1f}_SST_medium")
+        if b in sta and r in sta:
+            srec.append(dict(theta_deg=float(th), CQ_Ks0=f(sta[b]["CQ_mean"]), CQ_Ks400=f(sta[r]["CQ_mean"]),
+                             dCQ=f(sta[r]["CQ_mean"]) - f(sta[b]["CQ_mean"]),
+                             CQ_spalding=f(sta[s]["CQ_mean"]) if s in sta else "",
+                             ksplus_Ks400=f(sta[r]["ksplus_blade_mean"])))
+    if len(srec) == 8:   # one blade-passage period (120 deg / 3 blades) at 15 deg: the quasi-steady mean
+        srec.append(dict(theta_deg="mean", CQ_Ks0=float(np.mean([x["CQ_Ks0"] for x in srec])),
+                         CQ_Ks400=float(np.mean([x["CQ_Ks400"] for x in srec])),
+                         dCQ=float(np.mean([x["dCQ"] for x in srec])), CQ_spalding="", ksplus_Ks400=""))
+    write("b2_static_rotor.csv", srec, ["theta_deg", "CQ_Ks0", "CQ_Ks400", "dCQ", "CQ_spalding", "ksplus_Ks400"])
+
+    # ------------------------------------------------------------ checks
+    wfe = {r["case"]: r for r in csv.DictReader(open(REPO / "cfd/analysis/2026-10-15/out/roughness_wf_effects.csv"))}
+    mine = {(r["alpha"], r["Ks_um"]): r for r in wf}
+    for a in (90.0, 180.0):
+        for k in (50, 100, 200, 400):
+            ref = wfe.get(f"a{a:05.1f}_U23.0_SST_wf_Ks{k}_Tu1.0_Co2.5n2")
+            m = mine.get((a, k))
+            if ref and m:
+                ok = abs(m["dCd_pct"] - float(ref["dCd_pct"])) <= 1e-4 * max(1.0, abs(float(ref["dCd_pct"])))
+                checks.append(dict(check=f"wf a{a:g} Ks{k} dCd_pct = 15 Oct roughness_wf_effects.csv",
+                                   value=m["dCd_pct"], reference=float(ref["dCd_pct"]), passed=ok))
+    nums = {}
+    for ln in open(REPO / "reports/cfd_verification_2026-12/numbers.tex"):
+        mm = re.match(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", ln)
+        if mm:
+            nums[mm.group(1)] = mm.group(2)
+    texd = {(r["alpha"], r["nseg"], r["t_mm"], r["seed"]): r for r in tex}
+    for key, macro in (((180.0, 10, 0.2, 1), "nBoneTTwoEff"), ((90.0, 5, 0.2, 1), "nBoneTexNinetyA")):
+        if key in texd and macro in nums:
+            ref = float(nums[macro].replace("+", "").replace(r"\textminus{}", "-"))
+            ok = abs(round(texd[key]["dCd_pct"], 1) - ref) < 1e-9
+            checks.append(dict(check=f"tex {key} dCd_pct = report {macro}", value=texd[key]["dCd_pct"], reference=ref, passed=ok))
+    write("b2_check.csv", checks, ["check", "value", "reference", "passed"])
+
+    print(f"wf sweep: {len(wf)} rows over alpha {sorted({r['alpha'] for r in wf})}")
+    print(f"texture: {len(tex)} rows; equivalent Ks: {len(eq)} rows")
+    for r in eq:
+        ks = r["Ks_eq_um"] if r["Ks_eq_um"] != "" else r["flag"]
+        print(f"  alpha {r['alpha']:g} wall {r['wall_um']} um t {r['t_mm']} s{r['seed']}: tex {r['tex_dCd_pct']:+.1f}% -> Ks_eq {ks}"
+              + (f" (extrapolated {r['Ks_eq_extrap_um']:.0f})" if r["Ks_eq_extrap_um"] != "" else ""))
+    for r in ts:
+        print(f"  section a{r['alpha']:g} maxCo {r['maxCo']}: Cd {r['Cd']:.3f} {r['note']}")
+    print(f"static rotor: {len(srec)} rows")
+    print(f"{sum(c['passed'] for c in checks)} of {len(checks)} checks pass")
+    if not all(c["passed"] for c in checks):
+        raise SystemExit("check failed")
+
+
+if __name__ == "__main__":
+    main()

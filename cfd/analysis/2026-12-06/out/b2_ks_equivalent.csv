@@ -1,0 +1,4 @@
+alpha,nseg,wall_um,t_mm,seed,tex_dCd_pct,Ks_eq_um,flag,Ks_eq_extrap_um,wf_Ks_max_um,wf_dCd_max_pct,wf_Cd0,tex_Cd0,wf_monotone
+90,5,40,0.2,1,48.7452,,above Ks 400,423.573,400,45.4261,0.193204,0.216805,True
+180,5,40,0.2,1,13.6194,,above Ks 400,893.786,400,5.50208,1.62175,0.902592,True
+180,10,20,0.2,1,5.94251,,above Ks 400,426.792,400,5.50208,1.62175,1.0472,True

@@ -1,0 +1,11 @@
+check,value,reference,passed
+wf a90 Ks50 dCd_pct = 15 Oct roughness_wf_effects.csv,0.728763,0.728763,True
+wf a90 Ks100 dCd_pct = 15 Oct roughness_wf_effects.csv,4.81512,4.81512,True
+wf a90 Ks200 dCd_pct = 15 Oct roughness_wf_effects.csv,17.2657,17.2657,True
+wf a90 Ks400 dCd_pct = 15 Oct roughness_wf_effects.csv,45.4261,45.4261,True
+wf a180 Ks50 dCd_pct = 15 Oct roughness_wf_effects.csv,0.185602,0.185602,True
+wf a180 Ks100 dCd_pct = 15 Oct roughness_wf_effects.csv,0.749191,0.749191,True
+wf a180 Ks200 dCd_pct = 15 Oct roughness_wf_effects.csv,2.21427,2.21427,True
+wf a180 Ks400 dCd_pct = 15 Oct roughness_wf_effects.csv,5.50208,5.50208,True
+"tex (180.0, 10, 0.2, 1) dCd_pct = report nBoneTTwoEff",5.94251,5.9,True
+"tex (90.0, 5, 0.2, 1) dCd_pct = report nBoneTexNinetyA",48.7452,48.7,True

@@ -744,6 +744,64 @@ xf = HC.ROTOR_LEVEL_CELLS["fine"] * HC.ROTOR_LEVEL_STEPS["fine"]
 N.num("nRotXfinePairLo", rnd(2 * min(fine_ch) * xf / 100, 0) * 100 if len(fine_ch) == 2 else None, 0,
       "2 x min(fine B1 rotor run core-h: rotor_cp.csv wall_time_s x nProcs) x ROTOR_LEVEL_CELLS[fine] x ROTOR_LEVEL_STEPS[fine] (hpc_common.py), to 100")
 N.num("nRotXfinePairHi", rnd(2 * max(fine_ch) * xf / 100, 0) * 100 if len(fine_ch) == 2 else None, 0, "as nRotXfinePairLo, max")
+
+# =================================================================== B2 (cfd/analysis/2026-12-06/src/b2_effects.py), pending until rows exist
+A1206 = "cfd/analysis/2026-12-06/out"
+
+
+def b2csv(name):
+    return read_csv(f"{A1206}/{name}") if (REPO / f"{A1206}/{name}").exists() else []
+
+
+B2EQ, B2TEX, B2TS, B2ST = b2csv("b2_ks_equivalent.csv"), b2csv("b2_tex_levels.csv"), b2csv("b2_timestep.csv"), b2csv("b2_static_rotor.csv")
+esrc = f"{A1206}/b2_ks_equivalent.csv"
+
+
+def b2_eq(alpha, t, wall):
+    hit = [r for r in B2EQ if float(r["alpha"]) == alpha and abs(float(r["t_mm"]) - t) < 1e-9 and r["seed"] == "1"
+           and int(r["wall_um"]) == wall]
+    return hit[0] if hit else None
+
+
+def eq_macro(name, alpha, t, walls):
+    """Equivalent Ks (um) of texture t at alpha, from the finest wall spacing available in walls; a value
+    extrapolated beyond the largest Ks run gets a superscript x."""
+    for wall in walls:
+        r = b2_eq(alpha, t, wall)
+        if r is None:
+            continue
+        if r["Ks_eq_um"] not in ("", None):
+            N.num(name, float(r["Ks_eq_um"]), 0, f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_um")
+        elif r["Ks_eq_extrap_um"] not in ("", None):
+            N.tex(name, fnum(float(r["Ks_eq_extrap_um"]), 0) + r"$^{\mathrm{x}}$",
+                  f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_extrap_um ({r['flag']})")
+        else:
+            N.tex(name, r"$<$" + "Ks 0" if "below" in r["flag"] else r["flag"], f"{esrc} alpha {alpha:g} t {t} wall {wall} um: {r['flag']}")
+        return wall
+    N.pending(name, f"{esrc} alpha {alpha:g} t {t} (walls {walls})")
+    return None
+
+
+w90 = eq_macro("nKsEqTwentyNinety", 90.0, 0.2, (20, 40))
+N.tex("nKsEqTwentyNinetyWall", str(w90) if w90 else r"\pending", f"{esrc}: wall spacing (um) used for nKsEqTwentyNinety")
+eq_macro("nKsEqTwentyOneEighty", 180.0, 0.2, (20,))
+for tag, t in (("Quarter", 0.025), ("Half", 0.05), ("Ten", 0.1), ("Twenty", 0.2)):
+    eq_macro(f"nKsEqB{tag}Ninety", 90.0, t, (20,))
+    eq_macro(f"nKsEqB{tag}Seventy", 270.0, t, (20,))
+    for a, an in ((90.0, "Ninety"), (270.0, "Seventy")):
+        hit = [r for r in B2TEX if float(r["alpha"]) == a and abs(float(r["t_mm"]) - t) < 1e-9 and r["seed"] == "1" and r["wall_um"] == "20"]
+        N.num(f"nTexB{tag}{an}", float(hit[0]["dCd_pct"]) if hit else None, 1,
+              f"{A1206}/b2_tex_levels.csv alpha {a:g} t {t} wall 20 um seed 1 dCd_pct", sign=True)
+seeds = [float(r["dCd_pct"]) for r in B2TEX if float(r["alpha"]) == 90.0 and abs(float(r["t_mm"]) - 0.2) < 1e-9 and r["wall_um"] == "20"]
+N.num("nTexSeedLo", min(seeds) if len(seeds) == 3 else None, 1, f"{A1206}/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, min dCd_pct", sign=True)
+N.num("nTexSeedHi", max(seeds) if len(seeds) == 3 else None, 1, f"{A1206}/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, max dCd_pct", sign=True)
+for a, an in ((180.0, "OneEighty"), (90.0, "Ninety")):
+    hit = [r for r in B2TS if float(r["alpha"]) == a and abs(float(r["maxCo"]) - 0.3125) < 1e-9]
+    N.num(f"nSec{an}Smallest", float(hit[0]["Cd"]) if hit else None, 3, f"{A1206}/b2_timestep.csv alpha {a:g} maxCo 0.3125 Cd")
+    N.tex(f"nSec{an}SmallestNote", hit[0]["note"] if hit and hit[0]["note"] else r"\pending",
+          f"{A1206}/b2_timestep.csv alpha {a:g} maxCo 0.3125 note (observed order over the three smallest steps)")
+mean_st = [r for r in B2ST if r["theta_deg"] == "mean"]
+N.num("nStaticDcq", float(mean_st[0]["dCQ"]) if mean_st else None, 4, f"{A1206}/b2_static_rotor.csv mean over theta 0-105 dCQ (Ks400 - Ks0)", sign=True)
 N.num("nBoneTOneLevel", B1V["T1"][0], 1, f"{bsrc}: tex0.000 Co1.25n2 Cd_mean vs Co2.5n2, %", sign=True)
 N.num("nBoneTOneEff", B1V["T1"][1], 1, f"{bsrc}: tex0.200 vs tex0.000, Co1.25n2, %", sign=True)
 N.num("nBoneTTwoLevel", B1V["T2a"][0], 1, f"{bsrc}: tex0.000 n10 vs nseg 5, Co2.5n2, %", sign=True)

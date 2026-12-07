@@ -108,8 +108,10 @@ drag by \nSecNinetyStep\,\%, and the lift does not settle on any mesh. At α~0 t
 states at the same settings: continued at maxCo~1.25, a low-drag run stays at Cd \nRestartContCd\ and a
 high-drag run at \nRestartHystCd; which one a run reaches depends on its start, not on the step or the
 mesh (to 300~c/U: coarse \nBoneSTwoCoarse, medium at maxCo~0.625 \nBoneSTwoMed, fine \nBoneSTwoFine). Only
-the tunnel can say which is real. \emph{Not time-step converged; a smaller step (maxCo about 0.3) is needed
-before these levels are quoted.}
+the tunnel can say which is real. B2 halves the step once more (maxCo 0.3125, medium mesh): Cd(180)
+\nSecOneEightySmallest\ (\nSecOneEightySmallestNote), edge-on \nSecNinetySmallest\
+(\nSecNinetySmallestNote). \emph{Not time-step converged so far; no level from this family is quoted as
+final.}
 
 \textbf{Rough-wall blade} (SST, rough wall function). From maxCo 5 to 2.5 every roughness effect keeps its
 sign and moves by at most \nWfMaxMove\ point. B1 added a mesh study (coarse, medium and fine, ratio 1.41,
@@ -255,8 +257,10 @@ may be too narrow.
 
 \textbf{Edge-on, texture} \indic. B1 ran the texture at α~90 for the first time: t~0.20~mm raises the drag
 by \nBoneTexNinetyA\,\% at maxCo~2.5 and \nBoneTexNinetyB\,\% at 1.25, the blade position where the
-rotor's gain sits, but on the 40\um\ wall that failed at α~180. Missing: its wall data and a 20\um\
-check (B2), and surfaces on a turning blade (B2).
+rotor's gain sits, but on the 40\um\ wall that failed at α~180. B2 repeats it on the 20\um\ wall for every
+level, at α~90 and 270 (Table~\ref{tab:b2}); with three random patterns at t~0.20~mm the rise spans
+\nTexSeedLo\ to \nTexSeedHi\,\%. The static rotor (θ~0--105°, Ks 400 against 0, same wall function)
+changes C\textsubscript{Q} by \nStaticDcq\ on average, against \nRotEffTen\ for the turning rotor.
 
 \begin{figure}[tbp]
 \centering
@@ -313,9 +317,31 @@ it at \nKHighHi\um\ would take about \nRevNeeded\ revolutions per run.
 on the fine and coarse meshes). So ``gains only at high roughness'' may read ``gains at the Ks the
 nominal texture implies, unresolved at the Ks the scans imply''. Only this mapping orders the sets as the
 gains do (FS~0.10: \nGainFsTen\,\% [\nGainFsTenLo, \nGainFsTenHi]; the scans give it the same or a lower Ks
-than Plain), but its Ra is \nNomOverRaLo--\nNomOverRaHi\ times the measured one. B2's section Ks sweep
-(25--211\um) will give each FS an equivalent Ks: \pending. The rotor sweep (25, 50, 200\um) is dropped by
-the B1 rule, since the rotor's gain is mesh-dependent. \Ksp\ describes a turbulent
+than Plain), but its Ra is \nNomOverRaLo--\nNomOverRaHi\ times the measured one. \textbf{Equivalent Ks from the CFD.} Matching the resolved texture's drag change to the rough
+wall function's (same angle and time step; Table~\ref{tab:b2}) gives t~0.20~mm an equivalent Ks of
+\nKsEqTwentyNinety\um\ edge-on (\nKsEqTwentyNinetyWall\um\ wall) and \nKsEqTwentyOneEighty\um\ at
+α~180 (20\um\ wall), against \nKsNomFsTwenty\um\ from the correlation Ks~=~4.43~Rq (Flack and Schultz,
+2010) for the nominal texture (x: extrapolated beyond the 400\um\ run). So the rough wall function, given
+the correlation's Ks, reproduces the resolved texture's drag change at this level (modelled against
+modelled; neither is measured). The two families differ in smooth drag level, so only relative changes
+are matched. The rotor Ks sweep (25, 50, 200\um) is dropped by the B1 rule, since the rotor's gain is
+mesh-dependent.
+
+\begin{table}[tbp]
+\centering\footnotesize
+\caption{B2: the resolved texture on the 20\um\ wall (drag change from t~0, seed~1, maxCo~2.5) and its
+equivalent Ks in the rough wall function at the same angle (x: extrapolated beyond 400\um).}\label{tab:b2}
+\begin{tabularx}{\linewidth}{@{}l X X X X@{}}
+\toprule
+t (mm) & α~90: drag (\%) & α~90: Ks (\um) & α~270: drag (\%) & α~270: Ks (\um) \\
+\midrule
+0.025 & \nTexBQuarterNinety & \nKsEqBQuarterNinety & \nTexBQuarterSeventy & \nKsEqBQuarterSeventy \\
+0.05 & \nTexBHalfNinety & \nKsEqBHalfNinety & \nTexBHalfSeventy & \nKsEqBHalfSeventy \\
+0.10 & \nTexBTenNinety & \nKsEqBTenNinety & \nTexBTenSeventy & \nKsEqBTenSeventy \\
+0.20 & \nTexBTwentyNinety & \nKsEqBTwentyNinety & \nTexBTwentySeventy & \nKsEqBTwentySeventy \\
+\bottomrule
+\end{tabularx}
+\end{table} \Ksp\ describes a turbulent
 rough wall; tripping a laminar layer is a separate question that no family represents.
 
 \begin{figure}[tbp]
