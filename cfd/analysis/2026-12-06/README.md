@@ -39,9 +39,27 @@ anything missing.
 - The rough-wall drag changes at α 90 and 180, Ks 50–400, reproduce `../2026-10-15/out/roughness_wf_effects.csv`.
 - The B1 texture changes quoted in the report (T2a +5.9 %, edge-on +48.7 %) are reproduced.
 
-## First result, before B2 (6 Dec, existing runs)
-t 0.20 mm of resolved texture changes the drag like the rough wall function at Ks ≈ 424 µm edge-on (40 µm
-wall) and ≈ 427 µm at α 180 (20 µm wall), both extrapolated just beyond the 400 µm run. The correlation
-Ks = 4.43 Rq (Flack and Schultz 2010) gives 422 µm for the nominal texture at this level
-(`cfd/docs/ROUGHNESS_KS.md` section 3). On the 40 µm wall at α 180 the match is 894 µm: the under-resolved
-wall overstated the texture's effect, as B1 found.
+## Results (8 Dec 2026; all B2 runs except the α-270 smooth reference)
+- **Rough wall at the scanned heights.** At Ks 25 and 38 µm the drag changes by +0.002 and +0.23 % edge-on
+  and +0.06 and +0.09 % at α 180 (`b2_wf_sweep.csv`); at 90 µm, +3.7 and +0.6 %. At α 270, Ks 400 gives
+  +10.4 % against +45.4 % at α 90.
+- **Texture on the 20 µm wall** (`b2_tex_levels.csv`). Edge-on, the smooth blade and t 0.025 mm shed
+  vortices (Cd_std 0.057, 0.052); from t 0.05 mm the flow is nearly steady (Cd_std ≤ 0.0004) with +44.8 to
+  +93.9 % drag (seeds 2–3 at t 0.20: +97.1, +75.4 %). On the 40 µm wall t 0.20 kept shedding (+48.7 %), so
+  the result depends on the wall spacing. At α 180 the texture nearly stops the shedding (Cd_std 0.34 to
+  0.002), +5.9 % drag. At α 270 the smooth reference holds one slow cycle (ref_cycles 1.0): its rows are
+  flagged and its equivalent Ks withheld until the continuation `stage2/runs/_cont_a270_tex0_n10`
+  (to 450 c/U, Unity job 2859621) is read.
+- **Equivalent Ks** (`b2_ks_equivalent.csv`). t 0.20 mm: 426 µm at α 180 (extrapolated just beyond 400 µm;
+  Flack–Schultz 2010 gives 422 µm for the nominal texture) but 743 µm edge-on (extrapolated); t 0.025 mm
+  edge-on (−1.7 %) matches no Ks. No single Ks represents the texture at every angle.
+- **Smaller step** (`b2_timestep.csv`). Edge-on Cd 0.235, 0.211, 0.209 at maxCo 1.25, 0.625, 0.3125 (−1.0 %
+  for the last halving); Cd(180) 0.903 and 0.930 at maxCo 0.625 and 0.3125 (+2.9 %, oscillatory over the
+  three smallest steps).
+- **Static rotor** (`b2_static_rotor.csv`, CCW sense). Mean starting torque +0.0134 ± 0.0051 in C_Q (+23 %).
+- **Turning blade** (`b2_rotor_surface*.csv`, `fig/b2_rotor_surface.*`). In the advancing sector at λ 0.10,
+  Ks 400 raises the convex-face Cp by 0.063 and lowers the concave-face Cp by 0.075 (each resolved in 5 of 6
+  bins); the convex reversed-flow share changes by +3 points from 21 %.
+
+An earlier note here (6 Dec) read the t 0.20 mm match as 424 µm edge-on; that used the 40 µm wall and is
+superseded by the 20 µm result above.
