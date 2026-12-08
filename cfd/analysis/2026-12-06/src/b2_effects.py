@@ -115,10 +115,16 @@ def main():
                     if n not in st2:
                         continue
                     r = st2[n]
+                    # the smooth reference counts as settled when its averaging window holds at least 5 shedding
+                    # cycles or its drag barely fluctuates (Cd_std < 1 % of Cd); otherwise its mean is one slow cycle
+                    ref_settled = f(b["n_cycles_avg"]) >= 5 or f(b["Cd_std"]) < 0.01 * f(b["Cd_mean"])
                     tex.append(dict(alpha=a, nseg=nseg, wall_um=40 if nseg == 5 else 20, t_mm=t, seed=seed, case=n,
-                                    Cd=f(r["Cd_mean"]), Cl=f(r["Cl_mean"]), St=f(r["St"]), Cd0=f(b["Cd_mean"]),
+                                    Cd=f(r["Cd_mean"]), Cl=f(r["Cl_mean"]), St=f(r["St"]), Cd_std=f(r["Cd_std"]),
+                                    Cd0=f(b["Cd_mean"]), Cd0_std=f(b["Cd_std"]), ref_cycles=f(b["n_cycles_avg"]),
+                                    ref_settled=bool(ref_settled),
                                     dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])), dCl=f(r["Cl_mean"]) - f(b["Cl_mean"])))
-    write("b2_tex_levels.csv", tex, ["alpha", "nseg", "wall_um", "t_mm", "seed", "case", "Cd", "Cl", "St", "Cd0", "dCd_pct", "dCl"])
+    write("b2_tex_levels.csv", tex, ["alpha", "nseg", "wall_um", "t_mm", "seed", "case", "Cd", "Cl", "St", "Cd_std", "Cd0",
+                                     "Cd0_std", "ref_cycles", "ref_settled", "dCd_pct", "dCl"])
 
     # ------------------------------------------------------------ equivalent Ks: rough-wall drag change = texture drag change
     eq = []
@@ -133,7 +139,9 @@ def main():
         rec = dict(alpha=r["alpha"], nseg=r["nseg"], wall_um=r["wall_um"], t_mm=r["t_mm"], seed=r["seed"],
                    tex_dCd_pct=target, wf_Ks_max_um=float(ks[-1]), wf_dCd_max_pct=float(d[-1]),
                    wf_Cd0=c["Cd0"], tex_Cd0=r["Cd0"], wf_monotone=monotone, Ks_eq_um="", flag="", Ks_eq_extrap_um="")
-        if target <= d[0]:
+        if not r["ref_settled"]:
+            rec["flag"] = "reference not settled"
+        elif target <= d[0]:
             rec["flag"] = "at or below Ks 0"
         elif target > d[-1]:
             rec["flag"] = f"above Ks {int(ks[-1])}"

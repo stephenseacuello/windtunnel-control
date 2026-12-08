@@ -1,0 +1,63 @@
+{
+ "case": "/Users/stepheneacuello/Projects/windtunnel-control/cfd/rotor2d/runs/A_rot_U23.0_lam0.100_SST_medium_Ks400_senseCCW_rev50a45_surf",
+ "kind": "rotor",
+ "images": [
+  "cp_near.png",
+  "lic_near.png",
+  "mesh_ami.png",
+  "mesh_cornerA_0p1mm.png",
+  "mesh_cornerA_0p8mm.png",
+  "mesh_cornerA_6mm.png",
+  "mesh_domain.png",
+  "mesh_near.png",
+  "nut_ratio_near.png",
+  "nut_ratio_wake.png",
+  "streamlines_near.png",
+  "surface_inst.png",
+  "velocity_near.png",
+  "velocity_wake.png",
+  "vorticity_near.png",
+  "vorticity_wake.png"
+ ],
+ "notes": [
+  "no animation: 1 saved field time(s) (purgeWrite keeps the last 3; finished cases keep only the last)"
+ ],
+ "read_as": "reconstructed",
+ "time": 13.87764407,
+ "times_available": [
+  0.0,
+  13.87764407
+ ],
+ "wall_loops": [
+  {
+   "loop": "blade1",
+   "faces": {
+    "blade1": 224
+   },
+   "walked": 224,
+   "closed": true
+  },
+  {
+   "loop": "blade2",
+   "faces": {
+    "blade2": 224
+   },
+   "walked": 224,
+   "closed": true
+  },
+  {
+   "loop": "blade3",
+   "faces": {
+    "blade3": 224
+   },
+   "walked": 224,
+   "closed": true
+  }
+ ],
+ "yplus_inst": {
+  "min": 3.79640474524389,
+  "mean": 31.826282591611754,
+  "max": 108.47715431265601,
+  "p95": 74.8270670697844
+ }
+}

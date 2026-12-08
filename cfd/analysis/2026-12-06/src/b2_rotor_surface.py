@@ -128,10 +128,20 @@ def main():
             for k in ("Cp_convex", "Cp_concave", "frev_convex", "frev_concave"):
                 a0, a4 = rec.get(f"{k}_Ks0", ""), rec.get(f"{k}_Ks400", "")
                 rec[f"d_{k}"] = a4 - a0 if a0 != "" and a4 != "" else ""
+            for face in ("convex", "concave"):
+                b0 = {r["theta_mid_deg"]: r for r in rows if r["lam"] == lam and r["Ks_um"] == 0 and in_sector(r["theta_mid_deg"], lohi)}
+                b4 = {r["theta_mid_deg"]: r for r in rows if r["lam"] == lam and r["Ks_um"] == 400 and in_sector(r["theta_mid_deg"], lohi)}
+                nres = 0
+                for th in b0:
+                    if th in b4 and b0[th][f"Cp_{face}_2u"] != "" and b4[th][f"Cp_{face}_2u"] != "":
+                        d = b4[th][f"Cp_{face}"] - b0[th][f"Cp_{face}"]
+                        nres += abs(d) > math.hypot(b0[th][f"Cp_{face}_2u"], b4[th][f"Cp_{face}_2u"])
+                rec[f"n_resolved_Cp_{face}"] = nres
             sec.append(rec)
     scols = ["lam", "sector"] + [f"{k}_Ks{ks}" for ks in (0, 400) for k in ("Cp_convex", "Cp_concave", "frev_convex",
                                                                          "frev_concave")] \
-        + ["n_bins_Ks0", "n_bins_Ks400"] + [f"d_{k}" for k in ("Cp_convex", "Cp_concave", "frev_convex", "frev_concave")]
+        + ["n_bins_Ks0", "n_bins_Ks400"] + [f"d_{k}" for k in ("Cp_convex", "Cp_concave", "frev_convex", "frev_concave")] \
+        + ["n_resolved_Cp_convex", "n_resolved_Cp_concave"]
     with open(OUT / "b2_rotor_surface_sectors.csv", "w", newline="") as f:   # always rewritten: no stale rows
         w = csv.DictWriter(f, fieldnames=scols, lineterminator="\n")
         w.writeheader()
@@ -159,25 +169,36 @@ def main():
             return np.array(th), np.array(loop), Z
 
         FIG.mkdir(exist_ok=True)
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 2.4), gridspec_kw={"wspace": 0.28})
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 2.5), gridspec_kw={"wspace": 0.34})
         for ks, col in ((0, "#8A8F98"), (400, "#1F3A5F")):
             th, loop, Z = grid(have[("0.100", ks)], "Cf", True)
             ax1.contour(th, loop, Z, levels=[0.0], colors=[col], linewidths=0.9)
-            ax1.plot([], [], color=col, lw=0.9, label=f"Ks {ks} µm")
         th0, loop0, P0 = grid(have[("0.100", 0)], "Cp", False)
         th4, loop4, P4 = grid(have[("0.100", 400)], "Cp", False)
         if P0.shape == P4.shape and np.allclose(loop0, loop4):
             m = ax2.pcolormesh(th0, loop0, P4 - P0, cmap="RdBu_r", vmin=-0.3, vmax=0.3, shading="nearest")
             fig.colorbar(m, ax=ax2, fraction=0.05, pad=0.02).set_label("ΔCp (Ks 400 − 0)", fontsize=7.5)
-        for ax, t in ((ax1, "(a) Cf = 0 on the blade, λ 0.10"), (ax2, "(b) Change in Cp, λ 0.10")):
+        for ax, t in ((ax1, "(a) Cf = 0, λ 0.10: grey Ks 0, navy Ks 400 µm"), (ax2, "(b) Change in Cp (Ks 400 − 0), λ 0.10")):
             ax.set_xlabel("Azimuth θ (deg)", fontsize=8)
             ax.set_ylabel("Loop position / c", fontsize=8)
-            ax.set_title(t, loc="left", fontsize=8.5)
+            ax.set_title(t, loc="left", fontsize=8)
             ax.set_xticks(range(0, 361, 90))
             ax.tick_params(labelsize=7)
             for x in (60, 120):
                 ax.axvline(x, color="#C9A227", lw=0.6, ls=":")
-        ax1.legend(frameon=False, fontsize=6.5, loc="upper right")
+
+        cvx = [float(r["loop_over_c"]) for r in have[("0.100", 0)][sorted(have[("0.100", 0)])[0]] if r["face"] == "convex"]
+        ccv = [float(r["loop_over_c"]) for r in have[("0.100", 0)][sorted(have[("0.100", 0)])[0]] if r["face"] == "concave"]
+        for ax in (ax1, ax2):
+            for lo_, hi_, lab in ((min(cvx), max(cvx), "convex face"), (min(ccv), max(ccv), "concave face")):
+                if ax is ax1:
+                    ax.annotate(lab, xy=(1.01, (lo_ + hi_) / 2), xycoords=("axes fraction", "data"), rotation=90,
+                                va="center", ha="left", fontsize=6.5, color="#555B66")
+                else:
+                    ax.text(6, hi_ - 0.05, lab, va="top", ha="left", fontsize=6.3, color="#222222",
+                            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
+            ax.axhline(max(cvx), color="#555B66", lw=0.4, ls="--")
+            ax.axhline(min(ccv), color="#555B66", lw=0.4, ls="--")
         for ext in ("png", "pdf"):
             fig.savefig(FIG / f"b2_rotor_surface.{ext}", dpi=200, bbox_inches="tight")
     print(f"{len(rows)} bins over {len(have)} cases; sectors: {len(sec)}")

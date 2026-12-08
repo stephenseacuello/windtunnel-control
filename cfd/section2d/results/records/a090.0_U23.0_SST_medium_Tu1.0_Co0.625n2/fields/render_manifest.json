@@ -1,0 +1,58 @@
+{
+ "case": "/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/runs/a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2",
+ "kind": "section",
+ "images": [
+  "cp_mean_near.png",
+  "cp_near.png",
+  "lic_mean_near.png",
+  "lic_near.png",
+  "mesh_cornerA_0p1mm.png",
+  "mesh_cornerA_0p8mm.png",
+  "mesh_cornerA_6mm.png",
+  "mesh_domain.png",
+  "mesh_near.png",
+  "nut_ratio_near.png",
+  "nut_ratio_wake.png",
+  "streamlines_mean_near.png",
+  "streamlines_near.png",
+  "surface_inst.png",
+  "surface_mean.png",
+  "velocity_mean_near.png",
+  "velocity_mean_wake.png",
+  "velocity_near.png",
+  "velocity_wake.png",
+  "vorticity_near.png",
+  "vorticity_wake.png"
+ ],
+ "notes": [
+  "no animation: 1 saved field time(s) (purgeWrite keeps the last 3; finished cases keep only the last)"
+ ],
+ "read_as": "reconstructed",
+ "time": 0.3130434783,
+ "times_available": [
+  0.0,
+  0.3130434783
+ ],
+ "wall_loops": [
+  {
+   "loop": "blade",
+   "faces": {
+    "blade": 973
+   },
+   "walked": 973,
+   "closed": true
+  }
+ ],
+ "yplus_inst": {
+  "min": 0.0062615054574771505,
+  "mean": 0.18606358453823954,
+  "max": 0.9732276247072654,
+  "p95": 0.3889940186570086
+ },
+ "yplus_mean": {
+  "min": 0.008024087273013897,
+  "mean": 0.17408030228176544,
+  "max": 0.9737176926779059,
+  "p95": 0.3859373911116699
+ }
+}

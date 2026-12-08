@@ -678,3 +678,18 @@
 [render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a000.0_U23.0_SST_fine_Tu1.0_Co1.25n2_N300A100/fields)
 [record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a000.0_U23.0_SST_fine_Tu1.0_Co1.25n2_N300A100 : 4.55 MB, 42 files
 
+=== 2026-12-07 23:58:03 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/runs/a090.0_U23.0_SST_medium_Tu1.0_Co0.3125n2
+[record] a090.0_U23.0_SST_medium_Tu1.0_Co0.3125n2 (section, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_medium_Tu1.0_Co0.3125n2
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_medium_Tu1.0_Co0.3125n2/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_medium_Tu1.0_Co0.3125n2 : 4.27 MB, 42 files
+
+=== 2026-12-07 23:58:58 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/runs/a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2
+[record] a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2 (section, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2 : 4.23 MB, 42 files
+
+=== 2026-12-07 23:59:30 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/runs/a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2
+[record] a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2 (section, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2 : 3.86 MB, 42 files
+

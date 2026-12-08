@@ -1,0 +1,139 @@
+SOLVER SESSIONS (each restart of the solver is one session)
+ExecutionTime is CPU time of rank 0; ClockTime is elapsed wall time. A clock/CPU ratio far above 1
+means the solver was waiting (machine asleep or throttled, or oversubscribed cores).
+
+ # date         start     ranks    steps   t_first (s)    t_last (s)    CPU (s)  clock (s) clock/CPU
+ 0 Dec 07 2026  01:23:44     16   623546   2.50435e-08      0.313043    29972.2    30212.0      1.01
+
+WARNINGS (grouped; numbers replaced by #)
+
+[1x, t None .. None] --> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+      This can be a security risk if running untrusted cases
+      through e.g. 'coded' on-the-fly-compilation functionality.
+[623547x, t None .. 0.3130434783] bounding k, min: 0 max: 0.07935 average: 0.07935
+
+SOLVER HEADER (first session)
+
+Date   : Dec 07 2026
+Time   : 01:23:44
+Host   : uri-cpu107
+PID    : 5790
+I/O    : uncollated
+Case   : /work/pi_sodhi_uri_edu/seacuello/windtunnel-cfd/repo/cfd/section2d/runs/a090.0_U23.0_SST_medium_Tu1.0_Co0.625n2
+nProcs : 16
+Hosts  :
+(
+    (uri-cpu107 16)
+)
+Pstream initialized with:
+    node communication : off [type=host] (16 ranks, 1 nodes)
+    topology controls  : none
+    consensus exchange : 0 (tuning: 0)
+    exchange algorithm : 0
+    commsType          : nonBlocking
+    polling iterations : 0
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+
+--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+                   This can be a security risk if running untrusted cases
+                   through e.g. 'coded' on-the-fly-compilation functionality.
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+
+PIMPLE: no residual control data found. Calculations will employ 2 corrector loops
+
+Reading field p
+
+Reading field U
+
+Reading/calculating face flux field phi
+
+Selecting incompressible transport model Newtonian
+Selecting turbulence model type RAS
+Selecting RAS turbulence model kOmegaSST
+Selecting patchDistMethod meshWave
+bounding k, min: 0 max: 0.07935 average: 0.07935
+    Employing decay control with kInf:kInf [0 2 -2 0 0 0 0] 0.07935 and omegaInf:omegaInf [0 0 -1 0 0 0 0] 514.29563
+kOmegaSSTCoeffs
+{
+    decayControl    yes;
+    kInf            0.07935;
+    omegaInf        514.29563;
+    alphaK1         0.85;
+    alphaK2         1;
+    alphaOmega1     0.5;
+    alphaOmega2     0.856;
+    gamma1          0.55555556;
+    gamma2          0.44;
+    beta1           0.075;
+    beta2           0.0828;
+    betaStar        0.09;
+    a1              0.31;
+    b1              1;
+    c1              10;
+    F3              false;
+}
+
+No MRF models present
+
+No finite volume options present
+Courant Number mean: 2.2396845e-05 max: 0.10097911
+
+LAST 50 LINES
+
+GAMG:  Solving for p, Initial residual = 0.0011519909, Final residual = 7.2218473e-06, No Iterations 5
+time step continuity errors : sum local = 3.0706479e-14, global = 2.2810444e-16, cumulative = 2.8745888e-11
+GAMG:  Solving for p, Initial residual = 0.00091371596, Final residual = 4.6193379e-06, No Iterations 5
+time step continuity errors : sum local = 1.9636946e-14, global = -1.2536366e-16, cumulative = 2.8745763e-11
+PIMPLE: iteration 2
+smoothSolver:  Solving for Ux, Initial residual = 4.4200877e-09, Final residual = 4.4200877e-09, No Iterations 0
+smoothSolver:  Solving for Uy, Initial residual = 2.7298741e-10, Final residual = 2.7298741e-10, No Iterations 0
+GAMG:  Solving for p, Initial residual = 0.00069905138, Final residual = 3.8167283e-06, No Iterations 4
+time step continuity errors : sum local = 1.6226366e-14, global = 9.8923655e-17, cumulative = 2.8745862e-11
+GAMG:  Solving for p, Initial residual = 0.00030468265, Final residual = 8.0899893e-08, No Iterations 8
+time step continuity errors : sum local = 3.4395772e-16, global = 3.550188e-18, cumulative = 2.8745865e-11
+smoothSolver:  Solving for omega, Initial residual = 3.1893123e-09, Final residual = 3.1893123e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 8.989428e-07, Final residual = 2.6724877e-09, No Iterations 1
+bounding k, min: 0 max: 76.083672 average: 9.353077
+ExecutionTime = 29972.19 s  ClockTime = 30212 s
+
+fieldAverage fieldAverage1 write:
+    Calculating averages
+
+Courant Number mean: 0.00052417092 max: 0.62711672
+deltaT = 5.0540266e-07
+Time = 0.3130434783
+
+PIMPLE: iteration 1
+smoothSolver:  Solving for Ux, Initial residual = 7.352607e-06, Final residual = 3.0351326e-08, No Iterations 1
+smoothSolver:  Solving for Uy, Initial residual = 3.2964399e-07, Final residual = 7.7102897e-10, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.0010405568, Final residual = 6.1215088e-06, No Iterations 5
+time step continuity errors : sum local = 2.6026461e-14, global = 9.0861456e-17, cumulative = 2.8745956e-11
+GAMG:  Solving for p, Initial residual = 0.00090031238, Final residual = 4.6429838e-06, No Iterations 5
+time step continuity errors : sum local = 1.9737851e-14, global = -1.2622494e-16, cumulative = 2.874583e-11
+PIMPLE: iteration 2
+smoothSolver:  Solving for Ux, Initial residual = 4.4255506e-09, Final residual = 4.4255506e-09, No Iterations 0
+smoothSolver:  Solving for Uy, Initial residual = 2.7301977e-10, Final residual = 2.7301977e-10, No Iterations 0
+GAMG:  Solving for p, Initial residual = 0.00069691963, Final residual = 3.8201441e-06, No Iterations 4
+time step continuity errors : sum local = 1.6241213e-14, global = 9.9593647e-17, cumulative = 2.874593e-11
+GAMG:  Solving for p, Initial residual = 0.0003027767, Final residual = 8.0652663e-08, No Iterations 8
+time step continuity errors : sum local = 3.4291227e-16, global = 3.3822685e-18, cumulative = 2.8745933e-11
+smoothSolver:  Solving for omega, Initial residual = 3.1894578e-09, Final residual = 3.1894578e-09, No Iterations 0
+smoothSolver:  Solving for k, Initial residual = 8.9893998e-07, Final residual = 2.6719656e-09, No Iterations 1
+bounding k, min: 0 max: 76.080397 average: 9.352988
+ExecutionTime = 29972.25 s  ClockTime = 30212 s
+
+fieldAverage fieldAverage1 write:
+    Calculating averages
+
+    Writing average fields
+
+End
+
+Finalising parallel run

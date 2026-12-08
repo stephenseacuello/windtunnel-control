@@ -48,16 +48,16 @@
 \newcommand{\nBoneCoreHi}{14{,}400}% as nBoneCoreLo
 \newcommand{\nRestartCoreH}{304}% cfd/section2d/runs/{_cont,_hyst}*/case.json restart estimates (local)
 \newcommand{\nBoneLongestDays}{3.6}% stated_values.csv b1_longest_days: cfd/stage2/queues/S2f_verify.txt (header, Cost)
-\newcommand{\nRunsSec}{125}% cfd/section2d/results/section_polars.csv rows (October)
+\newcommand{\nRunsSec}{128}% cfd/section2d/results/section_polars.csv rows (October)
 \newcommand{\nRunsWf}{58}% cfd/stage2/results/stage2_polars.csv rows, wall wf
-\newcommand{\nRunsTex}{32}% cfd/stage2/results/stage2_polars.csv rows, wall tex
-\newcommand{\nRunsRotor}{85}% cfd/rotor2d/results/rotor_cp.csv + rotor_static.csv rows
-\newcommand{\nRunsAll}{300}% sum of the four
-\newcommand{\nRunsSecSST}{35}% section_polars.csv rows, model SST
+\newcommand{\nRunsTex}{44}% cfd/stage2/results/stage2_polars.csv rows, wall tex
+\newcommand{\nRunsRotor}{89}% cfd/rotor2d/results/rotor_cp.csv + rotor_static.csv rows
+\newcommand{\nRunsAll}{319}% sum of the four
+\newcommand{\nRunsSecSST}{38}% section_polars.csv rows, model SST
 \newcommand{\nRunsSecLM}{90}% section_polars.csv rows, model LM
-\newcommand{\nRunsTexSST}{12}% stage2_polars.csv rows, wall tex, model SST
+\newcommand{\nRunsTexSST}{24}% stage2_polars.csv rows, wall tex, model SST
 \newcommand{\nRunsTexLM}{20}% stage2_polars.csv rows, wall tex, model LM
-\newcommand{\nRunsRotRot}{53}% cfd/rotor2d/results/rotor_cp.csv rows (rotating)
+\newcommand{\nRunsRotRot}{57}% cfd/rotor2d/results/rotor_cp.csv rows (rotating)
 \newcommand{\nRunsRotStat}{32}% cfd/rotor2d/results/rotor_static.csv rows (static)
 \newcommand{\nCellsRotLo}{33}% rotor_cp.csv n_cells, coarse mesh of assembly A (thousands)
 \newcommand{\nCellsRotHi}{119}% rotor_cp.csv n_cells, fine mesh of assembly A (thousands)
@@ -279,31 +279,40 @@
 \newcommand{\nRotKsOverYp}{0.92}% rotor_cp.csv Ks_over_yP, Ks 400 B1 rotor rows (one value)
 \newcommand{\nRotXfinePairLo}{3{,}900}% 2 x min(fine B1 rotor run core-h: rotor_cp.csv wall_time_s x nProcs) x ROTOR_LEVEL_CELLS[fine] x ROTOR_LEVEL_STEPS[fine] (hpc_common.py), to 100
 \newcommand{\nRotXfinePairHi}{4{,}800}% as nRotXfinePairLo, max
-\newcommand{\nKsEqTwentyNinety}{423$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 wall 40 um seed 1 Ks_eq_extrap_um (above Ks 400)
-\newcommand{\nKsEqTwentyNinetyWall}{40}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv: wall spacing (um) used for nKsEqTwentyNinety
+\newcommand{\nKsEqTwentyNinety}{743$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
+\newcommand{\nKsEqTwentyNinetyWall}{20}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv: wall spacing (um) used for nKsEqTwentyNinety
 \newcommand{\nKsEqTwentyOneEighty}{426$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 180 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
-\newcommand{\nKsEqBQuarterNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.025 (walls (20,)) [no data yet]
-\newcommand{\nKsEqBQuarterSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.025 (walls (20,)) [no data yet]
-\newcommand{\nTexBQuarterNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.025 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nKsEqBQuarterNinety}{none}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.025 wall 20 um: at or below Ks 0 (no Ks gives a drag change this low)
+\newcommand{\nKsEqBQuarterSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.025 wall 20 um: smooth reference not settled [no data yet]
+\newcommand{\nTexBQuarterNinety}{\textminus{}1.7}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.025 wall 20 um seed 1 dCd_pct
 \newcommand{\nTexBQuarterSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.025 wall 20 um seed 1 dCd_pct [no data yet]
-\newcommand{\nKsEqBHalfNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.05 (walls (20,)) [no data yet]
-\newcommand{\nKsEqBHalfSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.05 (walls (20,)) [no data yet]
-\newcommand{\nTexBHalfNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.05 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nKsEqBHalfNinety}{395}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.05 wall 20 um seed 1 Ks_eq_um
+\newcommand{\nKsEqBHalfSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.05 wall 20 um: smooth reference not settled [no data yet]
+\newcommand{\nTexBHalfNinety}{+44.8}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.05 wall 20 um seed 1 dCd_pct
 \newcommand{\nTexBHalfSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.05 wall 20 um seed 1 dCd_pct [no data yet]
-\newcommand{\nKsEqBTenNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.1 (walls (20,)) [no data yet]
-\newcommand{\nKsEqBTenSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.1 (walls (20,)) [no data yet]
-\newcommand{\nTexBTenNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.1 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nKsEqBTenNinety}{564$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.1 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
+\newcommand{\nKsEqBTenSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.1 wall 20 um: smooth reference not settled [no data yet]
+\newcommand{\nTexBTenNinety}{+68.6}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.1 wall 20 um seed 1 dCd_pct
 \newcommand{\nTexBTenSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.1 wall 20 um seed 1 dCd_pct [no data yet]
-\newcommand{\nKsEqBTwentyNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 (walls (20,)) [no data yet]
-\newcommand{\nKsEqBTwentySeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.2 (walls (20,)) [no data yet]
-\newcommand{\nTexBTwentyNinety}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nKsEqBTwentyNinety}{743$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
+\newcommand{\nKsEqBTwentySeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.2 wall 20 um: smooth reference not settled [no data yet]
+\newcommand{\nTexBTwentyNinety}{+93.9}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20 um seed 1 dCd_pct
 \newcommand{\nTexBTwentySeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.2 wall 20 um seed 1 dCd_pct [no data yet]
-\newcommand{\nTexSeedLo}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, min dCd_pct [no data yet]
-\newcommand{\nTexSeedHi}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, max dCd_pct [no data yet]
-\newcommand{\nSecOneEightySmallest}{\pending}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 Cd [no data yet]
-\newcommand{\nSecOneEightySmallestNote}{\pending}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 note (observed order over the three smallest steps)
-\newcommand{\nSecNinetySmallest}{\pending}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 Cd [no data yet]
-\newcommand{\nSecNinetySmallestNote}{\pending}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 note (observed order over the three smallest steps)
+\newcommand{\nTexSeedLo}{+75.4}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, min dCd_pct
+\newcommand{\nTexSeedHi}{+97.1}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, max dCd_pct
+\newcommand{\nSecOneEightySmallest}{0.930}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 Cd
+\newcommand{\nSecOneEightySmallestNote}{oscillatory or flat over the three smallest steps: no observed order}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 note (observed order over the three smallest steps)
+\newcommand{\nSecNinetySmallest}{0.209}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 Cd
+\newcommand{\nSecNinetySmallestNote}{monotone over the three smallest steps}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 note (observed order over the three smallest steps)
+\newcommand{\nTexStdSmoothNinety}{0.057}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 wall 20 Cd0_std (t 0 seed 1)
+\newcommand{\nTexStdTexNinety}{0.0004}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 wall 20, t >= 0.05 (all seeds), max Cd_std
+\newcommand{\nTexStdQuarterNinety}{0.052}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 wall 20 t 0.025 Cd_std
+\newcommand{\nTexStdSmoothOneEighty}{0.34}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 180 wall 20 Cd0_std
+\newcommand{\nTexStdTexOneEighty}{0.002}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 180 wall 20 t 0.2 Cd_std
+\newcommand{\nTexRefCyclesSeventy}{1.0}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_cycles (shedding cycles in the t 0 averaging window)
+\newcommand{\nSecOneEightyLastStep}{+2.9}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 dCd_from_previous_pct (from 0.625)
+\newcommand{\nSecNinetyLastStep}{\textminus{}1.0}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 dCd_from_previous_pct (from 0.625)
+\newcommand{\nSecNinetyGci}{0.1}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 GCI_fine_pct (three smallest steps)
 \newcommand{\nKsFlackTwentyTwenty}{201}% ks_nom_fs20_um x 2.11 / 4.43: the krms fit of Flack, Schultz and Barros (2020) at Sk 0 against Flack and Schultz (2010)
 \newcommand{\nLitSources}{47}% cfd/docs/literature_savonius_surface.bib entries (each checked against Crossref or the publisher)
 \newcommand{\nStaticDcq}{+0.0134}% cfd/analysis/2026-12-06/out/b2_static_rotor.csv mean over theta 0-105 (CCW sense of the rotating runs) dCQ (Ks400 - Ks0)
@@ -364,3 +373,19 @@
 \newcommand{\nGcSpanEighty}{37.0}% cfd/geometry/gcode_profiles/<set>_z1226.json stats: Ra80 spanwise Ra after lambda_c 0.25 mm, um
 \newcommand{\nGcOverScanEighty}{3.6}% cfd/geometry/gcode_profiles/<set>_z1226.json stats: Ra80 spanwise Ra_lc025 / measured scan Ra_lc025 (surface_roughness.csv)
 \newcommand{\nSurfFigState}{}% cfd/analysis/2026-11-15/out/surface_profiles.csv: data
+\newcommand{\nSurfAdvFrevConvex}{+3}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing d_frev_convex (percentage points of the convex face length)
+\newcommand{\nSurfAdvCpConcave}{\textminus{}0.075}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing d_Cp_concave
+\newcommand{\nSurfAdvCpConvex}{+0.063}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing d_Cp_convex
+\newcommand{\nSurfRetFrevConvex}{\textminus{}1}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 returning d_frev_convex (percentage points of the convex face length)
+\newcommand{\nSurfRetCpConcave}{\textminus{}0.028}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 returning d_Cp_concave
+\newcommand{\nSurfRetCpConvex}{+0.004}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 returning d_Cp_convex
+\newcommand{\nSurfDownFrevConvex}{\textminus{}4}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 downwind d_frev_convex (percentage points of the convex face length)
+\newcommand{\nSurfDownCpConcave}{+0.001}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 downwind d_Cp_concave
+\newcommand{\nSurfDownCpConvex}{+0.078}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 downwind d_Cp_convex
+\newcommand{\nSurfUpFrevConvex}{0}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 upwind d_frev_convex (percentage points of the convex face length)
+\newcommand{\nSurfUpCpConcave}{\textminus{}0.048}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 upwind d_Cp_concave
+\newcommand{\nSurfUpCpConvex}{+0.027}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 upwind d_Cp_convex
+\newcommand{\nSurfAdvResConvex}{5}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing n_resolved_Cp_convex (bins with |dCp| > 2u)
+\newcommand{\nSurfAdvResConcave}{5}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing n_resolved_Cp_concave (bins with |dCp| > 2u)
+\newcommand{\nSurfAdvBins}{6}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing n_bins_Ks0 (10-deg azimuth bins)
+\newcommand{\nSurfAdvFrevConvexZero}{21}% cfd/analysis/2026-12-06/out/b2_rotor_surface_sectors.csv lam 0.100 advancing frev_convex_Ks0, % of the face

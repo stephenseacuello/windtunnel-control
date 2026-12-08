@@ -770,13 +770,15 @@ def eq_macro(name, alpha, t, walls):
         r = b2_eq(alpha, t, wall)
         if r is None:
             continue
-        if r["Ks_eq_um"] not in ("", None):
+        if r["flag"] == "reference not settled":
+            N.pending(name, f"{esrc} alpha {alpha:g} t {t} wall {wall} um: smooth reference not settled")
+        elif r["Ks_eq_um"] not in ("", None):
             N.num(name, float(r["Ks_eq_um"]), 0, f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_um")
         elif r["Ks_eq_extrap_um"] not in ("", None):
             N.tex(name, fnum(float(r["Ks_eq_extrap_um"]), 0) + r"$^{\mathrm{x}}$",
                   f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_extrap_um ({r['flag']})")
         else:
-            N.tex(name, r"$<$" + "Ks 0" if "below" in r["flag"] else r["flag"], f"{esrc} alpha {alpha:g} t {t} wall {wall} um: {r['flag']}")
+                N.tex(name, "none" if "below" in r["flag"] else r["flag"], f"{esrc} alpha {alpha:g} t {t} wall {wall} um: {r['flag']} (no Ks gives a drag change this low)")
         return wall
     N.pending(name, f"{esrc} alpha {alpha:g} t {t} (walls {walls})")
     return None
@@ -789,7 +791,8 @@ for tag, t in (("Quarter", 0.025), ("Half", 0.05), ("Ten", 0.1), ("Twenty", 0.2)
     eq_macro(f"nKsEqB{tag}Ninety", 90.0, t, (20,))
     eq_macro(f"nKsEqB{tag}Seventy", 270.0, t, (20,))
     for a, an in ((90.0, "Ninety"), (270.0, "Seventy")):
-        hit = [r for r in B2TEX if float(r["alpha"]) == a and abs(float(r["t_mm"]) - t) < 1e-9 and r["seed"] == "1" and r["wall_um"] == "20"]
+        hit = [r for r in B2TEX if float(r["alpha"]) == a and abs(float(r["t_mm"]) - t) < 1e-9 and r["seed"] == "1" and r["wall_um"] == "20"
+               and r["ref_settled"] == "True"]
         N.num(f"nTexB{tag}{an}", float(hit[0]["dCd_pct"]) if hit else None, 1,
               f"{A1206}/b2_tex_levels.csv alpha {a:g} t {t} wall 20 um seed 1 dCd_pct", sign=True)
 seeds = [float(r["dCd_pct"]) for r in B2TEX if float(r["alpha"]) == 90.0 and abs(float(r["t_mm"]) - 0.2) < 1e-9 and r["wall_um"] == "20"]
@@ -800,6 +803,26 @@ for a, an in ((180.0, "OneEighty"), (90.0, "Ninety")):
     N.num(f"nSec{an}Smallest", float(hit[0]["Cd"]) if hit else None, 3, f"{A1206}/b2_timestep.csv alpha {a:g} maxCo 0.3125 Cd")
     N.tex(f"nSec{an}SmallestNote", hit[0]["note"] if hit and hit[0]["note"] else r"\pending",
           f"{A1206}/b2_timestep.csv alpha {a:g} maxCo 0.3125 note (observed order over the three smallest steps)")
+tsrc = f"{A1206}/b2_tex_levels.csv"
+t90 = [r for r in B2TEX if float(r["alpha"]) == 90.0 and r["wall_um"] == "20"]
+N.num("nTexStdSmoothNinety", float(t90[0]["Cd0_std"]) if t90 else None, 3, f"{tsrc} alpha 90 wall 20 Cd0_std (t 0 seed 1)")
+big = [float(r["Cd_std"]) for r in t90 if float(r["t_mm"]) >= 0.05]
+N.num("nTexStdTexNinety", max(big) if big else None, 4, f"{tsrc} alpha 90 wall 20, t >= 0.05 (all seeds), max Cd_std")
+small = [float(r["Cd_std"]) for r in t90 if abs(float(r["t_mm"]) - 0.025) < 1e-9]
+N.num("nTexStdQuarterNinety", small[0] if small else None, 3, f"{tsrc} alpha 90 wall 20 t 0.025 Cd_std")
+t180 = [r for r in B2TEX if float(r["alpha"]) == 180.0 and r["wall_um"] == "20" and abs(float(r["t_mm"]) - 0.2) < 1e-9]
+N.num("nTexStdSmoothOneEighty", float(t180[0]["Cd0_std"]) if t180 else None, 2, f"{tsrc} alpha 180 wall 20 Cd0_std")
+N.num("nTexStdTexOneEighty", float(t180[0]["Cd_std"]) if t180 else None, 3, f"{tsrc} alpha 180 wall 20 t 0.2 Cd_std")
+t270 = [r for r in B2TEX if float(r["alpha"]) == 270.0 and r["wall_um"] == "20"]
+N.num("nTexRefCyclesSeventy", float(t270[0]["ref_cycles"]) if t270 else None, 1, f"{tsrc} alpha 270 wall 20 ref_cycles (shedding cycles in the t 0 averaging window)")
+last180 = [r for r in B2TS if float(r["alpha"]) == 180.0 and abs(float(r["maxCo"]) - 0.3125) < 1e-9]
+N.num("nSecOneEightyLastStep", float(last180[0]["dCd_from_previous_pct"]) if last180 and last180[0]["dCd_from_previous_pct"] else None, 1,
+      f"{A1206}/b2_timestep.csv alpha 180 maxCo 0.3125 dCd_from_previous_pct (from 0.625)", sign=True)
+last90 = [r for r in B2TS if float(r["alpha"]) == 90.0 and abs(float(r["maxCo"]) - 0.3125) < 1e-9]
+N.num("nSecNinetyLastStep", float(last90[0]["dCd_from_previous_pct"]) if last90 and last90[0]["dCd_from_previous_pct"] else None, 1,
+      f"{A1206}/b2_timestep.csv alpha 90 maxCo 0.3125 dCd_from_previous_pct (from 0.625)", sign=True)
+N.num("nSecNinetyGci", float(last90[0]["GCI_fine_pct"]) if last90 and last90[0]["GCI_fine_pct"] else None, 1,
+      f"{A1206}/b2_timestep.csv alpha 90 maxCo 0.3125 GCI_fine_pct (three smallest steps)")
 mean_st = [r for r in B2ST if r["theta_deg"] == "mean"]
 N.num("nKsFlackTwentyTwenty", sv("ks_nom_fs20_um") * 2.11 / 4.43, 0,
       "ks_nom_fs20_um x 2.11 / 4.43: the krms fit of Flack, Schultz and Barros (2020) at Sk 0 against Flack and Schultz (2010)")
@@ -1194,6 +1217,46 @@ for ax, (fan, tag) in zip(axs, fans):
 axs[0].set_ylabel("Tip-speed ratio λ", fontsize=8.5)
 axs[0].legend(frameon=False, fontsize=6.5, loc="lower left")
 save(fig, "fig5_rotor_speed")
+
+# =================================================================== figure 6: J3, wall data on the turning blade (B2 surface runs)
+# made by cfd/analysis/2026-12-06/src/b2_rotor_surface.py; copied here so the report folder holds every figure
+SURF_FIG = REPO / "cfd/analysis/2026-12-06/fig/b2_rotor_surface.pdf"
+SURF_SEC = b2csv("b2_rotor_surface_sectors.csv")
+if SURF_FIG.exists() and SURF_SEC:
+    import shutil  # noqa: E402
+    for ext in ("pdf", "png"):
+        src = SURF_FIG.with_suffix("." + ext)
+        INPUTS[f"cfd/analysis/2026-12-06/fig/b2_rotor_surface.{ext}"] = [src]
+        shutil.copyfile(src, HERE / f"fig6_rotor_surface.{ext}")
+    fig6_state = "data"
+else:
+    placeholder("fig6_rotor_surface", "wall pressure and shear on the turning blade,\nKs 0 and 400 µm",
+                ["cfd/analysis/2026-12-06/", "b2_rotor_surface.py"], size=(7.3, 2.4))
+    fig6_state = "pending"
+usrc = f"{A1206}/b2_rotor_surface_sectors.csv"
+
+
+def surf(lam, sector, col):
+    hit = [r for r in SURF_SEC if r["lam"] == lam and r["sector"] == sector]
+    return float(hit[0][col]) if hit and hit[0].get(col) not in ("", None) else None
+
+
+for sec_name, sn in (("advancing", "Adv"), ("returning", "Ret"), ("downwind", "Down"), ("upwind", "Up")):
+    v = surf("0.100", sec_name, "d_frev_convex")
+    N.num(f"nSurf{sn}FrevConvex", 100 * v if v is not None else None, 0,
+          f"{usrc} lam 0.100 {sec_name} d_frev_convex (percentage points of the convex face length)", sign=True)
+    v = surf("0.100", sec_name, "d_Cp_concave")
+    N.num(f"nSurf{sn}CpConcave", v, 3, f"{usrc} lam 0.100 {sec_name} d_Cp_concave", sign=True)
+    v = surf("0.100", sec_name, "d_Cp_convex")
+    N.num(f"nSurf{sn}CpConvex", v, 3, f"{usrc} lam 0.100 {sec_name} d_Cp_convex", sign=True)
+v = surf("0.100", "advancing", "n_resolved_Cp_convex")
+N.num("nSurfAdvResConvex", v, 0, f"{usrc} lam 0.100 advancing n_resolved_Cp_convex (bins with |dCp| > 2u)")
+v = surf("0.100", "advancing", "n_resolved_Cp_concave")
+N.num("nSurfAdvResConcave", v, 0, f"{usrc} lam 0.100 advancing n_resolved_Cp_concave (bins with |dCp| > 2u)")
+v = surf("0.100", "advancing", "n_bins_Ks0")
+N.num("nSurfAdvBins", v, 0, f"{usrc} lam 0.100 advancing n_bins_Ks0 (10-deg azimuth bins)")
+v = surf("0.100", "advancing", "frev_convex_Ks0")
+N.num("nSurfAdvFrevConvexZero", 100 * v if v is not None else None, 0, f"{usrc} lam 0.100 advancing frev_convex_Ks0, % of the face")
 
 # =================================================================== provenance.tex
 unused = sorted(set(SV) - SV_USED)
