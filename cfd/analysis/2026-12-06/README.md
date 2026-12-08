@@ -49,7 +49,8 @@ anything missing.
   the result depends on the wall spacing. At α 180 the texture nearly stops the shedding (Cd_std 0.34 to
   0.002), +5.9 % drag. At α 270 the smooth reference holds one slow cycle (ref_cycles 1.0): its rows are
   flagged and its equivalent Ks withheld until the continuation `stage2/runs/_cont_a270_tex0_n10`
-  (to 450 c/U, Unity job 2859621) is read.
+  (to 450 c/U, Unity job 2859621) is pulled; `b2_effects.py` then uses its last 300 c/U as the reference
+  (`cont270_reference`).
 - **Equivalent Ks** (`b2_ks_equivalent.csv`). t 0.20 mm: 426 µm at α 180 (extrapolated just beyond 400 µm;
   Flack–Schultz 2010 gives 422 µm for the nominal texture) but 743 µm edge-on (extrapolated); t 0.025 mm
   edge-on (−1.7 %) matches no Ks. No single Ks represents the texture at every angle.

@@ -76,8 +76,35 @@ def tex_name(alpha, t, seed, nseg):
     return f"a{alpha:05.1f}_U23.0_SST_tex{t:.3f}_s{seed}{'_n10' if nseg == 10 else ''}_Tu1.0_Co2.5n2"
 
 
+CONT270 = REPO / "cfd/stage2/runs/_cont_a270_tex0_n10"     # hysteresis_restart.py continuation of the t 0 case
+
+
+def cont270_reference(window=300.0):
+    """The alpha-270 smooth reference (t 0, seed 1, nseg 10) continued from 150 to 450 c/U (Unity job 2859621):
+    cfd/post/section_summary.py over its last `window` c/U, or None while it is missing or unfinished."""
+    import json
+    import subprocess
+    if not (CONT270 / "log.reconstructPar").exists():
+        return None
+    out = subprocess.run(["python3", str(REPO / "cfd/post/section_summary.py"), str(CONT270), "--window", str(window)],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return None
+    d = json.loads(out.stdout)
+    return d if float(d.get("t_end_conv", 0)) >= 449.5 else None
+
+
 def main():
     st2 = {n: r for n, r in rows("cfd/stage2/results/stage2_polars.csv").items() if complete(n, r)}
+    c270 = cont270_reference()
+    if c270 is not None:   # replace the unsettled 150-c/U reference by the continuation's last 300 c/U
+        key = tex_name(270.0, 0.0, 1, 10)
+        if key in st2:
+            st2[key] = dict(st2[key], Cd_mean=str(c270["Cd_mean"]), Cd_std=str(c270["Cd_std"]),
+                            Cl_mean=str(c270["Cl_mean"]), St=str(c270.get("St", "")),
+                            n_cycles_avg=str(c270["n_cycles_avg"]), name=key + " (continued to 450 c/U, last 300)")
+            print(f"alpha 270 reference: continuation, Cd {c270['Cd_mean']:.4f}, Cd_std {c270['Cd_std']:.4f}, "
+                  f"{c270['n_cycles_avg']:.1f} cycles in the last 300 c/U")
     sec = {n: r for n, r in rows("cfd/section2d/results/section_polars.csv").items() if complete(n, r)}
     sta = {n: r for n, r in rows("cfd/rotor2d/results/rotor_static.csv").items() if r.get("avg_window_complete") == "True"}
     checks = []
