@@ -8,7 +8,7 @@ alpha,nseg,wall_um,t_mm,seed,tex_dCd_pct,Ks_eq_um,flag,Ks_eq_extrap_um,wf_Ks_max
 90,10,20,0.2,3,75.3971,,above Ks 400,612.177,400,45.4261,0.193204,0.220055,True,run to 150 c/U
 180,5,40,0.2,1,13.6194,,above Ks 400,877.646,400,5.50208,1.62175,0.902592,True,run to 150 c/U
 180,10,20,0.2,1,5.94251,,above Ks 400,425.916,400,5.50208,1.62175,1.0472,True,run to 150 c/U
-270,10,20,0.025,1,-24.7619,,reference not settled,,400,10.444,0.183177,0.212847,True,run to 150 c/U
-270,10,20,0.05,1,-12.0481,,reference not settled,,400,10.444,0.183177,0.212847,True,run to 150 c/U
-270,10,20,0.1,1,11.5275,,reference not settled,,400,10.444,0.183177,0.212847,True,run to 150 c/U
-270,10,20,0.2,1,24.5026,,reference not settled,,400,10.444,0.183177,0.212847,True,run to 150 c/U
+270,10,20,0.025,1,-26.2538,,reference not settled,,400,10.444,0.183177,0.217153,True,"continued to 450 c/U, last 300"
+270,10,20,0.05,1,-13.7921,,reference not settled,,400,10.444,0.183177,0.217153,True,"continued to 450 c/U, last 300"
+270,10,20,0.1,1,9.31607,,reference not settled,,400,10.444,0.183177,0.217153,True,"continued to 450 c/U, last 300"
+270,10,20,0.2,1,22.0338,,reference not settled,,400,10.444,0.183177,0.217153,True,"continued to 450 c/U, last 300"

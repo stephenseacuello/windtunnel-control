@@ -226,8 +226,8 @@
 \newcommand{\nBoneJobsUsed}{33}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: B1 queue cases, the 2 restarts and S2h_wf_mesh.txt
 \newcommand{\nBoneCoreUsed}{7{,}500}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: as nBoneJobsUsed (to 100)
 \newcommand{\nBoneLongestDaysUsed}{2.1}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: max wall_s / 86400 over the B1 queue cases and restarts
-\newcommand{\nBTwoJobsUsed}{48}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: S2g_mechanisms.txt, priority8_smallstep.txt, priorityG_mechanisms.txt and _cont_a270_tex0_n10 (once pulled)
-\newcommand{\nBTwoCoreUsed}{6{,}600}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: as nBTwoJobsUsed (to 100)
+\newcommand{\nBTwoJobsUsed}{49}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: S2g_mechanisms.txt, priority8_smallstep.txt, priorityG_mechanisms.txt and _cont_a270_tex0_n10 (once pulled)
+\newcommand{\nBTwoCoreUsed}{7{,}800}% cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600: as nBTwoJobsUsed (to 100)
 \newcommand{\nOctJobs}{281}% stated_values.csv oct_jobs: reports/cfd_2026-10/cfd_summary.tex, What we simulated
 \newcommand{\nOctCoreH}{17{,}400}% stated_values.csv oct_core_h: reports/cfd_2026-10/cfd_summary.tex, What we simulated
 \newcommand{\nUnityDays}{5}% stated_values.csv unity_max_days: cfd/hpc/README.md (How it works, Jobs)
@@ -305,21 +305,21 @@
 \newcommand{\nKsEqTwentyOneEighty}{426$^{\mathrm{x}}$}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 180 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um (above Ks 400)
 \newcommand{\nKsEqFortyOneEighty}{$>$400}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 180 t 0.2 wall 40 um seed 1 Ks_eq_extrap_um 878 beyond y_P 440 um (nWfYpUm); printed as > wf_Ks_max_um
 \newcommand{\nKsEqBQuarterNinety}{none}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.025 wall 20 um: at or below Ks 0 (no Ks gives a drag change this low)
-\newcommand{\nKsEqBQuarterSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.025 wall 20 um: smooth reference not settled (continuation not pulled) [no data yet]
+\newcommand{\nKsEqBQuarterSeventy}{---}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.025 wall 20 um: smooth reference not settled after its continuation
 \newcommand{\nTexBQuarterNinety}{\textminus{}1.7}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.025 wall 20 um seed 1 dCd_pct
-\newcommand{\nTexBQuarterSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.025 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nTexBQuarterSeventy}{---}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.025 wall 20 um seed 1: smooth reference not settled after its continuation (no change given)
 \newcommand{\nKsEqBHalfNinety}{395}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.05 wall 20 um seed 1 Ks_eq_um
-\newcommand{\nKsEqBHalfSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.05 wall 20 um: smooth reference not settled (continuation not pulled) [no data yet]
+\newcommand{\nKsEqBHalfSeventy}{---}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.05 wall 20 um: smooth reference not settled after its continuation
 \newcommand{\nTexBHalfNinety}{+44.8}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.05 wall 20 um seed 1 dCd_pct
-\newcommand{\nTexBHalfSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.05 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nTexBHalfSeventy}{---}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.05 wall 20 um seed 1: smooth reference not settled after its continuation (no change given)
 \newcommand{\nKsEqBTenNinety}{$>$400}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.1 wall 20 um seed 1 Ks_eq_extrap_um 564 beyond y_P 440 um (nWfYpUm); printed as > wf_Ks_max_um
-\newcommand{\nKsEqBTenSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.1 wall 20 um: smooth reference not settled (continuation not pulled) [no data yet]
+\newcommand{\nKsEqBTenSeventy}{---}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.1 wall 20 um: smooth reference not settled after its continuation
 \newcommand{\nTexBTenNinety}{+68.6}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.1 wall 20 um seed 1 dCd_pct
-\newcommand{\nTexBTenSeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.1 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nTexBTenSeventy}{---}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.1 wall 20 um seed 1: smooth reference not settled after its continuation (no change given)
 \newcommand{\nKsEqBTwentyNinety}{$>$400}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 90 t 0.2 wall 20 um seed 1 Ks_eq_extrap_um 743 beyond y_P 440 um (nWfYpUm); printed as > wf_Ks_max_um
-\newcommand{\nKsEqBTwentySeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.2 wall 20 um: smooth reference not settled (continuation not pulled) [no data yet]
+\newcommand{\nKsEqBTwentySeventy}{---}% cfd/analysis/2026-12-06/out/b2_ks_equivalent.csv alpha 270 t 0.2 wall 20 um: smooth reference not settled after its continuation
 \newcommand{\nTexBTwentyNinety}{+93.9}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20 um seed 1 dCd_pct
-\newcommand{\nTexBTwentySeventy}{\pending}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.2 wall 20 um seed 1 dCd_pct [no data yet]
+\newcommand{\nTexBTwentySeventy}{---}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 t 0.2 wall 20 um seed 1: smooth reference not settled after its continuation (no change given)
 \newcommand{\nTexSeedLo}{+75.4}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, min dCd_pct
 \newcommand{\nTexSeedHi}{+97.1}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, max dCd_pct
 \newcommand{\nSecOneEightySmallest}{0.930}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 Cd
@@ -331,12 +331,12 @@
 \newcommand{\nTexStdQuarterNinety}{0.052}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 90 wall 20 t 0.025 Cd_std
 \newcommand{\nTexStdSmoothOneEighty}{0.34}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 180 wall 20 Cd0_std
 \newcommand{\nTexStdTexOneEighty}{0.002}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 180 wall 20 t 0.2 Cd_std
-\newcommand{\nTexStdSmoothSeventy}{0.13}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 Cd0_std (smooth reference; two significant figures)
-\newcommand{\nTexCdSmoothSeventy}{0.21}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 Cd0 (smooth reference)
+\newcommand{\nTexStdSmoothSeventy}{0.14}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 Cd0_std (smooth reference; two significant figures)
+\newcommand{\nTexCdSmoothSeventy}{0.22}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 Cd0 (smooth reference)
 \newcommand{\nTexStdTexSeventy}{0.0004}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20, all t, max Cd_std
-\newcommand{\nSeventyNote}{its smooth reference's drag jumps between samples (r.m.s.\ \nTexStdSmoothSeventy\ on a mean of \nTexCdSmoothSeventy) and is being continued to 450~c/U}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_source 'run to 150 c/U', ref_settled False, ref_jump_ratio 0.875462 (text, J3)
-\newcommand{\nSeventyCaption}{α~270: pending, its smooth reference being continued}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_source 'run to 150 c/U', ref_settled False, ref_jump_ratio 0.875462 (text, Table 4 caption)
-\newcommand{\nBTwoStatus}{Done; α-270 reference being continued}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_source 'run to 150 c/U', ref_settled False, ref_jump_ratio 0.875462 (text, Table 6)
+\newcommand{\nSeventyNote}{its smooth reference has not settled by 450~c/U (r.m.s.\ \nTexStdSmoothSeventy\ on a mean of \nTexCdSmoothSeventy\ over the last 300~c/U), so no α-270 change is given}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_source 'continued to 450 c/U, last 300', ref_settled False, ref_jump_ratio 0.857029 (text, J3)
+\newcommand{\nSeventyCaption}{α~270, ---: its smooth reference has not settled by 450~c/U}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_source 'continued to 450 c/U, last 300', ref_settled False, ref_jump_ratio 0.857029 (text, Table 4 caption)
+\newcommand{\nBTwoStatus}{Done; α-270 reference not settled}% cfd/analysis/2026-12-06/out/b2_tex_levels.csv alpha 270 wall 20 ref_source 'continued to 450 c/U, last 300', ref_settled False, ref_jump_ratio 0.857029 (text, Table 6)
 \newcommand{\nSecOneEightyLastStep}{+2.9}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 180 maxCo 0.3125 dCd_from_previous_pct (from 0.625)
 \newcommand{\nSecNinetyLastStep}{\textminus{}1.0}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 dCd_from_previous_pct (from 0.625)
 \newcommand{\nSecNinetyGci}{0.1}% cfd/analysis/2026-12-06/out/b2_timestep.csv alpha 90 maxCo 0.3125 GCI_fine_pct (three smallest steps)
