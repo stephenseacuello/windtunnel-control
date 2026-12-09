@@ -11,13 +11,18 @@ Reads (read only):
   reports/cfd_verification_2026-12/numbers.tex           (check: the B1 texture effects quoted in the report)
 Writes cfd/analysis/2026-12-06/out/:
   b2_wf_sweep.csv       alpha, Ks: Cd, Cl, change from Ks 0 at the same alpha, Ks+ (maxCo 2.5, medium wf mesh)
-  b2_tex_levels.csv     alpha, wall spacing (nseg), t, seed: Cd, Cl, St, change from t 0 seed 1 of the same mesh family
+  b2_tex_levels.csv     alpha, wall spacing (nseg), t, seed: Cd, Cl, St, change from t 0 seed 1 of the same mesh family;
+                        the smooth reference's drag-record health (ref_jump_ratio, ref_lag1; below), ref_settled and
+                        ref_source ('run to 150 c/U', or for alpha 270 on the 20 um wall, once pulled, 'continued to
+                        450 c/U, last 300')
   b2_ks_equivalent.csv  the Ks at which the rough-wall drag change equals each texture level's drag change
   b2_timestep.csv       smooth section, medium mesh, alpha 90 and 180: Cd and Cl at each maxCo, observed order,
-                        Richardson estimate and GCI (Celik et al. 2008) over the three smallest steps
-  b2_static_rotor.csv   static rotor, assembly A: C_Q at each theta, Ks 0 and 400 (same rough wall function), in the
-                        CCW sense of the rotating runs (the static files are in the auto sense, CW), with 2u from
-                        each run's CQ_sem
+                        Richardson estimate and GCI (Celik et al. 2008) over the three smallest steps; drag-record
+                        health (Cd_jump_ratio, Cd_lag1)
+  b2_static_rotor.csv   static rotor, assembly A: C_Q at each theta, Ks 0 and 400 (same rough wall function), with 2u
+                        from each run's CQ_sem and whether the change is resolved beyond it (resolved_2u). C_Q and
+                        theta in the CCW frame of the rotating runs (the static files ran CW: C_Q sign flipped,
+                        theta = (-theta_file) mod 120; theta_deg_file keeps the file value)
   b2_check.csv          reproduction checks
 
 Conventions. Changes are relative to the smooth case of the same family, angle and time step: rough wall
@@ -25,6 +30,18 @@ against Ks 0 (nutkRoughWallFunction, Cs 0.5), texture against t 0 with seed 1 on
 families have different smooth levels (wall function against wall resolved), so the equivalent Ks matches
 relative drag changes, not drag levels. Completeness: a stage-2 or section row counts when t_end_conv reaches its
 run length (150 c/U, or N in an _N<N>A<n> name); a static rotor row when avg_window_complete is True.
+
+Drag-record health (added 9 Dec 2026). The alpha-270 smooth reference's drag is noise at the sampling interval
+(median change between successive samples 0.88 of its r.m.s., lag-1 autocorrelation 0.18; its first pressure solve
+starts above 0.1 in every step), so its mean is not a usable reference however many cycles its spectrum seems to
+hold. Cd_jump_ratio = median |Cd(i+1) - Cd(i)| / Cd r.m.s. over the averaging window, from the run's
+postProcessing/forceCoeffs1 (local, git-ignored; blank when the run folder is not on this machine): about 0.95 for
+white noise, about 2 pi / N for a sinusoid sampled N times a period (0.07 for the alpha-90 reference's shedding at
+St 0.65, sampled every 0.02 c/U), and insensitive to a few isolated spikes
+(the alpha-180 20 um reference has start-up spikes at 50-70 c/U, lag-1 0.004 over its window, ratio 0.0001). A
+smooth reference counts as settled when its window holds at least 5 cycles or its drag barely fluctuates (Cd_std
+< 1 % of Cd), and its record is healthy (ratio < 0.5, or Cd_std < 1 % of Cd; unknown counts as healthy, which
+leaves the result as before this check). After the alpha-270 continuation is pulled, also read its solver log.
 """
 import csv
 import math
@@ -77,6 +94,36 @@ def tex_name(alpha, t, seed, nseg):
 
 
 CONT270 = REPO / "cfd/stage2/runs/_cont_a270_tex0_n10"     # hysteresis_restart.py continuation of the t 0 case
+JUMP_MAX = 0.5      # healthy drag record: median |dCd| between successive samples below half its r.m.s.
+
+
+def record_health(run_dir, window=None):
+    """(Cd_jump_ratio, Cd_lag1) of a run's drag record over its averaging window [t_end - window, t_end] (window in
+    c/U; default the case's nAvg, as cfd/post/section_summary.py takes it), from postProcessing/forceCoeffs1; ("", "")
+    when the run folder is not on this machine (run folders are git-ignored)."""
+    import json
+    import sys
+    run_dir = Path(run_dir)
+    if not (run_dir / "case.json").exists() or not (run_dir / "postProcessing" / "forceCoeffs1").exists():
+        return "", ""
+    sys.path.insert(0, str(REPO / "cfd/post"))
+    import section_summary as S   # its restart-joining reader of postProcessing tables
+    P = json.loads((run_dir / "case.json").read_text())
+    names, fc = S.read_table(run_dir / "postProcessing" / "forceCoeffs1", "coefficient.dat")
+    if fc.shape[0] < 32:
+        return "", ""
+    t, cd = fc[:, 0], fc[:, {n: i for i, n in enumerate(names)}["Cd"]]
+    w = t >= max(t[0], t[-1] - (window if window else P["nAvg"]) * P["convTime"])
+    x = cd[w] - cd[w].mean()
+    if not np.any(x):
+        return 0.0, ""
+    return (float(np.median(np.abs(np.diff(cd[w]))) / np.sqrt((x * x).mean())),
+            float((x[:-1] * x[1:]).sum() / (x * x).sum()))
+
+
+def healthy(jump_ratio, cd_std, cd_mean):
+    """Healthy drag record: steady (Cd_std < 1 % of Cd) or smooth between samples; unknown ('') counts as healthy."""
+    return jump_ratio == "" or cd_std < 0.01 * abs(cd_mean) or jump_ratio < JUMP_MAX
 
 
 def cont270_reference(window=300.0):
@@ -97,14 +144,19 @@ def cont270_reference(window=300.0):
 def main():
     st2 = {n: r for n, r in rows("cfd/stage2/results/stage2_polars.csv").items() if complete(n, r)}
     c270 = cont270_reference()
+    cont_used = False      # True once the alpha-270 reference is the continuation (b2_tex_levels.csv ref_source)
     if c270 is not None:   # replace the unsettled 150-c/U reference by the continuation's last 300 c/U
         key = tex_name(270.0, 0.0, 1, 10)
         if key in st2:
+            jr, l1 = record_health(CONT270, window=300.0)
             st2[key] = dict(st2[key], Cd_mean=str(c270["Cd_mean"]), Cd_std=str(c270["Cd_std"]),
                             Cl_mean=str(c270["Cl_mean"]), St=str(c270.get("St", "")),
-                            n_cycles_avg=str(c270["n_cycles_avg"]), name=key + " (continued to 450 c/U, last 300)")
+                            n_cycles_avg=str(c270["n_cycles_avg"]), St_peak_frac=str(c270.get("St_peak_frac", "")),
+                            Cd_jump_ratio=jr, Cd_lag1=l1,
+                            name=key + " (continued to 450 c/U, last 300)")
+            cont_used = True
             print(f"alpha 270 reference: continuation, Cd {c270['Cd_mean']:.4f}, Cd_std {c270['Cd_std']:.4f}, "
-                  f"{c270['n_cycles_avg']:.1f} cycles in the last 300 c/U")
+                  f"{c270['n_cycles_avg']:.1f} cycles in the last 300 c/U, jump ratio {jr}, lag-1 {l1}")
     sec = {n: r for n, r in rows("cfd/section2d/results/section_polars.csv").items() if complete(n, r)}
     sta = {n: r for n, r in rows("cfd/rotor2d/results/rotor_static.csv").items() if r.get("avg_window_complete") == "True"}
     checks = []
@@ -136,22 +188,29 @@ def main():
             if bn not in st2:
                 continue
             b = st2[bn]
+            # the reference's drag-record health: the continuation carries its own; else the run folder, if here
+            jr, l1 = ((b["Cd_jump_ratio"], b["Cd_lag1"]) if "Cd_jump_ratio" in b
+                      else record_health(REPO / "cfd/stage2/runs" / bn))
+            # the smooth reference counts as settled when its averaging window holds at least 5 cycles or its drag
+            # barely fluctuates (Cd_std < 1 % of Cd), and its drag record is healthy (docstring)
+            ref_settled = ((f(b["n_cycles_avg"]) >= 5 or f(b["Cd_std"]) < 0.01 * f(b["Cd_mean"]))
+                           and healthy(jr, f(b["Cd_std"]), f(b["Cd_mean"])))
+            ref_source = "continued to 450 c/U, last 300" if (a == 270.0 and nseg == 10 and cont_used) else "run to 150 c/U"
             for t in TEX_T:
                 for seed in (1, 2, 3):
                     n = tex_name(a, t, seed, nseg)
                     if n not in st2:
                         continue
                     r = st2[n]
-                    # the smooth reference counts as settled when its averaging window holds at least 5 shedding
-                    # cycles or its drag barely fluctuates (Cd_std < 1 % of Cd); otherwise its mean is one slow cycle
-                    ref_settled = f(b["n_cycles_avg"]) >= 5 or f(b["Cd_std"]) < 0.01 * f(b["Cd_mean"])
                     tex.append(dict(alpha=a, nseg=nseg, wall_um=40 if nseg == 5 else 20, t_mm=t, seed=seed, case=n,
                                     Cd=f(r["Cd_mean"]), Cl=f(r["Cl_mean"]), St=f(r["St"]), Cd_std=f(r["Cd_std"]),
                                     Cd0=f(b["Cd_mean"]), Cd0_std=f(b["Cd_std"]), ref_cycles=f(b["n_cycles_avg"]),
-                                    ref_settled=bool(ref_settled),
+                                    ref_St_peak_frac=f(b.get("St_peak_frac", "")), ref_jump_ratio=jr, ref_lag1=l1,
+                                    ref_settled=bool(ref_settled), ref_source=ref_source,
                                     dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])), dCl=f(r["Cl_mean"]) - f(b["Cl_mean"])))
     write("b2_tex_levels.csv", tex, ["alpha", "nseg", "wall_um", "t_mm", "seed", "case", "Cd", "Cl", "St", "Cd_std", "Cd0",
-                                     "Cd0_std", "ref_cycles", "ref_settled", "dCd_pct", "dCl"])
+                                     "Cd0_std", "ref_cycles", "ref_St_peak_frac", "ref_jump_ratio", "ref_lag1",
+                                     "ref_settled", "ref_source", "dCd_pct", "dCl"])
 
     # ------------------------------------------------------------ equivalent Ks: rough-wall drag change = texture drag change
     eq = []
@@ -165,7 +224,8 @@ def main():
         target = r["dCd_pct"]
         rec = dict(alpha=r["alpha"], nseg=r["nseg"], wall_um=r["wall_um"], t_mm=r["t_mm"], seed=r["seed"],
                    tex_dCd_pct=target, wf_Ks_max_um=float(ks[-1]), wf_dCd_max_pct=float(d[-1]),
-                   wf_Cd0=c["Cd0"], tex_Cd0=r["Cd0"], wf_monotone=monotone, Ks_eq_um="", flag="", Ks_eq_extrap_um="")
+                   wf_Cd0=c["Cd0"], tex_Cd0=r["Cd0"], wf_monotone=monotone, Ks_eq_um="", flag="", Ks_eq_extrap_um="",
+                   ref_source=r["ref_source"])
         if not r["ref_settled"]:
             rec["flag"] = "reference not settled"
         elif target <= d[0]:
@@ -184,7 +244,8 @@ def main():
             rec["flag"] = "interpolated" if monotone else "interpolated (curve not monotone: first crossing)"
         eq.append(rec)
     write("b2_ks_equivalent.csv", eq, ["alpha", "nseg", "wall_um", "t_mm", "seed", "tex_dCd_pct", "Ks_eq_um", "flag",
-                                       "Ks_eq_extrap_um", "wf_Ks_max_um", "wf_dCd_max_pct", "wf_Cd0", "tex_Cd0", "wf_monotone"])
+                                       "Ks_eq_extrap_um", "wf_Ks_max_um", "wf_dCd_max_pct", "wf_Cd0", "tex_Cd0", "wf_monotone",
+                                       "ref_source"])
 
     # ------------------------------------------------------------ smaller-step check, smooth section, medium mesh
     ts = []
@@ -195,8 +256,9 @@ def main():
             if n in sec:
                 seq.append((co, n, f(sec[n]["Cd_mean"]), f(sec[n]["Cl_mean"]), f(sec[n].get("St", ""))))
         for i, (co, n, cd, cl, st) in enumerate(seq):
-            rec = dict(alpha=a, maxCo=co, case=n, Cd=cd, Cl=cl, St=st, dCd_from_previous_pct="", p_obs="", Cd_extrap="",
-                       GCI_fine_pct="", note="")
+            jr, l1 = record_health(REPO / "cfd/section2d/runs" / n)
+            rec = dict(alpha=a, maxCo=co, case=n, Cd=cd, Cl=cl, St=st, Cd_jump_ratio=jr, Cd_lag1=l1,
+                       dCd_from_previous_pct="", p_obs="", Cd_extrap="", GCI_fine_pct="", note="")
             if i > 0:
                 rec["dCd_from_previous_pct"] = pct(cd, seq[i - 1][2])
             ts.append(rec)
@@ -217,13 +279,15 @@ def main():
                         last["note"] = "monotone over the three smallest steps"
                     else:
                         last["note"] = "diverging over the three smallest steps"
-    write("b2_timestep.csv", ts, ["alpha", "maxCo", "case", "Cd", "Cl", "St", "dCd_from_previous_pct", "p_obs",
-                                  "Cd_extrap", "GCI_fine_pct", "note"])
+    write("b2_timestep.csv", ts, ["alpha", "maxCo", "case", "Cd", "Cl", "St", "Cd_jump_ratio", "Cd_lag1",
+                                  "dCd_from_previous_pct", "p_obs", "Cd_extrap", "GCI_fine_pct", "note"])
 
     # ------------------------------------------------------------ static rotor, Ks 0 and 400 with the same rough wall function
-    # rotor_static.csv gives C_Q in each case's own sense (cfd/rotor2d/README.md: Q' = s M_z / dz); the static sweep of
-    # assembly A ran in the auto sense (CW) and its rotating runs in CCW (the sense its static mean torque drives), so
-    # every static value is turned into the CCW sense here, the sense of the rotating B1/B2 runs.
+    # rotor_static.csv gives C_Q in each case's own sense (cfd/rotor2d/README.md: Q' = s M_z / dz, and theta increases
+    # in the direction of rotation); the static sweep of assembly A ran in the auto sense (CW) and its rotating runs
+    # in CCW (the sense its static mean torque drives). C_Q and theta in the CCW frame of the rotating runs (the static
+    # files ran CW: C_Q sign flipped, theta = (-theta_file) mod 120; theta_deg_file keeps the file value); with three
+    # blades the CW position theta_file is the CCW position (-theta_file) mod 120.
     def ccw(r):
         sgn = {"CCW": 1.0, "CW": -1.0}[r["sense"]]
         return sgn * f(r["CQ_mean"]), f(r.get("CQ_sem", ""))
@@ -234,19 +298,22 @@ def main():
                     f"A_sta_U23.0_th{th:05.1f}_SST_medium")
         if b in sta and r in sta:
             (q0, e0), (q4, e4) = ccw(sta[b]), ccw(sta[r])
+            th_ccw = float(th) if sta[b]["sense"] == "CCW" else float((-th) % 120)
+            two_u = 2 * math.sqrt(e0 ** 2 + e4 ** 2)
             us.append(e0 ** 2 + e4 ** 2)
-            srec.append(dict(theta_deg=float(th), sense_in_file=sta[b]["sense"], CQ_Ks0=q0, CQ_Ks400=q4, dCQ=q4 - q0,
-                             two_u=2 * math.sqrt(e0 ** 2 + e4 ** 2),
+            srec.append(dict(theta_deg=th_ccw, theta_deg_file=float(th), sense_in_file=sta[b]["sense"], CQ_Ks0=q0,
+                             CQ_Ks400=q4, dCQ=q4 - q0, two_u=two_u, resolved_2u=bool(abs(q4 - q0) > two_u),
                              CQ_spalding=ccw(sta[s_])[0] if s_ in sta else "",
                              ksplus_Ks400=f(sta[r]["ksplus_blade_mean"])))
+    srec.sort(key=lambda x: x["theta_deg"])
     if len(srec) == 8:   # one blade-passage period (120 deg / 3 blades) at 15 deg: the quasi-steady (starting) mean
         m0 = float(np.mean([x["CQ_Ks0"] for x in srec]))
         m4 = float(np.mean([x["CQ_Ks400"] for x in srec]))
-        srec.append(dict(theta_deg="mean", sense_in_file="", CQ_Ks0=m0, CQ_Ks400=m4, dCQ=m4 - m0,
-                         two_u=2 * math.sqrt(sum(us)) / 8, CQ_spalding="", ksplus_Ks400="",
+        srec.append(dict(theta_deg="mean", theta_deg_file="", sense_in_file="", CQ_Ks0=m0, CQ_Ks400=m4, dCQ=m4 - m0,
+                         two_u=2 * math.sqrt(sum(us)) / 8, resolved_2u="", CQ_spalding="", ksplus_Ks400="",
                          dCQ_pct=100 * (m4 / m0 - 1)))
-    write("b2_static_rotor.csv", srec, ["theta_deg", "sense_in_file", "CQ_Ks0", "CQ_Ks400", "dCQ", "two_u", "dCQ_pct",
-                                        "CQ_spalding", "ksplus_Ks400"])
+    write("b2_static_rotor.csv", srec, ["theta_deg", "theta_deg_file", "sense_in_file", "CQ_Ks0", "CQ_Ks400", "dCQ",
+                                        "two_u", "resolved_2u", "dCQ_pct", "CQ_spalding", "ksplus_Ks400"])
 
     # ------------------------------------------------------------ checks
     wfe = {r["case"]: r for r in csv.DictReader(open(REPO / "cfd/analysis/2026-10-15/out/roughness_wf_effects.csv"))}

@@ -72,3 +72,6 @@ wf_ksplus_smooth,2.25,-,"cfd/docs/ROUGHNESS_KS.md section 1; cfd/stage2/README.m
 wf_ksplus_rough,90,-,"cfd/docs/ROUGHNESS_KS.md section 1 (v2606 source read 8 Oct)","transitional form up to this Ks+, fully rough above"
 restart_cont_cd,1.634,-,"python3 cfd/post/section_summary.py cfd/section2d/runs/_cont_Co1p25to1p25_a000 --window 100 (16 Nov; local run folder)","alpha 0, medium, maxCo 1.25, the 150-c/U low-drag run continued to 300 c/U; Cd over 200-300 c/U"
 restart_hyst_cd,3.195,-,"python3 cfd/post/section_summary.py cfd/section2d/runs/_hyst_Co5to1p25_a000 --window 100 (16 Nov; local run folder)","alpha 0, medium, the maxCo-5 high-drag run continued at maxCo 1.25 to 300 c/U; Cd over 200-300 c/U"
+tunnel_dec_h_lo,6.4,h,"docs/13_december_round.md section 8 (Total, without interruption)","estimate: the December round (J6 and J7: the new sets and a second mounting of every set), without interruption; it has no J5"
+tunnel_dec_h_hi,7.4,h,"as tunnel_dec_h_lo","as tunnel_dec_h_lo"
+tunnel_dec_contingency_h,1,h,"docs/13_december_round.md section 8 (Contingency)","estimate: about 60 min, from the two unexplained stops of 1 Oct"

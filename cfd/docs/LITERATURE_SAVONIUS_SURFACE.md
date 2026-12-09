@@ -1,9 +1,10 @@
 # Savonius surface treatments and printed roughness: literature review
 
-6 Dec 2026. Dr. Jahangiri noted on 1 Nov that roughness generally lowers HAWT performance, while
-surface modifications, not necessarily equivalent to random 3D-printing roughness, have improved
-Savonius rotors in several experiments, and recommended this review. It serves J2 (turbulence and
-roughness modelling) and J4 (why the gains appear only at high roughness).
+6 Dec 2026; section 5 updated 9 Dec 2026 for the B2 results. Dr. Jahangiri noted on 1 Nov that
+roughness generally lowers HAWT performance, while surface modifications, not necessarily equivalent to
+random 3D-printing roughness, have improved Savonius rotors in several experiments, and recommended this
+review. It serves J2 (turbulence and roughness modelling) and J4 (why the gains appear only at high
+roughness).
 
 47 sources, metadata checked against Crossref or the publisher; BibTeX in
 [`literature_savonius_surface.bib`](literature_savonius_surface.bib). `[@key, abstract]`: only the
@@ -167,18 +168,22 @@ Two-blade rotors, in air, against the same rotor untreated, unless stated.
    own grid study [@eca2011numerical, abstract]. Resolved roughness is resolution-sensitive too:
    13.6–21.4 % in an LES [@rodriguez2017les]; our texture's α-180 rise went from +13.6 to +5.9 % on
    the 20 µm wall (`nTexEffLong`, `nBoneTTwoEff`).
-4. The B2 match of the texture's equivalent Ks (424–427 µm; `nKsEqTwentyNinety`,
-   `nKsEqTwentyOneEighty`) to 4.43 Rq (422 µm) [@flack2010review] depends on that correlation:
-   2.11 krms [@flack2020skin] gives about 201 µm (calculated).
+4. The B2 equivalent Ks of t 0.20 mm at α 180 is 426 µm on the 20 µm wall but above 400 µm (878 µm
+   extrapolated) on the 40 µm wall (`nKsEqTwentyOneEighty`, `nKsEqFortyOneEighty`), and at α 90 (edge-on)
+   beyond the Ks-400 run: it moves with the mesh, so it tests neither 4.43 Rq (422 µm) [@flack2010review]
+   nor 2.11 krms (about 201 µm) [@flack2020skin] (calculated).
 
 **J4.** Measured peak-power change against Plain: FS 0.05 +1.8 % [−0.6, +4.2] (not resolved), FS 0.10
 +12.8 % [+10.1, +15.5], FS 0.20 +16.2 % [+13.5, +19.0] (`nGainFs*`; Tukey 95 %). Readings the sources
 allow, none tested on our blades:
 1. **The sign is open.** Both Savonius roughness studies predict a loss [@matyazik2023effect,
    abstract; @abhista2024numerical]; our rotor CFD gains at Ks 400 µm through the advancing blade's
-   edge-on drag while the returning blade's drag rise brakes, as in [@abhista2024numerical]
-   (`cfd_verification.tex` §J3), by a mesh-dependent amount. The static-rotor run (`nStaticDcq`,
-   pending) is the comparison with [@matyazik2023effect].
+   edge-on drag (against the same wall function at Ks 0; `cfd_verification.tex` §J3), by an amount not
+   converged in the mesh; the returning blade's drag rise, as in [@abhista2024numerical], is not resolved
+   if the rotor 2u is too narrow. The static rotor's mean starting torque rises with Ks 400 µm
+   (`nStaticDcq`, +0.0134 ± 0.0051 in C_Q, +23 %; it rises at θ 60–105° and falls at 0, 30 and 45°; 15°:
+   not resolved), the opposite sign to the decrease that [@matyazik2023effect, abstract] reports; that
+   abstract gives no roughness heights, so only the sign compares.
 2. **A crisis threshold (tripping).** At a fixed speed, a critical Re that falls as roughness grows
    (§3) could appear as gains only above a roughness threshold. By analogy only (diameter against
    chord), the scanned k/c of 0.8–2.0 × 10⁻³ (c = 48 mm; calculated) matches cylinders with the crisis

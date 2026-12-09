@@ -16,7 +16,10 @@ Statistics are over the averaging window [t_end - nAvg c/U, t_end]:
                  counter-clockwise positive (= -CmPitch of forceCoeffs)
   Cd_pressure, Cd_viscous  from forces1 (rho = rhoInf)
   St             f c_ref / U of the largest peak in the Cl spectrum (Hann window,
-                 uniform resampling, zero padding x8, parabolic peak fit);
+                 uniform resampling, zero padding x8, parabolic peak fit) above two cycles
+                 in the window; NaN when the largest value sits on that floor with the
+                 spectrum still rising below it (no peak to fit; before 9 Dec 2026 the fit
+                 extrapolated below the floor, e.g. St 0.0105 for a red spectrum);
                  St_peak_frac = fraction of the Cl variance within +-15 % of f
   Cd_drift       mean over the second half of the window minus the first half
   yplus_*        first-cell-centre y+ on the blade, sampled once per c/U
@@ -106,10 +109,13 @@ def strouhal(t, y, c, U):
     if not m.any():
         return float("nan"), float("nan")
     i = np.argmax(np.where(m, P, 0))
+    if not m[i - 1] and P[i - 1] > P[i]:
+        return float("nan"), float("nan")       # largest value on the two-cycle floor: no peak above it
     if 0 < i < P.size - 1:
         a, b, g = np.log(P[i - 1] + 1e-300), np.log(P[i] + 1e-300), np.log(P[i + 1] + 1e-300)
         den = a - 2 * b + g
         di = 0.5 * (a - g) / den if den != 0 else 0.0
+        di = float(np.clip(di, -0.5, 0.5))      # a local maximum's vertex lies within half a bin
     else:
         di = 0.0
     fp = (i + di) * (f[1] - f[0])

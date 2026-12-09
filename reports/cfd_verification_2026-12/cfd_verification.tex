@@ -5,7 +5,8 @@
 % comment on each line); a number with no data yet prints "pending". Case labels (alpha, lambda, Ks, t, maxCo,
 % FS, set numbers) and dates are typed. 10 pt (the 28 Oct summary used 11 pt) keeps the draft to six pages.
 % figB1_checks.pdf (B1 results against the existing values) is drawn for the revision after B1; not used here.
-\newcommand{\ReportDate}{Draft, 15 November 2026}
+\newcommand{\ReportDay}{9 December 2026}% set to the send date
+\newcommand{\ReportDate}{Draft, \ReportDay}
 \input{../roughness_2026-09/report/preamble}
 \input{numbers}
 \input{provenance}
@@ -17,6 +18,7 @@
 \renewcommand{\bottomtitlespace}{0.05\textheight}
 \setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}\captionsetup{skip=5pt}
 % Greek letters typed in the text, for pdflatex
 \DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
 \DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
@@ -32,7 +34,7 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{flushleft}
-{\sffamily\small\color{ink2} REPORT \quad·\quad DRAFT OF 15 NOVEMBER 2026}\\[0.4em]
+{\sffamily\small\color{ink2} REPORT \quad·\quad DRAFT OF \MakeUppercase{\ReportDay}}\\[0.4em]
 {\sffamily\LARGE\bfseries\color{navy} Verifying the textured-blade CFD}\\[0.3em]
 {\sffamily\normalsize Where each of Dr.\ Jahangiri's requests of 1 November stands, and what will close it}\\[0.3em]
 {\sffamily\small Stephen Eacuello \quad·\quad for Dr.\ Sodhi, Dr.\ Jahangiri and Dr.\ Jeong}
@@ -42,24 +44,35 @@
 
 \begin{keybox}
 \textbf{In short.} The checks asked for on 1 November (B1) and the follow-up runs (B2) give a mixed
-answer. \emph{Converged:} the rough-wall model's drag effect, on three meshes (edge-on \nWfMeshNinetyCdC,
-\nWfMeshNinetyCdM\ and \nWfMeshNinetyCdF\,\% at Ks~400\um), and the smooth blade's drag at the two smallest
-time steps (within \nSecOneEightyLastStep\,\%). \emph{Not converged:} the resolved texture, whose effect
-changes with the wall spacing (a 20\um\ wall cuts its drag rise at α~180 from +\nTexEffLong\ to
-\nBoneTTwoEff\,\% and turns the edge-on flow from vortex shedding to a nearly steady state with
-\nTexBHalfNinety\ to \nTexBTwentyNinety\,\% more drag from t~0.05~mm up), and the rotor's gain, which keeps
-its sign but not its size across meshes (\nBoneROneCoarse, \nRotEffTen\ and \nBoneROneFine\ in
-C\textsubscript{Q}). At the printed blades' scanned heights (Ks 25--38\um) the rough wall changes the drag by
-at most \nWfBNinetyThirtyEight\,\%: in the model, the gains need roughness well above what the scans show.
-On the turning blade, Ks~400\um\ changes the pressure where the gain sits but barely moves the separation
-lines (indicative). At α~0 the model holds two flow states. The main gap is experimental: there is no
-balance for the blade-force test.
+answer. \emph{Mesh-converged (maxCo~2.5, one wall-cell height; step convergence not shown):} the rough-wall
+model's drag effect (edge-on, α~90: \nWfMeshNinetyCdC, \nWfMeshNinetyCdM\ and \nWfMeshNinetyCdF\,\% at
+Ks~400\um\ on three meshes). Over the last halving of maxCo the smooth blade's drag changes by
+\nSecNinetyLastStep\,\% at α~90 (monotone) and \nSecOneEightyLastStep\,\% with the convex side to the wind
+(α~180; after \nBoneSOneStep\,\%, no observed order); medium mesh only. \emph{Not
+converged:} the resolved texture, whose effect changes with the mesh's cell length along the wall (halving
+it from 40 to 20\um\ cuts the drag rise at α~180 from +\nTexEffLong\ to \nBoneTTwoEff\,\%; at α~90 and one
+time step the 20\um\ wall gives nearly steady flow from a fuzzy-skin amplitude t~=~0.05~mm up, with drag
+changes of \nTexBHalfNinety\ to \nTexSeedHi\,\%, where at t~0.20~mm the 40\um\ wall kept shedding), and the
+rotor's gain, positive on all three meshes but not converged in size (coarse \nBoneROneCoarse, medium
+\nRotEffTen, fine \nBoneROneFine\ in C\textsubscript{Q}). At the printed blades' scanned heights
+(k~=~\nKLow\um; \nKHighLo--\nKHighHi\um\ for FS~0.20) the rough wall changes the drag at α~90 by
+\nWfBNinetyThirtyEight\ and \nWfBNinetyNinetyK\,\% (Ks 38 and 90\um), against \nWfBNinetyFourHundred\,\% at
+400\um: in this model, which is smooth below
+\Ksp~\nKspSmoothLimit, the gains need roughness well above what the scans show. On the turning blade,
+Ks~400\um\ changes the face pressures where the gain sits (indicative). With the cup to the wind the model
+holds two flow states. The main gap is experimental: there is no balance for the blade-force test.
 \end{keybox}
 
-{\small\textit{A note on how this was done: I am not trained in aerodynamics or CFD. The simulations were set up, run and analyzed with the help of AI tools (Claude), which also helped draft this summary. Please treat the results as preliminary.}}
+{\small\textit{A note on how this was done: I am not trained in aerodynamics or CFD. The simulations were set up, run and analyzed with the help of AI tools (Claude), which also helped draft this report. Please treat the results as preliminary.}}
 
 \section{Where each request stands}\label{sec:status}
 J1--J7: Dr.\ Jahangiri's requests of 1 November; ``7 Oct'': items of our 7 October meeting.
+Notation: α, the blade's angle to the wind (0: cup to the wind; 90: edge-on, tip A leading, as on the
+advancing blade; 180: convex side to the wind; 270: edge-on, the curled tip B leading, as on the returning
+blade); θ, the azimuth of blade 1 (0: upwind; 90°: advancing edge-on); t, fuzzy-skin (FS) amplitude; c/U,
+time in chord passages; maxCo, the largest Courant number the solver's adaptive time step allows; wall
+spacing, a texture mesh's cell length along the wall; \Ksp~=~Ks\,$u_\tau/\nu$; y\textsubscript{P}, the first
+cell centre's distance from the wall; ±2u, twice the standard uncertainty.
 {\footnotesize
 \begin{longtable}{@{}L{0.245} L{0.115} L{0.4} L{0.16}@{}}
 \toprule
@@ -72,105 +85,126 @@ Request & Status & Evidence now & What closes it \\
 \endhead
 \bottomrule
 \endlastfoot
-J1 mesh, time step: smooth blade & have (step), partial (mesh) & Smallest step: edge-on Cd
-\nSecNinetyLastStep\,\%, Cd(180) \nSecOneEightyLastStep\,\%; meshes within \nBoneSOneSpread\,\% at α~180;
-α~0 has two states & Levels at maxCo~2.5 not to be quoted \\
-J1: rough-wall blade & have (drag) & Edge-on drag rise \nWfMeshNinetyCdC, \nWfMeshNinetyCdM,
-\nWfMeshNinetyCdF\,\% on three meshes; lift less settled & --- \\
-J1: textured blade & not shown & Half the step: holds; 20\um\ wall: α~180 rise \nBoneTTwoEff\,\%, edge-on
-\nTexBTwentyNinety\,\% (40\um: \nBoneTexNinetyA) & A 10\um\ wall check \\
-J1: rotor & partial & Gain keeps its sign; size \nBoneROneCoarse, \nRotEffTen, \nBoneROneFine\ (coarse,
-medium, fine); same at maxCo~2 (\nBoneROneMedTwo) & B2 decision: rotor Ks sweep dropped by the rule \\
+J1 mesh, time step: smooth blade & have (step, α~90); partial (α~180; mesh) & Last halving of maxCo: Cd
+\nSecNinetyLastStep\,\% edge-on, \nSecOneEightyLastStep\,\% at α~180 (no observed order); three meshes at
+maxCo~1.25 (step not converged) differ by \nBoneNinetyCd\,\% edge-on, \nBoneSOneSpread\,\% at α~180; α~0 has two
+states & Three meshes at maxCo~0.625; α~0: J5 \\
+J1: rough-wall blade & have (mesh; one wall cell); partial (step) & Drag rise at α~90 \nWfMeshNinetyCdC,
+\nWfMeshNinetyCdM, \nWfMeshNinetyCdF\,\% on three meshes; lift rise \nWfMeshNinetyClC\ to \nWfMeshNinetyClF\,\%;
+maxCo~5 and 2.5 only & Ks~0 and 400 at maxCo~1.25 and 0.625 \\
+J1: textured blade & not shown & Half maxCo (40\um\ wall): rise \nBoneTOneEff\ against +\nTexEffLong\,\% at
+α~180, \nBoneTexNinetyB\ against \nBoneTexNinetyA\,\% at α~90; 20\um\ wall, one step: α~180
+\nBoneTTwoEff\,\%, α~90 \nTexBTwentyNinety\,\% & A 10\um\ wall; the 20\um\ wall at half maxCo \\
+J1: rotor & partial & Gain positive on every mesh; size \nBoneROneCoarse, \nRotEffTen, \nBoneROneFine\
+(coarse, medium, fine), outside the ±\nAccRot\ rule; at maxCo~2 \nBoneROneMedTwo\ (step effect not
+resolved) & A finer rotor mesh with longer runs (Section~\ref{sec:computing}) \\
 J2 turbulence and roughness & have & Section~\ref{sec:j2} & --- \\
 J3 separation, pressure, forces through the turn & have (indicative) & Wall data of \nSurfCases\ blade runs;
-forces of \nPfRuns\ rotor runs; wall pressure and shear on the turning blades (Fig.~\ref{fig:surface}) & A
-converged rotor mesh \\
-J4 gains only at high roughness & partial & Rough wall: negligible at the scanned heights; texture: a
-flow-state switch between t~0.025 and 0.05~mm (Section~\ref{sec:j4}) & Tunnel tests of FS~0.025, 0.40 \\
+forces of \nPfRuns\ rotor runs; wall pressure and shear on the turning blades, rough wall function only
+(Fig.~\ref{fig:rotorsurface}) & A converged rotor mesh; the textured rotor \\
+J4 gains only at high roughness & partial & Rough wall at the scanned heights, α~90:
+\nWfBNinetyThirtyEight\ (38\um) and \nWfBNinetyNinetyK\,\% (90\um); texture at α~90: flow-state switch
+between t~0.025 and 0.05~mm (20\um\ wall, maxCo~2.5, one pattern; Section~\ref{sec:j4}) & Tunnel tests of
+FS~0.025, 0.40 \\
 J5 blade forces; 7 Oct: section lift, drag, a validated model & blocked & No balance
-(Section~\ref{sec:tunnel}); nothing measured to validate against & Decision; review requested 25 Nov \\
+(Section~\ref{sec:tunnel}); nothing measured to validate against & Decision at R.~Cassin's and Y.~Kim's
+review (requested 25 Nov; pending) \\
 J6 roughness levels; 7 Oct: rougher set, the optimum & need experiment & Sets 1--3 printed, not yet scanned; one
 print per level; FS~1.60, 3.20 unprintable (slicer limit \nSlicerMax~mm) & Tunnel from about 18 Dec; second
 prints \\
-J7 speed through the loading & have (4 sets) & \nDwells\ load steps (Fig.~\ref{fig:speed}) & Logger, new
-sets \\
+J7 speed through the loading & have (4 sets) & \nDwells\ load steps (Fig.~\ref{fig:speed}) & The same record
+for the new sets \\
 7 Oct: cost; Sandia report & have & Section~\ref{sec:tunnel}; answered 28 Oct & --- \\
 \end{longtable}
+\addtocounter{table}{-1}% the status table takes no number
 }
 
 \section{J1: mesh and time step}\label{sec:j1}
-\textbf{Smooth blade} (Fig.~\ref{fig:numerics}; 23~m/s, SST, wall resolved, three meshes at maxCo~2.5). Edge-on (α~90) the drag converges
-(GCI \nGciCdNinety\,\%) but the lift diverges (spread \nSpreadClNinety\,\%); at α~0 and 180 the meshes
-zig-zag by \nSpreadCdZero\ and \nSpreadCdOneEighty\,\%. Halving the time step lowers Cd(180) by
-\nTsDropSST\,\% (SST) and \nTsDropLM\,\% (LM) and stops the shedding; no smaller step has been run, and at
-fixed maxCo the step shrinks with the cells. B1: at α~180 the drag keeps falling as the step shrinks
-(medium mesh, maxCo 2.5, 1.25, 0.625: Cd \nMedCdTwoFive, \nMedCdOneTwoFive, then \nBoneSOneStep\,\% more),
-and at maxCo~1.25 the three meshes agree within \nBoneSOneSpread\,\%. Edge-on, halving the step lowers the
-drag by \nSecNinetyStep\,\%, and the lift does not settle on any mesh. At α~0 the model holds two flow
-states at the same settings: continued at maxCo~1.25, a low-drag run stays at Cd \nRestartContCd\ and a
-high-drag run at \nRestartHystCd; which one a run reaches depends on its start, not on the step or the
-mesh (to 300~c/U: coarse \nBoneSTwoCoarse, medium at maxCo~0.625 \nBoneSTwoMed, fine \nBoneSTwoFine). Only
-the tunnel can say which is real. B2 halves the step once more (maxCo 0.3125, medium mesh): edge-on Cd
-\nSecNinetySmallest\ (\nSecNinetyLastStep\,\% from maxCo~0.625), Cd(180) \nSecOneEightySmallest\
-(\nSecOneEightyLastStep\,\%). \emph{Time-step converged at maxCo~0.625 and below; the October levels at
-maxCo~2.5 (Cd(180) \nMedCdTwoFive) are not to be quoted.}
+\textbf{Smooth blade} (Fig.~\ref{fig:numerics}; 23~m/s, SST, wall resolved). The October mesh study at
+maxCo~2.5 is superseded. That step was too large: on the medium mesh, three halvings of maxCo (2.5 to 0.3125; B1, B2; at fixed
+maxCo the step also shrinks with the cells) change Cd(180) by \nSecOneEightyFirstStep, \nBoneSOneStep\ and
+\nSecOneEightyLastStep\,\% (no observed order; at the two smallest steps the drag record jumps between
+samples: run health unverified) and the edge-on drag by \nSecNinetyStep,
+\nSecNinetyMidStep\ and \nSecNinetyLastStep\,\% (LM, run at the first halving only: Cd(180) \nTsDropLM\,\%
+lower). At maxCo~1.25, a step that is not converged, the three meshes differ in Cd by \nBoneSOneSpread\,\% at
+α~180 and \nBoneNinetyCd\,\% edge-on, where the mean lift changes sign (\nBoneNinetyClC, \nBoneNinetyClM,
+\nBoneNinetyClF). With the cup to the wind (α~0) the model holds two flow states at one
+setting: continued at maxCo~1.25, a low-drag run stays at Cd \nRestartContCd\ and a high-drag run at
+\nRestartHystCd; which one a fresh run reaches varies with the mesh and step, with no trend
+(Table~\ref{tab:b1}, S2). Which
+state, or both, occurs on the blade needs a force or pressure measurement (J5). \emph{The edge-on drag settles
+with the step (monotone over the three smallest), the α-180 drag is not shown to, and the lift still moves
+(edge-on \nSecNinetyClSixTwoFive\ to \nSecNinetyClSmallest, α~180 \nSecOneEightyClSixTwoFive\ to
+\nSecOneEightyClSmallest); no mesh study exists at these steps, and the October levels at maxCo~2.5 (Cd(180)
+\nMedCdTwoFive) are not to be quoted.}
 
 \textbf{Rough-wall blade} (SST, rough wall function). From maxCo 5 to 2.5 every roughness effect keeps its
-sign and moves by at most \nWfMaxMove\ point. B1 added a mesh study (coarse, medium and fine, ratio 1.41,
-same wall cell): the Ks-400 drag rise is \nWfMeshNinetyCdC, \nWfMeshNinetyCdM\ and \nWfMeshNinetyCdF\,\%
-edge-on and \nWfMeshOneEightyCdC, \nWfMeshOneEightyCdM\ and \nWfMeshOneEightyCdF\,\% at α~180; the smooth
-drag moves by at most \nWfMeshOneEightyLevel\,\%. The edge-on lift rise moves more (\nWfMeshNinetyClM\ to
-\nWfMeshNinetyClF\,\% on the fine mesh). \emph{Drag converged in mesh and step; this model's wall
-function still assumes a turbulent boundary layer (Section~\ref{sec:j2}).}
+sign; the drag effects move by at most \nWfMaxMove\ point and the lift effects by at most \nWfMaxMoveCl\
+points. B1 added a mesh study (S2h: coarse, medium and fine, ratio \nWfMeshRatio, the same wall cell): the
+Ks-400 drag rise is \nWfMeshNinetyCdC, \nWfMeshNinetyCdM\ and \nWfMeshNinetyCdF\,\% at α~90 and
+\nWfMeshOneEightyCdC, \nWfMeshOneEightyCdM\ and \nWfMeshOneEightyCdF\,\% at α~180; the smooth drag moves by at
+most \nWfMeshOneEightyLevel\,\%, the lift rise at α~90 more (\nWfMeshNinetyClC, \nWfMeshNinetyClM\ and
+\nWfMeshNinetyClF\,\%). \emph{The drag effect is converged in the along-wall and outer mesh, at one
+wall-cell height (which sets Ks/y\textsubscript{P}, up to \nKsOverYpMax) and at maxCo~5 and 2.5 only, where
+the smooth blade had not converged: at α~180 this family's smooth level (\nCdWfSmooth) lies nearer the smooth
+blade's at maxCo~2.5 (\nMedCdTwoFive) than at 0.625 (\nMedCdSixTwoFive). This wall function assumes a
+turbulent boundary layer (Section~\ref{sec:j2}).}
 
-\textbf{Textured blade} (40\um\ wall spacing). From maxCo 5 to 2.5 the drag at α~180 falls by
-\nTexDropSmooth\,\% (smooth) and \nTexDropTex\,\% (t~0.20~mm), and the texture's drag rise is
-+\nTexEffLong\,\%. This mesh's smooth Cd(180) is \nTexGapPct\,\% below the smooth-blade mesh's because its
-time step is smaller: at about the same step (maxCo~0.625) the smooth-blade mesh gives Cd \nMedCdSixTwoFive,
-against \nTexCdSmooth\ on the texture mesh.
-B1: halving the step again changes little (smooth level \nBoneTOneLevel\,\%, rise \nBoneTOneEff\,\%), but a
-20\um\ wall spacing raises the smooth level by \nBoneTTwoLevel\,\% and cuts the rise to \nBoneTTwoEff\,\%,
-with a different wake. B2 ran the edge-on case on the 20\um\ wall: the rise there is \nTexBTwentyNinety\,\%,
-against \nBoneTexNinetyA\,\% on the 40\um\ wall (Section~\ref{sec:j3}). \emph{Not converged in wall
-spacing: the finer wall cuts the effect at α~180 and nearly doubles it edge-on, so a 10\um\ check is needed
-before any texture level is quoted.}
+\textbf{Textured blade} (40\um\ wall spacing unless stated; the first cell is \nTexWallCellUm\um\ thick on
+every texture mesh). From maxCo 5 to 2.5 the drag at α~180 falls by \nTexDropSmooth\,\% (smooth) and
+\nTexDropTex\,\% (t~0.20~mm), and the texture's drag rise is +\nTexEffLong\,\%. This mesh's smooth Cd(180) at
+maxCo~2.5 (\nTexCdSmooth) is \nTexGapPct\,\% below the smooth-blade mesh's at the same maxCo and equal to its
+value at maxCo~0.625 (\nMedCdSixTwoFive). B1: halving maxCo again moves the smooth level by \nBoneTOneLevel\,\%
+and the rise to \nBoneTOneEff\,\% at α~180, but at α~90 it moves the rise from \nBoneTexNinetyA\ to
+\nBoneTexNinetyB\,\%
+and turns the smooth reference's regular shedding (St \nTexStNinetyA) into a slow oscillation (St
+\nTexStNinetyB; the smooth-blade mesh at maxCo~0.3125: \nSecNinetyStSmallest). A 20\um\ wall spacing changes
+the smooth level by \nBoneTTwoLevel\,\% and cuts the rise to \nBoneTTwoEff\,\% at α~180; at α~90 (B2) the
+rise is \nTexBTwentyNinety\,\% (Section~\ref{sec:j3}). \emph{Not converged in wall spacing (the finer wall
+cuts the effect at α~180 and nearly doubles it at α~90), nor at α~90 in time step; the 20\um\ runs have one
+step. A 10\um\ check is needed before any texture level is quoted.}
 
-\textbf{Rotor} (medium mesh, maxCo~4, 45 averaged revolutions). The October Ks-400 gain was
-\nRotEffTen\pmu\nRotEffTenU\ in C\textsubscript{Q} (+\nRotEffTenPct\,\%). B1 repeats the pair at maxCo~2 and
-on the coarse and fine meshes. At maxCo~2 it is \nBoneROneMedTwo\pmu\nBoneROneMedTwoU\
-(\nBoneROneMedTwoPct\,\%): the time step does not change it. On the coarse mesh it is
-\nBoneROneCoarse\pmu\nBoneROneCoarseU\ (\nBoneROneCoarsePct\,\%) and on the fine mesh
+\textbf{Rotor} (medium mesh, maxCo~4, 45 averaged revolutions; ±2u from the revolution scatter, possibly too
+narrow: Section~\ref{sec:j3}). The October Ks-400 gain was \nRotEffTen\pmu\nRotEffTenU\ in
+C\textsubscript{Q} (\nRotEffTenPct\,\%). In B1, at maxCo~2 it is \nBoneROneMedTwo\pmu\nBoneROneMedTwoU\ (\nBoneROneMedTwoPct\,\%),
+\nBoneROneStepDiff\pmu\nBoneROneStepDiffU\ from maxCo~4: the step's effect is not resolved. On the coarse
+mesh it is \nBoneROneCoarse\pmu\nBoneROneCoarseU\ (\nBoneROneCoarsePct\,\%) and on the fine mesh
 \nBoneROneFine\pmu\nBoneROneFineU\ (\nBoneROneFinePct\,\%; \nBoneROneFineWin\ over the same 45 revolutions as
 the others). The smooth rotor's own C\textsubscript{Q} moves more: \nRotLevelCoarse, \nRotLevelMed\ and
-\nRotLevelFine\ on the three meshes (fine \nRotLevelFinePct\,\% above medium), and \nRotLevelMedTwo\ at
-maxCo~2. The fine-mesh gain lies \nBoneROneFineOff\ above the October value, outside the ±\nAccRot\ set
-before the runs. All three meshes have the same wall cell (\nRotWallCellUm\um; Ks/y\textsubscript{P}
-\nRotKsOverYp), so the change comes from the flow away from the wall, not from the rough-wall model. \emph{The gain's sign holds on every mesh and step; its size is mesh-dependent
-(\nBoneROneMedTwoPct\ to \nBoneROneCoarsePct\,\%).}
+\nRotLevelFine\ on the three meshes (fine against medium \nRotLevelFinePct\,\%), and \nRotLevelMedTwo\ at
+maxCo~2. The fine-mesh gain lies \nBoneROneFineOff\pmu\nBoneROneFineDiffU\ above the October value, outside
+the ±\nAccRot\ set before the runs. All three meshes share one wall cell (\nRotWallCellUm\um;
+Ks/y\textsubscript{P} \nRotKsOverYp), so the wall-normal resolution was not tested; the gain changes with
+the rest of the mesh, including the along-wall spacing. \emph{The gain is positive on every mesh and step
+(resolved at the stated 2u); its size is not mesh-converged (not monotone), so by the rule set before the
+runs it is reported as mesh-dependent.}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{fig1_numerics}
-\caption{Each roughness effect (navy) next to its family's change with the mesh (grey) and with a halved time
-step (gold: maxCo 5 to 2.5 for the rough-wall and textured blades, 2.5 to 1.25 smooth, 4 to 2 rotor).
-×: no such run.}
+\caption{(a) Each single-blade roughness effect (navy; texture on the 20\um\ wall, 40\um\ wall in brackets)
+beside its family's smooth reference: spread over three meshes (grey; maxCo~2.5 rough wall, 1.25 smooth;
+texture: signed change from the 40 to the 20\um\ wall) and change over the last halving of maxCo (gold: 5 to
+2.5 rough wall, 2.5 to 1.25 texture on the 40\um\ wall, 0.625 to 0.3125 smooth). (b) The rotor gain on each
+mesh and at half maxCo, ±2u; band: the B1 rule.}
 \label{fig:numerics}
 \end{figure}
 
-\textbf{B1} repeats each comparison at a smaller step and on other meshes (Table~\ref{tab:b1}). The texture setting stays if the smooth Cd(180) moves by at most \nAccLevel\,\% and the
-drag rise stays within \nAccEff\ points of +\nTexEffLong\,\% with the same lift sign and shedding;
-otherwise the finer setting is adopted (B2's texture runs then cost \nAccCostLo--\nAccCostHi\ times more).
-The rotor gain stands if it is resolved on the fine mesh and at maxCo~2 and lies within \nAccRot\ of
-\nRotEffTen; otherwise it is reported as mesh-dependent and no more rotor roughness runs are made.
+\textbf{B1} repeated each comparison at a smaller step and on other meshes (Table~\ref{tab:b1}), under rules
+set before the runs. The texture setting would stay if the smooth Cd(180) moved by at most \nAccLevel\,\%
+and the drag rise stayed within \nAccEff\ points of +\nTexEffLong\,\% with the same lift sign and shedding:
+half maxCo passed at α~180, the 20\um\ wall did not, so B2 used the 20\um\ wall. The fine mesh fell outside
+the rotor rule, so the rotor Ks sweep and further rotor roughness runs were dropped; B2 still ran the static
+rotor and one wall-data pair per λ (medium mesh), as indicative J3 diagnostics.
 
 \begin{table}[tbp]
 \centering\footnotesize
-\caption{The B1 runs (submitted 15 November) and the rough-wall mesh study (S2h, added the same day);
-``now'': before B1. \nBoneDone\ of \nBoneQueueJobs\ B1 runs finished;
-changes in \%, coarse/medium/fine in that order, rotor in C\textsubscript{Q}.}\label{tab:b1}
+\caption{The B1 runs (submitted 15 November) and the rough-wall mesh study (S2h, the same day): \nBoneDone\
+of the \nBoneQueueJobs\ queued B1 runs and both restarts finished. Changes and spreads in \%, Cd as values,
+rotor in C\textsubscript{Q}; values in the order of the Runs column.}\label{tab:b1}
 \begin{tabularx}{\linewidth}{@{}L{0.3} X L{0.36}@{}}
 \toprule
-Check (now) & Runs & B1 result \\
+Check (before B1) & Runs & B1 result \\
 \midrule
 T1 texture, α 180 (rise +\nTexEffLong) & maxCo 1.25, t 0 and 0.20~mm & level \nBoneTOneLevel; rise
 \nBoneTOneEff \\
@@ -178,17 +212,17 @@ T2a texture, α 180, finer wall & 20\um\ spacing, maxCo 2.5 & level \nBoneTTwoLe
 E90 texture, edge-on (never run) & maxCo 2.5 and 1.25 & rise \nBoneTexNinetyA, \nBoneTexNinetyB \\
 S1 smooth, α 180 (Cd \nMedCdTwoFive, \nMedCdOneTwoFive) & maxCo 0.625; coarse, fine at 1.25 & step
 \nBoneSOneStep; meshes \nBoneSOneSpread \\
-E90 smooth, edge-on (lift spread \nSpreadClNinety) & three meshes at maxCo 1.25 & Cd \nBoneNinetyCd; Cl
-\nBoneNinetyCl \\
-S2 smooth, α 0 (Cd \nZeroCdFive\ or \nZeroCdTwoFive) & 0.625; coarse, fine at 1.25; to 300 c/U; two
-restarts & Cd \nBoneSTwoMed, \nBoneSTwoCoarse, \nBoneSTwoFine; restarts \nRestartContCd,
+E90 smooth, edge-on (lift spread \nSpreadClNinety) & coarse, medium, fine at maxCo 1.25 & Cd spread
+\nBoneNinetyCd; Cl \nBoneNinetyClC, \nBoneNinetyClM, \nBoneNinetyClF \\
+S2 smooth, α 0 (Cd \nZeroCdFive\ or \nZeroCdTwoFive) & coarse at 1.25, medium at 0.625, fine at 1.25; to
+300 c/U; two restarts & Cd \nBoneSTwoCoarse, \nBoneSTwoMed, \nBoneSTwoFine; restarts \nRestartContCd,
 \nRestartHystCd \\
-S2h rough wall, Ks 400 (no mesh study) & coarse and fine meshes, α 90 and 180 & rise α 90:
+S2h rough wall, Ks 400 (no mesh study) & coarse, medium (October) and fine meshes, α 90 and 180 & rise α 90:
 \nWfMeshNinetyCdC, \nWfMeshNinetyCdM, \nWfMeshNinetyCdF; α 180: \nWfMeshOneEightyCdC, \nWfMeshOneEightyCdM,
 \nWfMeshOneEightyCdF \\
-R1 rotor, λ 0.10 (\nRotEffTen\pmu\nRotEffTenU) & Ks 0, 400\um: fine; medium at maxCo 2; coarse &
-\nBoneROneFine, \nBoneROneMedTwo, \nBoneROneCoarse; 2u \nBoneROneFineU, \nBoneROneMedTwoU,
-\nBoneROneCoarseU \\
+R1 rotor, λ 0.10 (\nRotEffTen\pmu\nRotEffTenU) & Ks 0, 400\um: coarse; medium at maxCo 2; fine &
+\nBoneROneCoarse, \nBoneROneMedTwo, \nBoneROneFine; 2u \nBoneROneCoarseU, \nBoneROneMedTwoU,
+\nBoneROneFineU \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -206,7 +240,7 @@ All runs are 2D unsteady RANS (OpenFOAM v2606), mostly at 23~m/s, Tu~1\,\% and a
 \toprule
 Family (runs) & Model (runs) & Wall; cells & How roughness enters \\
 \midrule
-Smooth blade (\nRunsSec) & SST (\nRunsSecSST), LM (\nRunsSecLM) & Resolved, y\textsuperscript{+} $<$ 1;
+Smooth blade (\nRunsSec) & SST (\nRunsSecSST), LM (\nRunsSecLM) & Resolved, mean y\textsuperscript{+} $\le$ \nYplusSecMax;
 \nCellsSecLo--\nCellsSecHi & Not at all \\
 Rough-wall blade (\nRunsWf) & SST & Wall function, y\textsuperscript{+} \nYplusWfLo--\nYplusWfHi;
 \nCellsWf & Sand-grain Ks 0--400\um\ (Ks/y\textsubscript{P} $\le$ \nKsOverYpMax) \\
@@ -228,12 +262,13 @@ slicer's nominal displacement. The G-code of the printed sets carries the same p
 one), but filtered along the span like the scans it would read \nGcOverScanForty\ and
 \nGcOverScanEighty\ times the measured Ra: the printed blades carry only part of it (smoothed by the
 extruded bead, or missed by the scans; inferred). In 2D the texture also becomes ridges along the span,
-expected to trip a layer more easily than the print's random 3D texture.
+expected to trip a layer more easily than the print's random 3D texture (inferred).
 (3)~\emph{The tunnel and rig}: Tu and length scale are assumed; there are no tunnel walls, arms, hub or
 blade tips, and the assembly is inferred from CAD.
-The families also disagree on the smooth blade (α~180, maxCo~2.5: Cd \nCdWfSmooth, \nMedCdTwoFive\ and
-\nTexCdSmooth\ on the rough-wall, smooth-blade and texture meshes), so this report compares only within a
-family.
+The families also disagree on the smooth blade at the same maxCo (α~180, maxCo~2.5: Cd \nCdWfSmooth,
+\nMedCdTwoFive\ and \nTexCdSmooth\ on the rough-wall, smooth-blade and texture meshes), and the smooth-blade
+level moves with maxCo (Section~\ref{sec:j1}). So every effect is taken against its own family's smooth level;
+levels are compared across families only to show the step's influence.
 
 \section{J3: the flow around the blade and through the turn}\label{sec:j3}
 On 15 November the wall pressure and friction of \nSurfCases\ single-blade runs (Fig.~\ref{fig:surface})
@@ -244,61 +279,56 @@ extracted (\texttt{cfd/analysis/2026-11-15/}); all of it carries the uncertainty
 upstream and weakens the convex side's suction peak (Cp \nSCpWfNinetyZero\ to \nSCpWfNinetyFour); the
 convex face's pressure drag rises from \nSCdpWfNinetyZero\ to \nSCdpWfNinetyFour.
 
-\textbf{Convex side to the wind, texture} \indic. At maxCo~2.5 the texture weakens the suction peak on the
-tip-B side (Cp \nSCpTexZeroTwoFive\ to \nSCpTexTwoTwoFive) and moves separation \nSSepShiftTex\,c upstream.
-At maxCo~5 the smooth run already has a weak peak (\nSCpTexZeroFive); the texture changes neither the peak
-(\nSCpTexTwoFive) nor the separation, yet the drag rise is similar (+\nTexEffFive\,\%). Halving the time
-step does the same to the smooth blade (peak \nSCpMedTwoFive\ to \nSCpMedOneTwoFive, separation
-\nSSepShiftMed\,c upstream). The texture's drag rise is not yet tied to a mechanism.
+\textbf{Convex side to the wind, texture} \indic\ (40\um\ wall, October runs; the 20\um\ runs' wall data are
+not extracted). The texture's drag rise is not yet tied to a mechanism: at maxCo~2.5 the texture weakens the
+suction peak and moves separation upstream, as halving maxCo does on the smooth blade, but at maxCo~5 it
+changes neither, with a similar rise (+\nTexEffFive\,\%).
 
-\textbf{Through the turn, rotor} \indic. The Ks-400 gain comes from the advancing blade (θ~60--120°,
-moving downwind edge-on): its drag about the relative wind rises by \nPfAdvCD\pmu\nPfAdvCDU\
-(\nPfAdvCDPct\,\%) and there points along its path, so it drives; its lift changes more
-(\nPfAdvCL\pmu\nPfAdvCLU) but acts along the arm. The returning blade's drag rises
-(\nPfRetCD\pmu\nPfRetCDU) and brakes. Torque by sector: advancing \nSecAdv\pmu\nSecAdvU, returning
-\nSecRet\pmu\nSecRetU, downwind \nSecDown\pmu\nSecDownU, upwind \nSecUp\pmu\nSecUpU. The blades differ by
-more than 2u in \nPfBladeShare\,\% of the azimuth bins (\nPfBladeExpect\,\% expected), so these intervals
-may be too narrow.
+\textbf{Through the turn, rotor} \indic. Against the same wall function at Ks~0, the Ks-400 gain comes from
+the advancing blade (θ~60--120°, moving downwind edge-on): its drag about the relative wind changes by
+\nPfAdvCD\pmu\nPfAdvCDU\ (\nPfAdvCDPct\,\%) and there points along its path, so it drives; its lift changes
+more (\nPfAdvCL\pmu\nPfAdvCLU) but acts along the arm. The returning blade's drag change
+(\nPfRetCD\pmu\nPfRetCDU) is not resolved if these intervals are too narrow (below). Torque by sector
+(60° each): advancing \nSecAdv\pmu\nSecAdvU, returning \nSecRet\pmu\nSecRetU, downwind
+\nSecDown\pmu\nSecDownU, upwind \nSecUp\pmu\nSecUpU, and the four 30° gaps between them
+\nSecGap\pmu\nSecGapU\ (total \nRotEffTen). At Ks~0 this wall function itself differs from the rotor runs'
+default smooth wall function (Spalding) by \nSpaldAdv\pmu\nSpaldAdvU\ in the advancing and
+\nSpaldRet\pmu\nSpaldRetU\ in the returning sector, so where the gain sits holds for this wall function
+only. The static rotor (θ~0--105°, Ks~400 against 0, same wall function) changes the mean starting torque
+by \nStaticDcq\pmu\nStaticDcqU\ (\nStaticDcqPct\,\%), the same sign as the turning gain; by rotor position
+(θ of the turning runs) it rises at θ~60--105°, when one blade is advancing, and falls at 0, 30 and 45°,
+when one is returning (15°: not resolved; each position sums three blades, so the link to the sectors is
+inferred). The blades differ by more than 2u in \nPfBladeShare\,\% of the azimuth bins (\nPfBladeExpect\,\%
+expected), so these intervals may be too narrow; of the four medium-mesh runs repeated in B2 (\nSurfRanks\
+ranks instead of \nOctRanks), one moved its C\textsubscript{Q} by more than a pair's 2u (\nSurfRepeatTwelve\
+against \nRotEffTwelveU), the other three by at most \nSurfRepeatMax.
 
 \textbf{Edge-on, texture} \indic. Edge-on (α~90) is the blade position where the rotor's gain sits. On the
-20\um\ wall (B2, Table~\ref{tab:b2}) the texture changes the flow state there: the smooth blade and
-t~0.025~mm shed vortices (Cd fluctuating by \nTexStdSmoothNinety\ and \nTexStdQuarterNinety\ r.m.s.),
-while from t~0.05~mm the flow is nearly steady (at most \nTexStdTexNinety) with \nTexBHalfNinety\ to
-\nTexBTwentyNinety\,\% more drag; three random patterns at t~0.20~mm give \nTexSeedLo\ to \nTexSeedHi\,\%.
-At α~180 the texture also nearly stops the shedding (\nTexStdSmoothOneEighty\ to
-\nTexStdTexOneEighty) while its mean drag rises \nBoneTTwoEff\,\%. On the 40\um\ wall the edge-on flow kept
-shedding (+\nBoneTexNinetyA\,\%), so the switch depends on the wall spacing as well as on t. At α~270 the
-smooth reference has not settled (\nTexRefCyclesSeventy\ cycle in its averaging window); a longer run is
-under way. On the static rotor (θ~0--105°, Ks 400 against 0, same wall function)
-the mean starting torque changes by \nStaticDcq\pmu\nStaticDcqU\ in C\textsubscript{Q} (\nStaticDcqPct\,\%),
-the same sign as the turning rotor's \nRotEffTen\ (+\nRotEffTenPct\,\%); by blade position it rises at
-θ~15--60° and falls at 0 and 75--105°.
+20\um\ wall (B2, Table~\ref{tab:b2}; maxCo~2.5 only, one random pattern except at t~0.20~mm) the texture
+changes the flow state there: the smooth blade and t~0.025~mm shed vortices (Cd fluctuating by
+\nTexStdSmoothNinety\ and \nTexStdQuarterNinety\ r.m.s.), while from t~0.05~mm the flow is nearly steady (at
+most \nTexStdTexNinety) with drag changes of \nTexBHalfNinety\ to \nTexBTwentyNinety\,\%; three random patterns at
+t~0.20~mm give \nTexSeedLo\ to \nTexSeedHi\,\%. On the 40\um\ wall t~0.20~mm kept shedding
+(\nBoneTexNinetyA\,\%), and there half maxCo turned the smooth reference's shedding into a slow oscillation
+(Section~\ref{sec:j1}), so the switch depends on the wall spacing and may depend on the step. At α~270
+every textured run is nearly steady (Cd r.m.s.\ at most \nTexStdTexSeventy), t~0.025~mm included; \nSeventyNote.
 
-\textbf{On the turning blade} \indic\ (B2; medium mesh, λ~0.10, \nRevNow\ averaged revolutions;
-Fig.~\ref{fig:surface}). Ks~400\um\ barely moves the lines where the near-wall flow reverses (Cf~=~0):
-in the advancing sector the reversed-flow share of the convex face changes by \nSurfAdvFrevConvex\ points,
-from \nSurfAdvFrevConvexZero\,\% of its length. The change is in the pressure: there the convex-face Cp
-rises by \nSurfAdvCpConvex\ and the concave-face Cp falls by \nSurfAdvCpConcave\ (sector means; resolved
-beyond 2u in \nSurfAdvResConvex\ and \nSurfAdvResConcave\ of \nSurfAdvBins\ azimuth bins). λ~0.12 shows the
-same pattern. A rough wall function adds momentum loss in a turbulent layer, so a pressure change without
-a separation shift is what it can produce; whether the printed surface acts this way is not tested.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\linewidth]{fig6_rotor_surface}
-\caption{Wall data on the turning blade, three-blade mean, λ~0.10, Ks~0 and 400\um\ (B2, medium mesh;
-\nolinkurl{cfd/analysis/2026-12-06/}): (a) where the near-wall flow reverses (Cf~=~0) round the blade loop
-(convex face, tip B, concave face) through the turn; (b) the change in Cp. Dotted: the advancing sector,
-θ~60--120°.}
-\label{fig:surface}
-\end{figure}
+\textbf{On the turning blade} \indic\ (B2: the October medium-mesh pairs rerun with wall sampling; λ~0.10,
+\nRevSurf\ averaged revolutions, Ks-400 gain \nSurfGainTen, at λ~0.12 \nSurfGainTwelve; Fig.~\ref{fig:rotorsurface}). In the advancing
+sector, where the gain sits, Ks~400\um\ changes the convex-face Cp by \nSurfAdvCpConvex\ and the
+concave-face Cp by \nSurfAdvCpConcave\ (sector means; resolved beyond 2u in \nSurfAdvResConvex\ and
+\nSurfAdvResConcave\ of \nSurfAdvBins\ azimuth bins), and the share of the convex face where the first-cell
+flow reverses (\nRotWallCellUm\um\ wall cell) by \nSurfAdvFrevConvex\ points, from
+\nSurfAdvFrevConvexZero\,\%; elsewhere in the turn the concave face's share falls by up to
+\nSurfFrevConcaveMax\ points (no uncertainty is estimated for these shares). λ~0.12 shows the same pattern.
+Whether the printed surface acts like the rough wall function is not tested.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{fig2_surface}
-\caption{Time-mean wall pressure and friction round the blade (1-mm means; 23~m/s, SST, maxCo~2.5)
-\nSurfFigState. (a) Edge-on. (b) Convex side to the wind; the textured wall's friction is omitted (it
-reverses in the texture's valleys).}
+\caption{Time-mean wall pressure and friction round the blade (1-mm means; 23~m/s, SST, maxCo~2.5).
+(a) Edge-on. (b) Convex side to the wind; texture mesh with the 40\um\ wall spacing, its textured wall's
+friction omitted (it reverses in the texture's valleys).}
 \label{fig:surface}
 \end{figure}
 
@@ -306,9 +336,19 @@ reverses in the texture's valleys).}
 \centering
 \includegraphics[width=\linewidth]{fig3_rotor_phase}
 \caption{One blade's torque, drag and lift (about the relative wind) against azimuth: three-blade mean,
-10° bins, λ~0.10, 23~m/s. Top: Ks~0 and 400\um; bottom: changes from Ks~0, ±2u. Shaded: advancing and
-returning sectors.}
+10° bins, λ~0.10, 23~m/s. Top: Ks~0 and 400\um; bottom: changes from Ks~0 (Ks~400 and 100\um), ±2u.
+Shaded: advancing and returning sectors.}
 \label{fig:phase}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig6_rotor_surface}
+\caption{Wall data on the turning blade, three-blade mean, λ~0.10, Ks~0 and 400\um\ (B2, medium mesh;
+\nolinkurl{cfd/analysis/2026-12-06/}): (a) where the near-wall flow reverses (Cf~=~0) round the blade loop
+(convex face, tip B, concave face) through the turn, shaded where at Ks~400\um\ it runs against the loop
+direction; (b) the change in Cp. Dotted: the advancing sector, θ~60--120°.}
+\label{fig:rotorsurface}
 \end{figure}
 
 \section{J4: why the gain appears only at high roughness}\label{sec:j4}
@@ -317,62 +357,74 @@ different answers (Table~\ref{tab:mapping}).
 
 \begin{table}[tbp]
 \centering\footnotesize
-\caption{Three mappings of the printed surfaces to Ks; \Ksp: blade mean of the runs at the nearest Ks.}\label{tab:mapping}
+\caption{Three mappings of the printed surfaces to Ks; \Ksp: blade mean at the mapped Ks (interpolated in Ks;
+row 3: of the 400\um\ runs).}\label{tab:mapping}
 \begin{tabularx}{\linewidth}{@{}X L{0.2} L{0.12} L{0.2} L{0.11}@{}}
 \toprule
 Mapping & Plain, FS 0.05, FS 0.10 & FS 0.20 & \Ksp & Nearest case \\
 \midrule
 Ks = scanned height k (half the 1--99\,\% range) & \nKLow\um & \nKHighLo--\nKHighHi\um & section
-\nKspSecLo--\nKspSecHi, rotor \nKspRotLo--\nKspRotHi & Ks 50--100\um \\
+\nKspSecLo--\nKspSecHi, rotor \nKspRotLo--\nKspRotHi & Ks 38, 90\um\ (rotor 100) \\
 Measured Ra through the texture model (t = Ra/\nRaPerT, Ks = \nKsPerT\,t) & \multicolumn{2}{l}{all four:
-\nKsEqLo--\nKsEqHi\um} & similar & Ks 50\um \\
+\nKsEqLo--\nKsEqHi\um} & similar & Ks 38, 50\um \\
 Nominal slicer texture (Ks = \nKsPerT\,t) & 0, \nKsNomFsFive, \nKsNomFsTen\um & \nKsNomFsTwenty\um &
-at 400\um: section \nKspSecFourLo--\nKspSecFourHi, rotor \nKspRotFour & Ks 200, 400\um \\
+at 400\um: section \nKspSecFourLo--\nKspSecFourHi, rotor \nKspRotFour & Ks 100, 211, 400\um \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{From the scans} the blades sit at \Ksp\ \nKspSecLo--\nKspSecHi. The rough wall function is smooth
-below \Ksp~\nKspSmoothLimit\ and transitional to \nKspRoughLimit, so it changes little there: at Ks 50 and
-100\um\ the drag changes by \nWfNinetyFifty\ and \nWfNinetyHundred\,\% edge-on, \nWfOneEightyFifty\ and
-\nWfOneEightyHundred\,\% at α~180 (Fig.~\ref{fig:ksplus}a). B2 ran the scanned heights themselves: at Ks
-25 and 38\um\ the drag changes by \nWfBNinetyTwentyFive\ and \nWfBNinetyThirtyEight\,\% edge-on and
-\nWfBOneEightyTwentyFive\ and \nWfBOneEightyThirtyEight\,\% at α~180; at 90\um\ (FS~0.20 scanned)
-\nWfBNinetyNinetyK\ and \nWfBOneEightyNinetyK\,\%. At α~270, the other edge-on position, Ks~400\um\ gives
-\nWfBSeventyFourHundred\,\% against \nWfBNinetyFourHundred\,\% at α~90. On the rotor the net change at Ks~100\um\ is
-within its noise (\nRotHunTen\pmu\nRotHunTenU\ at λ~0.10, \nRotHunTwelve\pmu\nRotHunTwelveU\ at 0.12), but
-the advancing sector's is resolved: \nAdvHun\pmu\nAdvHunU\ at λ~0.10, with the sign and place of the Ks-400
-gain (Fig.~\ref{fig:ksplus}b). If the rotor's intervals are too narrow, as the blade-to-blade check in
-Section~\ref{sec:j3} suggests, it is only marginally resolved. Growing linearly with Ks (assumed), the change would be \nTrendLo--\nTrendHi\
-at \nKLow--\nKHighHi\um, below the 2u of \nRotTwoULo--\nRotTwoUHi\ from \nRevNow\ revolutions; resolving
-it at \nKHighHi\um\ would take about \nRevNeeded\ revolutions per run.
+\textbf{From the scans} the blades sit at \Ksp\ \nKspSecLo--\nKspSecHi. \Ksp\ describes a turbulent rough
+wall; tripping a laminar layer is a separate question that no family represents (Section~\ref{sec:j2}).
+The rough wall function is smooth below \Ksp~\nKspSmoothLimit\ and transitional to \nKspRoughLimit, so it
+changes little there, which reflects its chosen roughness function as much as the surface: printed random
+surfaces have left the smooth regime from ks$^{+}$ 0.7--6 (Barros et al., 2018; Flack et al., 2020).
+At α~90 the drag changes by \nWfBNinetyTwentyFive, \nWfBNinetyThirtyEight, \nWfNinetyFifty,
+\nWfBNinetyNinetyK\ and \nWfNinetyHundred\,\% at Ks 25, 38, 50, 90 and 100\um, and at α~180 by
+\nWfBOneEightyTwentyFive, \nWfBOneEightyThirtyEight, \nWfOneEightyFifty, \nWfBOneEightyNinetyK\ and
+\nWfOneEightyHundred\,\% (Fig.~\ref{fig:ksplus}a; 38\um\ is the scanned k of Plain, FS~0.05 and 0.10,
+and 90\um\ lies in FS~0.20's \nKHighLo--\nKHighHi\um). At α~270, the other edge-on
+position, Ks~400\um\ gives \nWfBSeventyFourHundred\,\% against \nWfBNinetyFourHundred\,\% at α~90. On the
+rotor the net change at Ks~100\um\ is within its noise (\nRotHunTen\pmu\nRotHunTenU\ at λ~0.10,
+\nRotHunTwelve\pmu\nRotHunTwelveU\ at 0.12), but the advancing sector's is resolved, only marginally if the
+intervals are too narrow (Section~\ref{sec:j3}): \nAdvHun\pmu\nAdvHunU\ at λ~0.10, with the sign and place of
+the Ks-400 gain (Fig.~\ref{fig:ksplus}b). Growing linearly with Ks (assumed; the single-blade drag grows
+more slowly at these heights), the change would be \nTrendLo--\nTrendHi\ at \nKLow--\nKHighHi\um, below the
+2u of \nRotTwoULo--\nRotTwoUHi\ from \nRevNow\ revolutions.
 
-\textbf{From the nominal texture}, FS~0.20 is the 400\um\ case, where the rotor gained \nRotEffTenPct\ and
-\nRotEffTwelvePct\,\% (λ~0.10, 0.12; medium mesh; at λ~0.10 \nBoneROneFinePct\ and \nBoneROneCoarsePct\,\%
-on the fine and coarse meshes). So ``gains only at high roughness'' may read ``gains at the Ks the
-nominal texture implies, unresolved at the Ks the scans imply''. Only this mapping orders the sets as the
-gains do (FS~0.10: \nGainFsTen\,\% [\nGainFsTenLo, \nGainFsTenHi]; the scans give it the same or a lower Ks
-than Plain), but its Ra is \nNomOverRaLo--\nNomOverRaHi\ times the measured one.
+\textbf{From the nominal texture}, FS~0.20 is the 400\um\ case, where the 2D rotor's C\textsubscript{Q}
+changed by \nRotGainPctLo\ to \nRotGainPctHi\,\% (modelled; λ~0.10, 0.12; medium mesh, October runs and B2
+reruns; at λ~0.10 \nBoneROneFinePct\ and \nBoneROneCoarsePct\,\% on the fine and coarse meshes). So ``gains only at high
+roughness'' may read ``gains at the Ks the nominal texture implies, unresolved at the Ks the scans imply''.
+Only this mapping is consistent with the measured order (tunnel, 1 October; peak power against Plain,
+geometric mean over wind speeds, Tukey 95\,\%: FS~0.05 \nGainFsFive\,\% [\nGainFsFiveLo, \nGainFsFiveHi],
+FS~0.10 \nGainFsTen\,\% [\nGainFsTenLo, \nGainFsTenHi], FS~0.20 \nGainFsTwenty\,\% [\nGainFsTwentyLo,
+\nGainFsTwentyHi]); the scans give FS~0.10 the same or a lower Ks than Plain. But its Ra is
+\nNomOverRaLo--\nNomOverRaHi\ times the measured one.
 
 \textbf{Equivalent Ks from the CFD.} Matching the resolved texture's drag change to the rough wall
-function's at the same angle and time step (Table~\ref{tab:b2}; x: extrapolated beyond the 400\um\ run):
-at α~180, t~0.20~mm corresponds to Ks \nKsEqTwentyOneEighty\um, near the \nKsNomFsTwenty\um\ of the
-correlation Ks~=~4.43~Rq (Flack and Schultz, 2010; a later fit, 2.11~k\textsubscript{rms}, Flack et al.,
-2020, gives about \nKsFlackTwentyTwenty\um). Edge-on, the same texture corresponds to \nKsEqBTwentyNinety\um,
-and t~0.025~mm, which changes the drag by \nTexBQuarterNinety\,\%, to no Ks at all. So in these models no
-single Ks represents the texture at every angle: the resolved texture switches the flow state, which a
-rough wall function does not (modelled against modelled; neither is measured). In the model, ``gains only
-at high roughness'' reads as a threshold: the rough wall does almost nothing at the scanned heights, and
-the texture's switch lies between t~0.025 and 0.05~mm (on a wall spacing not yet converged), while on Ra
-the tested sets correspond to t~\nTeqLo--\nTeqHi~mm, at the lower edge of that interval. The rotor Ks sweep (25, 50, 200\um) is dropped by
-the B1 rule, since the rotor's gain is mesh-dependent.
+function's at the same angle and maxCo (2.5; the rough-wall mesh's time step is about \nDtWfOverTex\ times
+the 20\um\ texture mesh's), each relative to its own smooth level: at α~180, t~0.20~mm changes the drag by
+\nBoneTTwoEff\,\% on the 20\um\ wall, just above Ks~400\um's \nWfBOneEightyFourHundred\,\% (Ks
+\nKsEqTwentyOneEighty\um, x: extrapolated), but by +\nTexEffLong\,\% on the 40\um\ wall, which by
+extrapolation needs a Ks beyond the rough-wall mesh's y\textsubscript{P} (\nWfYpUm\um). The match moves with the wall spacing, so it tests neither
+correlation for this texture (Ks~=~4.43~Rq, Flack and Schultz, 2010: \nKsNomFsTwenty\um;
+2.11~k\textsubscript{rms}, Flack et al., 2020: about \nKsFlackTwentyTwenty\um; both fitted to fully rough 3D
+surfaces). At α~90 (Table~\ref{tab:b2}), t~0.10 and 0.20~mm change the drag by more than Ks~400\um\ does, and t~0.025~mm (\nTexBQuarterNinety\,\%) matches no resolvable Ks. So
+in these models no single Ks represents the texture at every angle: the resolved texture switches the flow
+state, which a rough wall function does not (modelled against modelled; neither is measured). In the model
+the rough wall's drag effect is small at the scanned heights and grows steeply above them, and the
+texture's switch at α~90 lies between t~0.025 and 0.05~mm (20\um\ wall, maxCo~2.5, one pattern; not converged in
+wall spacing); on Ra the tested sets correspond to t~\nTeqLo--\nTeqHi~mm, across the lower end of that
+interval but not in the order of their gains (FS~0.10 lowest, \nTeqFsTen~mm; Plain highest,
+\nTeqPlain~mm; inferred).
 
-\textbf{Literature} (\nLitSources\ sources, each checked against the publisher;
-\nolinkurl{cfd/docs/LITERATURE_SAVONIUS_SURFACE.md}). Every Savonius experiment with a deliberate
-texture (zigzags, grooves, dimples, 0.25--4~mm high) found a gain with its best texture, in air at
-9~m/s or less and tip-speed ratios of 0.25 or more, and none reports an uncertainty (Sumiati et al.,
-2024; Dinata et al., 2025; Mishra et al., 2020; Sampelawang et al., 2024). The two studies of distributed
-roughness, both CFD, found a loss (Mat Yazik et al., 2023; Abhista et al., 2024). No study has measured
+\textbf{Literature} (\nLitSources\ sources, metadata checked against Crossref or the publisher;
+\nolinkurl{cfd/docs/LITERATURE_SAVONIUS_SURFACE.md}). Every Savonius experiment with a deliberate texture
+(zigzags, grooves, dimples; 0.5--4~mm where stated) found a gain with its best texture, at 9~m/s or less in
+air (6~m/s or less in those read in full; one rotor test in water) and, where reported, at tip-speed ratios
+of 0.25 or more (Sumiati et al., 2024, tiered zigzag; Dinata et al., 2025; Mishra et al., 2020; Sampelawang et
+al., 2024; Al Absi et al., 2021, abstract only); none read in full reports an uncertainty. The two studies of distributed roughness, both CFD, found a loss (Mat Yazik et
+al., 2023, abstract only; Abhista et al., 2024). No study has measured
 the sand-grain height of a printed surface in external flow; on additively made surfaces Ks/Ra ranges
 from about 1 to 21, so Ra does not fix Ks (Hartsfield et al., 2021; Stimpson et al., 2017; Wildgoose et
 al., 2024). On cylinders, roughness lowers the Reynolds number of the drag crisis and raises the drag
@@ -383,11 +435,14 @@ the 2D rotor's C\textsubscript{Q} is not a tunnel prediction.
 \begin{table}[tbp]
 \centering\footnotesize
 \caption{B2: the resolved texture on the 20\um\ wall (drag change from t~0, seed~1, maxCo~2.5) and its
-equivalent Ks in the rough wall function at the same angle (x: extrapolated beyond 400\um; none: no Ks
-gives so small a change). α~270 is pending: its smooth reference had not settled.}\label{tab:b2}
+equivalent Ks in the rough wall function at the same angle. x: extrapolated linearly beyond the 400\um\
+run; $>$400: the extrapolation passes the first-cell centre (y\textsubscript{P} \nWfYpUm\um), where this
+mesh's wall function does not apply; none: a negative change, which no Ks gives (at α~90 comparable to the
+smooth level's own change with half maxCo or a finer wall, \nTexNinetyLevelStep, \nTexNinetyLevelWall\,\%).
+\nSeventyCaption.}\label{tab:b2}
 \begin{tabularx}{\linewidth}{@{}l X X X X@{}}
 \toprule
-t (mm) & α~90: drag (\%) & α~90: Ks (\um) & α~270: drag (\%) & α~270: Ks (\um) \\
+t (mm) & α~90: drag (\%) & α~90: Ks (\si{\micro\metre}) & α~270: drag (\%) & α~270: Ks (\si{\micro\metre}) \\
 \midrule
 0.025 & \nTexBQuarterNinety & \nKsEqBQuarterNinety & \nTexBQuarterSeventy & \nKsEqBQuarterSeventy \\
 0.05 & \nTexBHalfNinety & \nKsEqBHalfNinety & \nTexBHalfSeventy & \nKsEqBHalfSeventy \\
@@ -395,14 +450,13 @@ t (mm) & α~90: drag (\%) & α~90: Ks (\um) & α~270: drag (\%) & α~270: Ks (\u
 0.20 & \nTexBTwentyNinety & \nKsEqBTwentyNinety & \nTexBTwentySeventy & \nKsEqBTwentySeventy \\
 \bottomrule
 \end{tabularx}
-\end{table} \Ksp\ describes a turbulent
-rough wall; tripping a laminar layer is a separate question that no family represents.
+\end{table}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{fig4_ksplus}
 \caption{Roughness effect against \Ksp: (a) single-blade drag, rough wall (filled: maxCo~2.5, with B2's
-Ks 25, 38, 90 and 211\um\ and α~270; open: 5;
+Ks 25, 38, 90 and 211\um\ and α~270; open: maxCo~5;
 ticks: nominal Ks of FS~0.10, 0.20); (b) rotor torque, all blades and advancing sector (±2u). Grey: the
 printed blades if Ks equals the scanned height.}
 \label{fig:ksplus}
@@ -410,12 +464,12 @@ printed blades if Ks equals the scanned height.}
 
 \section{The tunnel and the blades}\label{sec:tunnel}
 \textbf{Blades.} Each tested level has one print, and Plain was printed with thicker layers than the
-textured sets (Table~\ref{tab:blades}). On measured Ra all four tested sets look like a nominal t of \nTeqLo--\nTeqHi~mm,
-nearest the new FS~0.025 set; Plain is the roughest.
+textured sets (Table~\ref{tab:blades}). On measured Ra (t~\nTeqLo--\nTeqHi~mm) all four tested sets lie nearest FS~0.025's
+nominal t; FS~0.025 is not yet scanned.
 
 \begin{table}[tbp]
 \centering\footnotesize
-\caption{Blade sets and their CFD stand-ins (t: fuzzy-skin thickness; layer from the scans unless marked;
+\caption{Blade sets and their CFD stand-ins (t: fuzzy-skin amplitude; layer from the scans unless marked;
 G-code: \texttt{blades/as\_printed/}).}\label{tab:blades}
 \begin{tabularx}{\linewidth}{@{}L{0.14} L{0.12} X L{0.08} L{0.15} L{0.15}@{}}
 \toprule
@@ -424,7 +478,7 @@ Set (t, mm) & Nozzle; layer (mm) & G-code & Ra (µm) & Stand-in, nominal & Stand
 Plain (0) & \nNozzleSmall$^{a}$; \nLayerPlain & no slicer record & \nRaPlain & t 0 & t \nTeqPlain; k
 \nKLow\um \\
 FS 0.05 (\nTFsFive) & \nNozzleSmall; \nLayerFsFive & ``Ra20'' file has no fuzzy skin; source unconfirmed
-& \nRaFsFive & t 0.05 (maxCo 5); Ks \nKsNomFsFive\um & t \nTeqFsFive; k \nKLow\um \\
+& \nRaFsFive & t 0.05; Ks \nKsNomFsFive\um & t \nTeqFsFive; k \nKLow\um \\
 FS 0.10 (\nTFsTen) & \nNozzleSmall; \nLayerFsTen & ``Ra40'' (plate 40~RA) & \nRaFsTen & t 0.10; Ks
 \nKsNomFsTen\um & t \nTeqFsTen; k \nKLow\um \\
 FS 0.20 (\nTFsTwenty) & \nNozzleSmall; \nLayerSlicer\ (slicer) & ``Ra80'' (plate 80~RA) & \nRaFsTwenty & t
@@ -443,7 +497,7 @@ FS 0.805 (\nTFsEighty) & \nNozzleLarge; \nLayerFsEighty\ (slicer) & ``320 RA'', 
 \textbf{Rotor speed through the loading (J7)} was logged at all \nDwells\ load steps of the tested sets
 (\nDwellsOk\ valid). At 23~m/s the tip-speed ratio falls from \nLamLightLo--\nLamLightHi\ at the lightest
 load to \nLamHeavyLo--\nLamHeavyHi\ at the heaviest, through the CFD's λ~0.10 and 0.12; peak power is at
-\nLamPmaxLo--\nLamPmaxHi\ (Fig.~\ref{fig:speed}). The new sets need the same record.
+\nLamPmaxLo--\nLamPmaxHi\ (Fig.~\ref{fig:speed}).
 
 \begin{figure}[tbp]
 \centering
@@ -453,41 +507,38 @@ load sweep of 1 October; solid: run~1, dashed: run~2.}
 \label{fig:speed}
 \end{figure}
 
-\textbf{Blade forces (J5)}, to decide with R.\ Cassin and Y.\ Kim by about 24 November:
+\textbf{Blade forces (J5)}, on hold until R.~Cassin's and Y.~Kim's review (requested 25 November; pending on
+6 December):
 (1)~\emph{build the docs/12 balance} (two load cells under the floor, a blade half in the wind; parts \$\nBalLentLo--\nBalLentHi\ if the lab lends the pitot tube, manometer and plate
-stock, \$\nBalLo--\nBalHi\ otherwise; on hold); (2)~\emph{borrow a balance} from another lab (the MCE lab
+stock, \$\nBalLo--\nBalHi\ otherwise); (2)~\emph{borrow a balance} from another lab (the MCE lab
 has none to lend, 4 November);
 (3)~\emph{static torque}, the rotor held at set angles (simpler, but rotor torque only, not blade lift and
 drag); (4)~\emph{pressure taps} on a printed section (cheap; Cp for J3, but no viscous drag, which is up to
 \nPressViscMax\,\% of Cd in the \nHealthyRuns\ healthy smooth-blade runs).
 
-\textbf{Replicates and cost.} Second prints on one nozzle and layer height, with a matched Plain, would
-separate texture from print and mounting effects. Print Lab estimates per blade
-(\$\nPrintRate\ per print hour plus filament at \$\nFilament/kg, its 12 October rate, assumed here): Plain on
-the \nNozzleLarge-mm nozzle \nPrintPlainFourH~h, \nPrintPlainFourG~g, \$\nPrintPlainFourUsd; FS~0.40
-\nPrintFsFortyH~h, \nPrintFsFortyG~g, \$\nPrintFsFortyUsd; FS~0.025 \nPrintFsQuarterH~h, \nPrintFsQuarterG~g,
-\$\nPrintFsQuarterUsd. The new sets and J5--J7 need about \nTunnelLo--\nTunnelHi\ tunnel hours, from about
-18 December.
+\textbf{Cost and tunnel time} (estimates). A blade print costs \$\nPrintFsQuarterUsd--\nPrintFsFortyUsd\ (Print
+Lab, sets 1--3); the December round (new sets, J6 and J7; docs/13; no J5) needs \nTunnelDecLo--\nTunnelDecHi\
+tunnel hours plus about \nTunnelDecCont~h contingency.
 
 \section{Computing and the decisions needed}\label{sec:computing}
-The October runs used about \nOctCoreH\ core-hours in \nOctJobs\ Unity jobs (28 October summary); the job
-records on the Mac cover \nLocalJobs\ jobs and \nLocalCoreH\ core-hours. Unity now rejects any job that
-asks for more than \nUnityDays\ days; the longest B1 job is estimated at \nBoneLongestDays\ days
-(plan: Table~\ref{tab:compute}). COMSOL on Unity is licensed to UMass Amherst and would not remove the cost
-of resolving the texture; we do not plan to use it.
+The October runs used about \nOctCoreH\ core-hours in \nOctJobs\ Unity jobs (28 October summary; B1 and B2:
+Table~\ref{tab:compute}). Unity rejects any job that asks for more than \nUnityDays\ days; the longest B1
+job took \nBoneLongestDaysUsed\ days. COMSOL on Unity is licensed to UMass Amherst and would not remove the
+cost of resolving the texture; we do not plan to use it.
 
 \begin{table}[tbp]
 \centering\footnotesize
-\caption{Computing planned (estimates; B1 from its queue files, the rest from the plan of 15 November).}\label{tab:compute}
+\caption{Computing used (B1, B2: job records) and planned (15 November estimates, before the 20\um\
+wall).}\label{tab:compute}
 \begin{tabularx}{\linewidth}{@{}L{0.28} L{0.33} X@{}}
 \toprule
 Item & Core-hours & Status \\
 \midrule
-B1 verification, \nBoneJobs\ jobs & \nBoneCoreLo--\nBoneCoreHi & Submitted 15 Nov \\
-B2 mechanisms (SST) & \nBTwoLo--\nBTwoHi & After B1 is read \\
+B1 verification and S2h, \nBoneJobsUsed\ jobs & \nBoneCoreUsed\ (used) & Done \\
+B2 mechanisms (SST), \nBTwoJobsUsed\ jobs & \nBTwoCoreUsed\ (used) & \nBTwoStatus \\
 Textured 2D rotor & \nTexRotRevLo--\nTexRotRevHi\ per revolution (now \nCoreHPerRev); 15-revolution pair
-\nTexRotPairLo--\nTexRotPairHi & After B1 and B2 \\
-LM rotor (transition) & \nLmRotLo--\nLmRotHi & After B1 and B2 \\
+\nTexRotPairLo--\nTexRotPairHi & Proposed, item (6) \\
+LM rotor (transition) & \nLmRotLo--\nLmRotHi & Proposed, item (6) \\
 3D strip, 1--2~mm of span & \nStripLo--\nStripHi\ per case & Exploratory \\
 Full 3D blade, \nBladeCellsLo--\nBladeCellsHi\ billion cells & \nBladeCoreLo--\nBladeCoreHi\ million per
 case (\nBladeOverOctLo--\nBladeOverOctHi\ × October) & Not feasible \\
@@ -495,14 +546,16 @@ case (\nBladeOverOctLo--\nBladeOverOctHi\ × October) & Not feasible \\
 \end{tabularx}
 \end{table}
 
-\textbf{B2 and the decisions still open.} B2 was submitted on 6 December under the B1 rules: texture
-runs on the 20\um\ wall (cost \nAccCostLo--\nAccCostHi\ times the 40\um\ runs), the rough-wall Ks sweep,
-and the rotor's per-blade wall data and static rotor; the rotor Ks sweep is dropped. A smaller-step check
-of the wall-resolved smooth blade (maxCo 0.3125 at α~90 and 180) runs with it. Open: (1)~the force test
-(J5), with R.\ Cassin's and Y.\ Kim's review; (2)~second prints on one nozzle and layer height, with a
-matched Plain; (3)~a speed record for the new sets (J7); (4)~a rotor mesh one level finer than fine, to
-see whether the rotor gain converges (about \nRotXfinePairLo--\nRotXfinePairHi\ core-h for a pair);
-(5)~the textured or LM rotor, a mesher for FS~0.40 and 0.805, or the 3D strip: after B2.
+\textbf{B2 and the decisions still open.} B2 was submitted on 6 December under the B1 rules, before
+R.~Cassin had reviewed them, to meet this report's date: texture runs on the 20\um\ wall, the rough-wall Ks
+sweep, the rotor's per-blade wall data and static rotor, and a smaller-step check of the smooth blade (maxCo
+0.625 and 0.3125 at α~90, 0.3125 at 180). Open:
+(1)~the force test (J5), with R.~Cassin's and Y.~Kim's review; (2)~second prints on one nozzle and layer
+height, with a matched Plain; (3)~a speed record for the new sets (J7); (4)~a rotor mesh one level finer than
+fine (about \nRotXfinePairLo--\nRotXfinePairHi\ core-h for a pair at the B1 length, which resolves only mesh
+changes above about \nBoneROneFineDiffU; a tighter bound needs longer runs or repeated pairs); (5)~checks
+not yet costed: the texture on a 10\um\ wall, the 20\um\ wall at half maxCo at α~90, the smooth blade's
+three meshes at maxCo~0.625, and the rough wall at maxCo~1.25 and 0.625; (6)~the textured or LM rotor, a mesher for FS~0.40 and 0.805, or the 3D strip.
 
 \section{Corrections to the 28 October summary}\label{sec:corrections}
 (1)~It said the single-blade runs varied ``the printed texture shape itself''. The \nRunsTex\ texture runs
@@ -515,8 +568,8 @@ scanned height; with the nominal texture, FS~0.10 and FS~0.20 correspond to abou
 (3)~It gave the balance parts as \$\nBalOldLo--\nBalOldHi; the design gives \$\nBalLentLo--\nBalLentHi\ with
 borrowed parts, \$\nBalLo--\nBalHi\ without.
 
-{\tiny\color{ink2}\textbf{Provenance.} Built \BuildDate, git \BuildGit, by \texttt{make\_figures.py}
+{\tiny\color{ink2}\raggedright\textbf{Provenance.} Built \BuildDate, git \BuildGit, by \texttt{make\_figures.py}
 (every number, with its source, in \texttt{numbers.tex}). Inputs and SHA-256 prefixes (tracked in git unless
-marked local, git-ignored and on the analysis Mac only, or untracked, not yet committed): \ProvenanceList\par}
+marked modified, not yet committed; local, git-ignored and on the analysis Mac only; or untracked): \ProvenanceList\par}
 
 \end{document}

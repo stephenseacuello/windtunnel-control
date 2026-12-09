@@ -9,7 +9,8 @@ Writes cfd/analysis/2026-12-06/out/ and fig/:
                                 reversed-flow fraction of each long face
   b2_rotor_surface_sectors.csv  lambda x sector: Ks 0 and Ks 400 means and their differences
   fig/b2_rotor_surface.png/.pdf lambda 0.10: Cf = 0 lines on the blade loop through the turn (Ks 0 grey, Ks 400
-                                navy) and the Ks-400 change in Cp
+                                navy; shaded where the Ks-400 near-wall flow runs against the loop direction) and
+                                the Ks-400 change in Cp
 
 Definitions (conventions of rotor_surface.py: Cp = p / (0.5 U^2); Cf > 0 where the near-wall flow runs along +s,
 from tip A toward tip B on both long faces).
@@ -152,6 +153,11 @@ def main():
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        # the report's figure style (reports/cfd_verification_2026-12/make_figures.py), which copies this figure as Fig. 4
+        plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
+                             "font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
+                             "axes.edgecolor": "#52514E", "axes.labelcolor": "#0B0B0B", "xtick.color": "#52514E",
+                             "ytick.color": "#52514E", "axes.titleweight": "bold", "axes.titlesize": 10.5})
 
         def grid(by, col, sign_loop):
             th = sorted(by)
@@ -169,19 +175,25 @@ def main():
             return np.array(th), np.array(loop), Z
 
         FIG.mkdir(exist_ok=True)
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 2.5), gridspec_kw={"wspace": 0.34})
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 2.25), gridspec_kw={"wspace": 0.34})
         for ks, col in ((0, "#8A8F98"), (400, "#1F3A5F")):
             th, loop, Z = grid(have[("0.100", ks)], "Cf", True)
+            if ks == 400:   # shaded where the Ks-400 near-wall flow runs against the loop direction (Z < 0)
+                ax1.contourf(th, loop, Z, levels=[-1e9, 0.0], colors=[col], alpha=0.12)
             ax1.contour(th, loop, Z, levels=[0.0], colors=[col], linewidths=0.9)
         th0, loop0, P0 = grid(have[("0.100", 0)], "Cp", False)
         th4, loop4, P4 = grid(have[("0.100", 400)], "Cp", False)
         if P0.shape == P4.shape and np.allclose(loop0, loop4):
             m = ax2.pcolormesh(th0, loop0, P4 - P0, cmap="RdBu_r", vmin=-0.3, vmax=0.3, shading="nearest")
-            fig.colorbar(m, ax=ax2, fraction=0.05, pad=0.02).set_label("ΔCp (Ks 400 − 0)", fontsize=7.5)
-        for ax, t in ((ax1, "(a) Cf = 0, λ 0.10: grey Ks 0, navy Ks 400 µm"), (ax2, "(b) Change in Cp (Ks 400 − 0), λ 0.10")):
+            cb = fig.colorbar(m, ax=ax2, fraction=0.05, pad=0.02)
+            cb.set_label("ΔCp (Ks 400 − 0)", fontsize=7.5)
+            cb.ax.tick_params(labelsize=7)
+            cb.outline.set_edgecolor("#52514E")
+        for ax, t in ((ax1, "(a) Cf = 0, λ 0.10: grey Ks 0, navy Ks 400 µm\n(shaded: Ks 400 flow against the loop)"),
+                      (ax2, "(b) Change in Cp (Ks 400 − 0), λ 0.10")):
             ax.set_xlabel("Azimuth θ (deg)", fontsize=8)
             ax.set_ylabel("Loop position / c", fontsize=8)
-            ax.set_title(t, loc="left", fontsize=8)
+            ax.set_title(t, loc="left", fontsize=8.5)
             ax.set_xticks(range(0, 361, 90))
             ax.tick_params(labelsize=7)
             for x in (60, 120):
@@ -199,8 +211,9 @@ def main():
                             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
             ax.axhline(max(cvx), color="#555B66", lw=0.4, ls="--")
             ax.axhline(min(ccv), color="#555B66", lw=0.4, ls="--")
-        for ext in ("png", "pdf"):
-            fig.savefig(FIG / f"b2_rotor_surface.{ext}", dpi=200, bbox_inches="tight")
+        for ext in ("png", "pdf"):   # no creation date in the PDF, so a rebuild from the same data is byte-identical
+            fig.savefig(FIG / f"b2_rotor_surface.{ext}", dpi=200, bbox_inches="tight",
+                        **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
     print(f"{len(rows)} bins over {len(have)} cases; sectors: {len(sec)}")
     for r in sec:
         print("  " + ", ".join(f"{k} {v:.3f}" if isinstance(v, float) else f"{k} {v}" for k, v in r.items()

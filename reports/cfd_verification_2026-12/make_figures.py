@@ -27,8 +27,11 @@ Reads (read only; 'local' = git-ignored, on the Mac only)
       cfd/rotor2d/results/rotor_cp.csv, rotor_static.csv   counts, cells, time steps; the B1 rows
   cfd/stage2/queues/S2f_verify.txt, cfd/section2d/queues/priority7_verify.txt,
       cfd/rotor2d/queues/priorityF_verify.txt              the B1 queue lines
+  cfd/stage2/queues/S2h_wf_mesh.txt, S2g_mechanisms.txt, cfd/section2d/queues/priority8_smallstep.txt,
+      cfd/rotor2d/queues/priorityG_mechanisms.txt          runs after October (S2h, B2): kept out of the October counts
   cfd/hpc/jobs/submitted.log (local)                        cross-check of the B1 case names
-  cfd/*/runs/*/hpc_jobs.jsonl (local)                       core-hours of the October jobs
+  cfd/*/runs/*/hpc_jobs.jsonl (local)                       core-hours of the October, B1 and B2 jobs
+  cfd/analysis/2026-11-15/out/b1_rotor_pairs.csv, cfd/analysis/2026-12-06/out/b2_*.csv   B1 rotor pairs, B2 results
   cfd/section2d/runs/_cont_Co1p25to1p25_a000/, _hyst_Co5to1p25_a000/ case.json and
       run_hysteresis.sbatch (local)                         the two B1 restarts
   reports/roughness_2026-09/build/derived/surface_roughness.csv      measured Ra, layer period
@@ -76,6 +79,17 @@ REPO = HERE.parents[1]
 A13, A15, A1115 = "cfd/analysis/2026-10-13/out", "cfd/analysis/2026-10-15/out", "cfd/analysis/2026-11-15/out"
 SELF = "reports/cfd_verification_2026-12"
 
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True).stdout
+
+
+# The tree's state before this script writes anything (it rewrites tracked figures, numbers.tex and
+# provenance.tex, so a later check would always read dirty).
+GIT_HEAD = git("rev-parse", "--short=7", "HEAD").strip()
+GIT_DIRTY = bool(git("status", "--porcelain", "--untracked-files=no").strip())
+GIT_CHANGED = set(git("diff", "--name-only", "HEAD").split())
+
 # Palette, style and save() as reports/cfd_2026-10/make_figures.py.
 NAVY, GOLD, GREY, INK2 = "#002147", "#B8860B", "#9A9890", "#52514E"
 INK, RULE, NOTE = "#0B0B0B", "#C9C8C2", "#F4F3EF"
@@ -87,8 +101,9 @@ plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Helvetica
 
 
 def save(fig, name):
-    for ext in ("pdf", "png"):
-        fig.savefig(HERE / f"{name}.{ext}", dpi=220, bbox_inches="tight")
+    for ext in ("pdf", "png"):   # no creation date in the PDF, so a rebuild from the same data is byte-identical
+        fig.savefig(HERE / f"{name}.{ext}", dpi=220, bbox_inches="tight",
+                    **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
     plt.close(fig)
 
 
@@ -303,22 +318,39 @@ else:
 stated("nBoneLongestDays", "b1_longest_days", 1)
 
 # =================================================================== counts, cells, wall resolution
-sec_oct = [n for n in sec if n not in B1_NAMES]
-wf_rows = [r for n, r in st2.items() if r["wall"] == "wf" and n not in B1_NAMES]
-tex_rows = [r for n, r in st2.items() if r["wall"] == "tex" and n not in B1_NAMES]
-rot_oct = [n for n in rcp if n not in B1_NAMES]
-n_cases = len(sec_oct) + len(wf_rows) + len(tex_rows) + len(rot_oct) + len(rstat)
-N.num("nRunsSec", len(sec_oct), 0, "cfd/section2d/results/section_polars.csv rows (October)")
-N.num("nRunsWf", len(wf_rows), 0, "cfd/stage2/results/stage2_polars.csv rows, wall wf")
-N.num("nRunsTex", len(tex_rows), 0, "cfd/stage2/results/stage2_polars.csv rows, wall tex")
-N.num("nRunsRotor", len(rot_oct) + len(rstat), 0, "cfd/rotor2d/results/rotor_cp.csv + rotor_static.csv rows")
-N.num("nRunsAll", n_cases, 0, "sum of the four")
-N.num("nRunsSecSST", sum(sec[n]["model"] == "SST" for n in sec_oct), 0, "section_polars.csv rows, model SST")
-N.num("nRunsSecLM", sum(sec[n]["model"] == "LM" for n in sec_oct), 0, "section_polars.csv rows, model LM")
-N.num("nRunsTexSST", sum(r["model"] == "SST" for r in tex_rows), 0, "stage2_polars.csv rows, wall tex, model SST")
-N.num("nRunsTexLM", sum(r["model"] == "LM" for r in tex_rows), 0, "stage2_polars.csv rows, wall tex, model LM")
-N.num("nRunsRotRot", len(rot_oct), 0, "cfd/rotor2d/results/rotor_cp.csv rows (rotating)")
-N.num("nRunsRotStat", len(rstat), 0, "cfd/rotor2d/results/rotor_static.csv rows (static)")
+import sys  # noqa: E402
+sys.path.insert(0, str(REPO / "cfd/hpc"))
+import hpc_common as HC  # noqa: E402
+INPUTS["cfd/hpc/hpc_common.py"] = [REPO / "cfd/hpc/hpc_common.py"]
+# runs made after October (S2h with B1 on 15 Nov; B2 on 6 Dec), from their queue files
+LATE_Q = {"stage2": ["queues/S2h_wf_mesh.txt", "queues/S2g_mechanisms.txt"], "section2d": ["queues/priority8_smallstep.txt"],
+          "rotor2d": ["queues/priorityG_mechanisms.txt"]}
+for _stage, _fs in LATE_Q.items():
+    for _f in _fs:
+        use(f"cfd/{_stage}/{_f}")
+LATE_S2H = {n for n, _c, _p in HC.cases("stage2", ["queues/S2h_wf_mesh.txt"])}
+LATE_NAMES = set()
+for _stage, _fs in LATE_Q.items():
+    LATE_NAMES |= {n for n, _c, _p in HC.cases(_stage, _fs)}
+NOT_OCT = B1_NAMES | LATE_NAMES
+OCT = "rows other than B1, S2h and B2 (October)"
+sec_oct = [n for n in sec if n not in NOT_OCT]
+wf_rows = [r for n, r in st2.items() if r["wall"] == "wf" and n not in NOT_OCT]
+tex_rows = [r for n, r in st2.items() if r["wall"] == "tex" and n not in NOT_OCT]
+rot_oct = [n for n in rcp if n not in NOT_OCT]
+rstat_oct = [r for r in rstat if r["name"] not in LATE_NAMES]
+n_cases = len(sec_oct) + len(wf_rows) + len(tex_rows) + len(rot_oct) + len(rstat_oct)
+N.num("nRunsSec", len(sec_oct), 0, f"cfd/section2d/results/section_polars.csv {OCT}")
+N.num("nRunsWf", len(wf_rows), 0, f"cfd/stage2/results/stage2_polars.csv wall wf, {OCT}")
+N.num("nRunsTex", len(tex_rows), 0, f"cfd/stage2/results/stage2_polars.csv wall tex, {OCT}")
+N.num("nRunsRotor", len(rot_oct) + len(rstat_oct), 0, f"cfd/rotor2d/results/rotor_cp.csv + rotor_static.csv {OCT}")
+N.num("nRunsAll", n_cases, 0, f"sum of the four families, {OCT}")
+N.num("nRunsSecSST", sum(sec[n]["model"] == "SST" for n in sec_oct), 0, f"section_polars.csv model SST, {OCT}")
+N.num("nRunsSecLM", sum(sec[n]["model"] == "LM" for n in sec_oct), 0, f"section_polars.csv model LM, {OCT}")
+N.num("nRunsTexSST", sum(r["model"] == "SST" for r in tex_rows), 0, f"stage2_polars.csv wall tex, model SST, {OCT}")
+N.num("nRunsTexLM", sum(r["model"] == "LM" for r in tex_rows), 0, f"stage2_polars.csv wall tex, model LM, {OCT}")
+N.num("nRunsRotRot", len(rot_oct), 0, f"cfd/rotor2d/results/rotor_cp.csv (rotating), {OCT}")
+N.num("nRunsRotStat", len(rstat_oct), 0, f"cfd/rotor2d/results/rotor_static.csv (static), {OCT}")
 N.num("nCellsRotLo", float(rcp["A_rot_U23.0_lam0.100_SST_coarse_senseCCW_rev6"]["n_cells"]) / 1000, 0, "rotor_cp.csv n_cells, coarse mesh of assembly A (thousands)")
 N.num("nCellsRotHi", float(rcp["A_rot_U23.0_lam0.100_SST_fine_senseCCW_rev6"]["n_cells"]) / 1000, 0, "rotor_cp.csv n_cells, fine mesh of assembly A (thousands)")
 if n_cases != 263:
@@ -326,8 +358,16 @@ if n_cases != 263:
 grid_cases = {lvl: [sec[f"a{a}_U23.0_SST_{lvl}_Tu1.0_Co2.5n2"] for a in ("000.0", "090.0", "180.0")] for lvl in ("coarse", "medium", "fine")}
 N.num("nCellsSecLo", min(float(r["n_cells"]) for r in grid_cases["coarse"]) / 1000, 0, "section_polars.csv n_cells, coarse grid cases (thousands)")
 N.num("nCellsSecHi", max(float(r["n_cells"]) for r in grid_cases["fine"]) / 1000, 0, "section_polars.csv n_cells, fine grid cases (thousands)")
+# the resolved wall: the first cell's y+ averaged over the blade and the window (its peak over the blade exceeds 1 in some runs)
+yp_sec = [float(sec[n]["yplus_mean_mean"]) for n in sec_oct if sec[n].get("yplus_mean_mean") not in ("", None)]
+yp_sec = [v for v in yp_sec if math.isfinite(v)]
+N.num("nYplusSecMax", max(yp_sec), 1, f"section_polars.csv yplus_mean_mean (blade-mean first-cell y+, window mean), max over the {len(yp_sec)} October rows")
 N.num("nCellsWf", np.median([float(r["n_cells"]) for r in wf_rows]) / 1000, 0, "stage2_polars.csv n_cells, wf rows, median (thousands)")
 N.num("nCellsTex", np.median([float(r["n_cells"]) for r in tex_rows]) / 1000, 0, "stage2_polars.csv n_cells, tex rows, median (thousands)")
+h0_tex = {float(r["h0_m"]) for r in st2.values() if r["wall"] == "tex"}
+if len(h0_tex) != 1:   # the report says the first cell is the same on every texture mesh
+    raise SystemExit(f"stage2_polars.csv: texture rows differ in h0_m {sorted(h0_tex)}")
+N.num("nTexWallCellUm", h0_tex.pop() * 1e6, 1, "stage2_polars.csv h0_m x 1e6, one value over every tex row (first-cell thickness, um)")
 yp = [float(r["yplus_blade_mean"]) for r in wf_rows]
 N.num("nYplusWfLo", min(yp), 0, "stage2_polars.csv yplus_blade_mean, wf rows, min")
 N.num("nYplusWfHi", max(yp), 0, "stage2_polars.csv yplus_blade_mean, wf rows, max")
@@ -356,6 +396,8 @@ for a in (90, 180):        # the report says every effect keeps its sign from ma
             if np.sign(float(wfrow(a, k, 2.5)[col])) != np.sign(float(wfrow(a, k, 5)[col])):
                 raise SystemExit(f"{wsrc}: {col} at alpha {a}, Ks {k} changes sign between maxCo 5 and 2.5")
 N.num("nWfMaxMove", max(moves), 1, f"{wsrc} max |dCd_pct(maxCo 2.5) - dCd_pct(maxCo 5)|, alpha 90 and 180, Ks 50-400")
+moves_cl = [abs(float(wfrow(a, k, 2.5)["dCl_pct"]) - float(wfrow(a, k, 5)["dCl_pct"])) for a in (90, 180) for k in (50, 100, 200, 400)]
+N.num("nWfMaxMoveCl", max(moves_cl), 1, f"{wsrc} max |dCl_pct(maxCo 2.5) - dCl_pct(maxCo 5)|, alpha 90 and 180, Ks 50-400 (J1 rough wall)")
 step_wf90 = 100 * (float(wfrow(90, 0, 2.5)["Cd"]) / float(wfrow(90, 0, 5)["Cd"]) - 1)
 step_wf180 = 100 * (float(wfrow(180, 0, 2.5)["Cd"]) / float(wfrow(180, 0, 5)["Cd"]) - 1)
 N.num("nWfLevelMove", max(abs(step_wf90), abs(step_wf180)), 1, f"{wsrc} Ks0 Cd, |Co2.5n2/maxCo 5 - 1|, larger of alpha 90 and 180")
@@ -463,19 +505,19 @@ for nm, r, lab in (("RotEffTen", p10, "0.1 Ks400-Ks0"), ("RotEffTwelve", p12, "0
                    ("RotHunTen", h10, "0.1 Ks100-Ks0"), ("RotHunTwelve", h12, "0.12 Ks100-Ks0")):
     N.num(f"n{nm}", float(r["dCQ"]), 4, f"{rsrc} {lab} dCQ", sign=True)
     N.num(f"n{nm}U", float(r["two_u"]), 4, f"{rsrc} {lab} two_u")
-N.num("nRotEffTenPct", float(p10["rel_change_pct"]), 0, f"{rsrc} 0.1 Ks400-Ks0 rel_change_pct")
-N.num("nRotEffTwelvePct", float(p12["rel_change_pct"]), 0, f"{rsrc} 0.12 Ks400-Ks0 rel_change_pct")
+N.num("nRotEffTenPct", float(p10["rel_change_pct"]), 0, f"{rsrc} 0.1 Ks400-Ks0 rel_change_pct", sign=True)
+N.num("nRotEffTwelvePct", float(p12["rel_change_pct"]), 0, f"{rsrc} 0.12 Ks400-Ks0 rel_change_pct", sign=True)
 twou_pairs = [float(rpair(l, a)["two_u"]) for l in ("0.1", "0.12") for a in ("Ks100", "Ks400")]
 N.num("nRotTwoULo", min(twou_pairs), 4, f"{rsrc} two_u, Ks 100/400 - Ks 0 pairs, min")
 N.num("nRotTwoUHi", max(twou_pairs), 4, f"{rsrc} two_u, Ks 100/400 - Ks 0 pairs, max")
 
 SECT = read_csv(f"{A15}/rotor_roughness_sectors.csv")
 SECTOR = {"adv": "advancing, edge-on (tip A first)", "ret": "returning, edge-on (curl first)",
-          "down": "downwind, cup to the wind", "up": "upwind, convex side to the wind"}
+          "down": "downwind, cup to the wind", "up": "upwind, convex side to the wind", "gap": "the four 30° gaps between"}
 
 
-def sector(lam, a, key):
-    return one(SECT, "rotor_roughness_sectors", lam=lam, a=a, b="Ks0", sector=SECTOR[key])
+def sector(lam, a, key, b="Ks0"):
+    return one(SECT, "rotor_roughness_sectors", lam=lam, a=a, b=b, sector=SECTOR[key])
 
 
 adv100 = sector("0.1", "Ks100", "adv")
@@ -483,10 +525,15 @@ if adv100["resolved_2u"] != "True":
     raise SystemExit("rotor_roughness_sectors.csv: the Ks-100 advancing change is no longer resolved")
 N.num("nAdvHun", float(adv100["d"]), 5, f"{A15}/rotor_roughness_sectors.csv 0.1 Ks100-Ks0 advancing d", sign=True)
 N.num("nAdvHunU", float(adv100["two_u"]), 5, f"{A15}/rotor_roughness_sectors.csv 0.1 Ks100-Ks0 advancing two_u")
-for key, nm in (("adv", "Adv"), ("ret", "Ret"), ("down", "Down"), ("up", "Up")):
+for key, nm in (("adv", "Adv"), ("ret", "Ret"), ("down", "Down"), ("up", "Up"), ("gap", "Gap")):
     r = sector("0.1", "Ks400", key)
     N.num(f"nSec{nm}", float(r["d"]), 4, f"{A15}/rotor_roughness_sectors.csv 0.1 Ks400-Ks0 {key} d", sign=True)
     N.num(f"nSec{nm}U", float(r["two_u"]), 4, f"{A15}/rotor_roughness_sectors.csv 0.1 Ks400-Ks0 {key} two_u")
+# the sector attribution uses the rough wall function at Ks 0; the rotor runs' default smooth wall function is Spalding's
+for key, nm in (("adv", "Adv"), ("ret", "Ret")):
+    r = sector("0.1", "Ks0", key, b="spalding")
+    N.num(f"nSpald{nm}", float(r["d"]), 4, f"{A15}/rotor_roughness_sectors.csv 0.1 Ks0-spalding {key} d", sign=True)
+    N.num(f"nSpald{nm}U", float(r["two_u"]), 4, f"{A15}/rotor_roughness_sectors.csv 0.1 Ks0-spalding {key} two_u")
 
 RN = json.loads(use(f"{A15}/rotor_numbers.json").read_text())
 rnsrc = f"{A15}/rotor_numbers.json"
@@ -516,9 +563,6 @@ slope = trend["slope_per_100um"]
 d_lo, d_hi = slope * K_LO / 100, slope * K_HI / 100
 N.num("nTrendLo", d_lo, 4, f"{rnsrc} roughness.ks_trend.0.10.slope_per_100um x {K_LO:.0f}/100")
 N.num("nTrendHi", d_hi, 4, f"{rnsrc} roughness.ks_trend.0.10.slope_per_100um x {K_HI:.0f}/100")
-sigma = RN["noise_model"]["sigma_long_runs_rms"]
-n_need = math.ceil(8 * sigma ** 2 / d_hi ** 2)
-N.num("nRevNeeded", rnd(n_need / 10, 0) * 10, 0, f"8 sigma^2 / d^2 with sigma = {rnsrc} noise_model.sigma_long_runs_rms, d = nTrendHi (rounded to 10)")
 navg = {int(float(rcp[n]["n_avg_rev"])) for n in (p10["case_a"], p10["case_b"])}
 N.num("nRevNow", navg.pop(), 0, "cfd/rotor2d/results/rotor_cp.csv n_avg_rev of the lambda-0.10 Ks pair")
 cpr = []
@@ -544,7 +588,7 @@ if have_pf:
     adv0 = one(pfs, "rotor_phase_force_sectors", kind="run", lam="0.1", a="Ks0", sector=SECTOR["adv"])
     N.num("nPfAdvCD", float(adv["CD"]), 3, f"{psrc} difference Ks400-Ks0 advancing CD", sign=True)
     N.num("nPfAdvCDU", float(adv["CD_2u"]), 3, f"{psrc} difference Ks400-Ks0 advancing CD_2u")
-    N.num("nPfAdvCDPct", 100 * float(adv["CD"]) / float(adv0["CD"]), 0, f"{psrc} advancing CD difference / run Ks0 CD")
+    N.num("nPfAdvCDPct", 100 * float(adv["CD"]) / float(adv0["CD"]), 0, f"{psrc} advancing CD difference / run Ks0 CD", sign=True)
     N.num("nPfAdvCL", float(adv["CL"]), 2, f"{psrc} difference Ks400-Ks0 advancing CL", sign=True)
     N.num("nPfAdvCLU", float(adv["CL_2u"]), 2, f"{psrc} difference Ks400-Ks0 advancing CL_2u")
     N.num("nPfUpCD", float(up["CD"]), 3, f"{psrc} difference Ks400-Ks0 upwind CD", sign=True)
@@ -623,6 +667,44 @@ if jobs:
 else:
     for m in ("nLocalJobs", "nLocalCoreH", "nLocalCoreHSec", "nLocalCoreHStage", "nLocalCoreHRot"):
         N.tex(m, r"\localonly", "cfd/*/runs/*/hpc_jobs.jsonl (local)")
+
+
+def used(names):
+    """(jobs, core-h, longest job in days) over the job records of these run folders, unique by (job, name)."""
+    seen, ch, longest = set(), 0.0, 0.0
+    for f in jobs:
+        if f.parent.name not in names:
+            continue
+        for ln in f.read_text().splitlines():
+            if not ln.strip():
+                continue
+            j = json.loads(ln)
+            if not j.get("wall_s") or not j.get("ntasks"):
+                continue
+            key = (j.get("job"), j.get("name"))
+            if key in seen:
+                continue
+            seen.add(key)
+            ch += j["wall_s"] * j["ntasks"] / 3600
+            longest = max(longest, j["wall_s"] / 86400)
+    return len(seen), ch, longest
+
+
+B1_USED = B1_NAMES | set(RESTARTS) | LATE_S2H                 # B1, its two restarts, and S2h (same day)
+B2_USED = (LATE_NAMES - LATE_S2H) | {"_cont_a270_tex0_n10"}    # B2 and the alpha-270 continuation, once pulled
+jsrc = "cfd/*/runs/<case>/hpc_jobs.jsonl (local), records unique by (job, name), wall_s x ntasks / 3600"
+if jobs:
+    nj1, ch1, _ = used(B1_USED)
+    _, _, long1 = used(B1_NAMES | set(RESTARTS))
+    nj2, ch2, _ = used(B2_USED)
+    N.num("nBoneJobsUsed", nj1, 0, f"{jsrc}: B1 queue cases, the 2 restarts and S2h_wf_mesh.txt")
+    N.num("nBoneCoreUsed", rnd(ch1 / 100, 0) * 100, 0, f"{jsrc}: as nBoneJobsUsed (to 100)")
+    N.num("nBoneLongestDaysUsed", long1, 1, f"{jsrc}: max wall_s / 86400 over the B1 queue cases and restarts")
+    N.num("nBTwoJobsUsed", nj2, 0, f"{jsrc}: S2g_mechanisms.txt, priority8_smallstep.txt, priorityG_mechanisms.txt and _cont_a270_tex0_n10 (once pulled)")
+    N.num("nBTwoCoreUsed", rnd(ch2 / 100, 0) * 100, 0, f"{jsrc}: as nBTwoJobsUsed (to 100)")
+else:
+    for m in ("nBoneJobsUsed", "nBoneCoreUsed", "nBoneLongestDaysUsed", "nBTwoJobsUsed", "nBTwoCoreUsed"):
+        N.tex(m, r"\localonly", "cfd/*/runs/*/hpc_jobs.jsonl (local)")
 for name, key, nd in (("nOctJobs", "oct_jobs", 0), ("nOctCoreH", "oct_core_h", 0), ("nUnityDays", "unity_max_days", 0),
                       ("nBTwoLo", "b2_lo", 0), ("nBTwoHi", "b2_hi", 0), ("nTexRotRevLo", "texrotor_rev_lo", 0),
                       ("nTexRotRevHi", "texrotor_rev_hi", 0), ("nTexRotPairLo", "texrotor_pair_lo", 0),
@@ -630,6 +712,8 @@ for name, key, nd in (("nOctJobs", "oct_jobs", 0), ("nOctCoreH", "oct_core_h", 0
                       ("nStripLo", "strip_lo", 0), ("nStripHi", "strip_hi", 0), ("nBladeCellsLo", "blade3d_gcells_lo", 0),
                       ("nBladeCellsHi", "blade3d_gcells_hi", 0), ("nBladeCoreLo", "blade3d_mcoreh_lo", 1),
                       ("nBladeCoreHi", "blade3d_mcoreh_hi", 0), ("nTunnelLo", "tunnel_h_lo", 0), ("nTunnelHi", "tunnel_h_hi", 0),
+                      ("nTunnelDecLo", "tunnel_dec_h_lo", 1), ("nTunnelDecHi", "tunnel_dec_h_hi", 1),
+                      ("nTunnelDecCont", "tunnel_dec_contingency_h", 0),
                       ("nAccLevel", "acc_level_pct", 0), ("nAccEff", "acc_effect_pts", 0), ("nAccCostLo", "acc_cost_lo", 1),
                       ("nAccCostHi", "acc_cost_hi", 1), ("nAccRot", "acc_rotor", 3),
                       ("nBalLentLo", "balance_lent_lo_usd", 0), ("nBalLentHi", "balance_lent_hi_usd", 0),
@@ -726,6 +810,14 @@ N.num("nRotLevelFinePct", 100 * (float(rf["CQ_Ks0"]) / float(r["CQ_Ks0"]) - 1) i
       f"{psrc} fine last55 CQ_Ks0 / medium_oct last45 CQ_Ks0 - 1, %", sign=True)
 N.num("nBoneROneFineOff", B1V["R1"][0] - float(p10["dCQ"]) if B1V["R1"][0] is not None else None, 4,
       f"nBoneROneFine - nRotEffTen (rotor_cp.csv; {rsrc})")
+# the step's and the fine mesh's effect on the gain, with the 2u of a difference of two pairs
+rm, rc2 = B1P.get(("medium_oct", "last45")), B1P.get(("medium_co2", "last45"))
+N.num("nBoneROneStepDiff", float(rc2["dCQ"]) - float(rm["dCQ"]) if rm and rc2 else None, 4,
+      f"{psrc} medium_co2 last45 dCQ - medium_oct last45 dCQ", sign=True)
+N.num("nBoneROneStepDiffU", math.hypot(float(rc2["two_u"]), float(rm["two_u"])) if rm and rc2 else None, 4,
+      f"{psrc} hypot(medium_co2 last45 two_u, medium_oct last45 two_u)")
+N.num("nBoneROneFineDiffU", math.hypot(float(rf["two_u"]), float(rm["two_u"])) if rm and rf else None, 4,
+      f"{psrc} hypot(fine last55 two_u, medium_oct last45 two_u)")
 # the three rotor meshes share one wall cell (rotor_cp.csv h0_m, Ks_over_yP of the B1 rotor rows)
 r1rows = [rcp[n] for _, n in B1["R1"] if n in rcp]
 h0s = {r["h0_m"] for r in r1rows}
@@ -736,11 +828,7 @@ N.num("nRotWallCellUm", float(h0s.pop()) * 1e6, 0, "rotor_cp.csv h0_m (one value
 N.num("nRotKsOverYp", float(ksy.pop()) if ksy else None, 2, "rotor_cp.csv Ks_over_yP, Ks 400 B1 rotor rows (one value)")
 # a pair one level finer than fine: the fine runs' core-h x the fine/medium cell and step ratios (hpc_common)
 fine_ch = [float(rcp[n]["wall_time_s"]) * float(rcp[n]["nProcs"]) / 3600 for _, n in B1["R1"][:2] if n in rcp]
-import sys  # noqa: E402
-sys.path.insert(0, str(REPO / "cfd/hpc"))
-import hpc_common as HC  # noqa: E402
-INPUTS["cfd/hpc/hpc_common.py"] = [REPO / "cfd/hpc/hpc_common.py"]
-xf = HC.ROTOR_LEVEL_CELLS["fine"] * HC.ROTOR_LEVEL_STEPS["fine"]
+xf =HC.ROTOR_LEVEL_CELLS["fine"] * HC.ROTOR_LEVEL_STEPS["fine"]
 N.num("nRotXfinePairLo", rnd(2 * min(fine_ch) * xf / 100, 0) * 100 if len(fine_ch) == 2 else None, 0,
       "2 x min(fine B1 rotor run core-h: rotor_cp.csv wall_time_s x nProcs) x ROTOR_LEVEL_CELLS[fine] x ROTOR_LEVEL_STEPS[fine] (hpc_common.py), to 100")
 N.num("nRotXfinePairHi", rnd(2 * max(fine_ch) * xf / 100, 0) * 100 if len(fine_ch) == 2 else None, 0, "as nRotXfinePairLo, max")
@@ -763,22 +851,45 @@ def b2_eq(alpha, t, wall):
     return hit[0] if hit else None
 
 
+# the rough-wall mesh's first-cell centre at 23 m/s: an equivalent Ks extrapolated beyond it is outside the wall function
+yp_wf = {float(r["yP_m"]) for r in st2.values() if r["wall"] == "wf" and float(r["U_ms"]) == 23.0}
+if len(yp_wf) != 1:
+    raise SystemExit(f"stage2_polars.csv: wf rows at 23 m/s differ in yP_m {sorted(yp_wf)}")
+YP_WF_UM = yp_wf.pop() * 1e6
+N.num("nWfYpUm", YP_WF_UM, 0, "stage2_polars.csv yP_m x 1e6, one value over the wf rows at U_ms 23 (first-cell centre, um)")
+# time step of the rough-wall mesh against the 20-um texture mesh, both at maxCo 2.5 (smooth references)
+dt_ratio = [float(st2[f"a{a}_U23.0_SST_wf_Ks0_Tu1.0_Co2.5n2"]["dt_mean_s"])
+            / float(st2[f"a{a}_U23.0_SST_tex0.000_s1_n10_Tu1.0_Co2.5n2"]["dt_mean_s"]) for a in ("090.0", "180.0")]
+if len({rnd(x, 0) for x in dt_ratio}) != 1 or rnd(np.mean(dt_ratio), 0) != rnd(dt_ratio[0], 0):
+    raise SystemExit(f"stage2_polars.csv: dt ratio wf/tex differs between alpha 90 and 180 at 0 dp: {dt_ratio}")
+N.num("nDtWfOverTex", float(np.mean(dt_ratio)), 0,
+      "stage2_polars.csv dt_mean_s of a<a>_U23.0_SST_wf_Ks0_Tu1.0_Co2.5n2 / a<a>_U23.0_SST_tex0.000_s1_n10_Tu1.0_Co2.5n2, "
+      f"mean of alpha 90 and 180 ({dt_ratio[0]:.2f}, {dt_ratio[1]:.2f})")
+
+
 def eq_macro(name, alpha, t, walls):
     """Equivalent Ks (um) of texture t at alpha, from the finest wall spacing available in walls; a value
-    extrapolated beyond the largest Ks run gets a superscript x."""
+    extrapolated beyond the largest Ks run gets a superscript x, or prints '>' the largest Ks run when the
+    extrapolation passes the rough-wall mesh's first-cell centre (y_P), where the wall function does not apply."""
     for wall in walls:
         r = b2_eq(alpha, t, wall)
         if r is None:
             continue
-        if r["flag"] == "reference not settled":
-            N.pending(name, f"{esrc} alpha {alpha:g} t {t} wall {wall} um: smooth reference not settled")
+        if r["flag"] == "reference not settled" and r.get("ref_source", "").startswith("continued"):
+            N.tex(name, "---", f"{esrc} alpha {alpha:g} t {t} wall {wall} um: smooth reference not settled after its continuation")
+        elif r["flag"] == "reference not settled":
+            N.pending(name, f"{esrc} alpha {alpha:g} t {t} wall {wall} um: smooth reference not settled (continuation not pulled)")
         elif r["Ks_eq_um"] not in ("", None):
             N.num(name, float(r["Ks_eq_um"]), 0, f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_um")
+        elif r["Ks_eq_extrap_um"] not in ("", None) and float(r["Ks_eq_extrap_um"]) > YP_WF_UM:
+            N.tex(name, r"$>$" + fnum(float(r["wf_Ks_max_um"]), 0),
+                  f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_extrap_um {float(r['Ks_eq_extrap_um']):.0f} "
+                  f"beyond y_P {YP_WF_UM:.0f} um (nWfYpUm); printed as > wf_Ks_max_um")
         elif r["Ks_eq_extrap_um"] not in ("", None):
             N.tex(name, fnum(float(r["Ks_eq_extrap_um"]), 0) + r"$^{\mathrm{x}}$",
                   f"{esrc} alpha {alpha:g} t {t} wall {wall} um seed 1 Ks_eq_extrap_um ({r['flag']})")
         else:
-                N.tex(name, "none" if "below" in r["flag"] else r["flag"], f"{esrc} alpha {alpha:g} t {t} wall {wall} um: {r['flag']} (no Ks gives a drag change this low)")
+            N.tex(name, "none" if "below" in r["flag"] else r["flag"], f"{esrc} alpha {alpha:g} t {t} wall {wall} um: {r['flag']} (no Ks gives a drag change this low)")
         return wall
     N.pending(name, f"{esrc} alpha {alpha:g} t {t} (walls {walls})")
     return None
@@ -787,14 +898,19 @@ def eq_macro(name, alpha, t, walls):
 w90 = eq_macro("nKsEqTwentyNinety", 90.0, 0.2, (20, 40))
 N.tex("nKsEqTwentyNinetyWall", str(w90) if w90 else r"\pending", f"{esrc}: wall spacing (um) used for nKsEqTwentyNinety")
 eq_macro("nKsEqTwentyOneEighty", 180.0, 0.2, (20,))
+eq_macro("nKsEqFortyOneEighty", 180.0, 0.2, (40,))
 for tag, t in (("Quarter", 0.025), ("Half", 0.05), ("Ten", 0.1), ("Twenty", 0.2)):
     eq_macro(f"nKsEqB{tag}Ninety", 90.0, t, (20,))
     eq_macro(f"nKsEqB{tag}Seventy", 270.0, t, (20,))
     for a, an in ((90.0, "Ninety"), (270.0, "Seventy")):
-        hit = [r for r in B2TEX if float(r["alpha"]) == a and abs(float(r["t_mm"]) - t) < 1e-9 and r["seed"] == "1" and r["wall_um"] == "20"
-               and r["ref_settled"] == "True"]
-        N.num(f"nTexB{tag}{an}", float(hit[0]["dCd_pct"]) if hit else None, 1,
-              f"{A1206}/b2_tex_levels.csv alpha {a:g} t {t} wall 20 um seed 1 dCd_pct", sign=True)
+        row = [r for r in B2TEX if float(r["alpha"]) == a and abs(float(r["t_mm"]) - t) < 1e-9 and r["seed"] == "1" and r["wall_um"] == "20"]
+        hit = [r for r in row if r["ref_settled"] == "True"]
+        if row and not hit and row[0].get("ref_source", "").startswith("continued"):   # no more data are coming
+            N.tex(f"nTexB{tag}{an}", "---", f"{A1206}/b2_tex_levels.csv alpha {a:g} t {t} wall 20 um seed 1: smooth reference "
+                  "not settled after its continuation (no change given)")
+        else:
+            N.num(f"nTexB{tag}{an}", float(hit[0]["dCd_pct"]) if hit else None, 1,
+                  f"{A1206}/b2_tex_levels.csv alpha {a:g} t {t} wall 20 um seed 1 dCd_pct", sign=True)
 seeds = [float(r["dCd_pct"]) for r in B2TEX if float(r["alpha"]) == 90.0 and abs(float(r["t_mm"]) - 0.2) < 1e-9 and r["wall_um"] == "20"]
 N.num("nTexSeedLo", min(seeds) if len(seeds) == 3 else None, 1, f"{A1206}/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, min dCd_pct", sign=True)
 N.num("nTexSeedHi", max(seeds) if len(seeds) == 3 else None, 1, f"{A1206}/b2_tex_levels.csv alpha 90 t 0.2 wall 20, seeds 1-3, max dCd_pct", sign=True)
@@ -814,7 +930,50 @@ t180 = [r for r in B2TEX if float(r["alpha"]) == 180.0 and r["wall_um"] == "20" 
 N.num("nTexStdSmoothOneEighty", float(t180[0]["Cd0_std"]) if t180 else None, 2, f"{tsrc} alpha 180 wall 20 Cd0_std")
 N.num("nTexStdTexOneEighty", float(t180[0]["Cd_std"]) if t180 else None, 3, f"{tsrc} alpha 180 wall 20 t 0.2 Cd_std")
 t270 = [r for r in B2TEX if float(r["alpha"]) == 270.0 and r["wall_um"] == "20"]
-N.num("nTexRefCyclesSeventy", float(t270[0]["ref_cycles"]) if t270 else None, 1, f"{tsrc} alpha 270 wall 20 ref_cycles (shedding cycles in the t 0 averaging window)")
+# alpha 270 (J3, Table 4): every textured run is nearly steady; the smooth reference's state follows b2_effects.py
+# (ref_source: the 150-c/U run until the continuation is pulled; ref_settled; ref_jump_ratio, its drag-record health)
+_sd270 = float(t270[0]["Cd0_std"]) if t270 else None   # two significant figures (the continued reference may be steady)
+N.num("nTexStdSmoothSeventy", _sd270, max(2, 1 - math.floor(math.log10(_sd270))) if _sd270 else 2,
+      f"{tsrc} alpha 270 wall 20 Cd0_std (smooth reference; two significant figures)")
+N.num("nTexCdSmoothSeventy", float(t270[0]["Cd0"]) if t270 else None, 2, f"{tsrc} alpha 270 wall 20 Cd0 (smooth reference)")
+std270 = [(float(r["Cd_std"]), float(r["Cd"])) for r in t270]
+if any(sd >= 0.01 * cdv for sd, cdv in std270):    # J3 says every alpha-270 textured run is nearly steady
+    raise SystemExit(f"{tsrc}: an alpha-270 textured run has Cd_std >= 1 % of Cd; reword J3")
+N.num("nTexStdTexSeventy", max(sd for sd, _ in std270) if std270 else None, 4, f"{tsrc} alpha 270 wall 20, all t, max Cd_std")
+if not t270:
+    for m in ("nSeventyNote", "nSeventyCaption", "nBTwoStatus"):
+        N.pending(m, f"{tsrc} alpha 270 wall 20 rows")
+else:
+    src270, set270 = t270[0].get("ref_source", "run to 150 c/U"), t270[0]["ref_settled"] == "True"
+    jr270 = t270[0].get("ref_jump_ratio", "")
+    jumps = jr270 not in ("", None) and float(jr270) >= 0.5
+    if src270.startswith("run to 150"):
+        if set270:
+            raise SystemExit(f"{tsrc}: the alpha-270 reference (run to 150 c/U) now counts as settled; reword nSeventyNote")
+        if jr270 not in ("", None) and not jumps:
+            raise SystemExit(f"{tsrc}: the alpha-270 reference's drag record no longer jumps between samples; reword nSeventyNote")
+        note270 = ((r"its smooth reference's drag jumps between samples (r.m.s.\ \nTexStdSmoothSeventy\ on a mean of "
+                    r"\nTexCdSmoothSeventy) and is being continued to 450~c/U") if jumps else
+                   (r"its smooth reference has not settled (r.m.s.\ \nTexStdSmoothSeventy\ on a mean of "
+                    r"\nTexCdSmoothSeventy) and is being continued to 450~c/U"))
+        cap270 = r"α~270: pending, its smooth reference being continued"
+        status270 = r"Done; α-270 reference being continued"
+    elif src270.startswith("continued") and set270:
+        note270 = (r"its smooth reference is the last 300~c/U of a continuation to 450~c/U (r.m.s.\ "
+                   r"\nTexStdSmoothSeventy\ on a mean of \nTexCdSmoothSeventy)")
+        cap270 = r"α~270: against the smooth reference continued to 450~c/U"
+        status270 = r"Done, with the α-270 continuation"
+    elif src270.startswith("continued"):
+        note270 = (r"its smooth reference has not settled by 450~c/U (r.m.s.\ \nTexStdSmoothSeventy\ on a mean of "
+                   r"\nTexCdSmoothSeventy\ over the last 300~c/U), so no α-270 change is given")
+        cap270 = r"α~270, ---: its smooth reference has not settled by 450~c/U"
+        status270 = r"Done; α-270 reference not settled"
+    else:
+        raise SystemExit(f"{tsrc}: unknown ref_source {src270!r} for alpha 270")
+    why = f"ref_source '{src270}', ref_settled {set270}, ref_jump_ratio {jr270 or 'unknown'}"
+    N.tex("nSeventyNote", note270, f"{tsrc} alpha 270 wall 20 {why} (text, J3)")
+    N.tex("nSeventyCaption", cap270, f"{tsrc} alpha 270 wall 20 {why} (text, Table 4 caption)")
+    N.tex("nBTwoStatus", status270, f"{tsrc} alpha 270 wall 20 {why} (text, Table 6)")
 last180 = [r for r in B2TS if float(r["alpha"]) == 180.0 and abs(float(r["maxCo"]) - 0.3125) < 1e-9]
 N.num("nSecOneEightyLastStep", float(last180[0]["dCd_from_previous_pct"]) if last180 and last180[0]["dCd_from_previous_pct"] else None, 1,
       f"{A1206}/b2_timestep.csv alpha 180 maxCo 0.3125 dCd_from_previous_pct (from 0.625)", sign=True)
@@ -823,6 +982,31 @@ N.num("nSecNinetyLastStep", float(last90[0]["dCd_from_previous_pct"]) if last90 
       f"{A1206}/b2_timestep.csv alpha 90 maxCo 0.3125 dCd_from_previous_pct (from 0.625)", sign=True)
 N.num("nSecNinetyGci", float(last90[0]["GCI_fine_pct"]) if last90 and last90[0]["GCI_fine_pct"] else None, 1,
       f"{A1206}/b2_timestep.csv alpha 90 maxCo 0.3125 GCI_fine_pct (three smallest steps)")
+
+
+def b2ts(alpha, co, col):
+    hit = [r for r in B2TS if float(r["alpha"]) == alpha and abs(float(r["maxCo"]) - co) < 1e-9]
+    return float(hit[0][col]) if hit and hit[0].get(col) not in ("", None) else None
+
+
+for nm, a, co, col, nd, sg in (("nSecOneEightyFirstStep", 180.0, 1.25, "dCd_from_previous_pct", 1, True),
+                               ("nSecNinetyMidStep", 90.0, 0.625, "dCd_from_previous_pct", 1, True),
+                               ("nSecNinetyClSixTwoFive", 90.0, 0.625, "Cl", 3, False),
+                               ("nSecNinetyClSmallest", 90.0, 0.3125, "Cl", 3, False),
+                               ("nSecOneEightyClSixTwoFive", 180.0, 0.625, "Cl", 3, False),
+                               ("nSecOneEightyClSmallest", 180.0, 0.3125, "Cl", 3, False),
+                               ("nSecNinetyStSmallest", 90.0, 0.3125, "St", 2, False)):
+    N.num(nm, b2ts(a, co, col), nd, f"{A1206}/b2_timestep.csv alpha {a:g} maxCo {co:g} {col}"
+          + (" (from the previous, twice as large maxCo)" if col.startswith("dCd") else ""), sign=sg)
+# J1: the alpha-180 drag records at the two smallest steps jump between samples, the alpha-90 ones do not
+# (b2_timestep.csv Cd_jump_ratio, from the local run folders; b2_effects.py docstring)
+_jr180 = [b2ts(180.0, co, "Cd_jump_ratio") for co in (0.625, 0.3125)]
+_jr90 = [b2ts(90.0, co, "Cd_jump_ratio") for co in (1.25, 0.625, 0.3125)]
+if all(v is not None for v in _jr180 + _jr90):
+    if min(_jr180) < 0.5 or max(_jr90) >= 0.5:
+        raise SystemExit(f"{A1206}/b2_timestep.csv: drag-record health changed (alpha 180 {_jr180}, alpha 90 {_jr90}); reword J1")
+else:
+    print("note: J1's wording on the drag records at the smallest steps is unchecked (run folders not on this machine)")
 mean_st = [r for r in B2ST if r["theta_deg"] == "mean"]
 N.num("nKsFlackTwentyTwenty", sv("ks_nom_fs20_um") * 2.11 / 4.43, 0,
       "ks_nom_fs20_um x 2.11 / 4.43: the krms fit of Flack, Schultz and Barros (2020) at Sk 0 against Flack and Schultz (2010)")
@@ -832,6 +1016,17 @@ ssrc = f"{A1206}/b2_static_rotor.csv mean over theta 0-105 (CCW sense of the rot
 N.num("nStaticDcq", float(mean_st[0]["dCQ"]) if mean_st else None, 4, f"{ssrc} dCQ (Ks400 - Ks0)", sign=True)
 N.num("nStaticDcqU", float(mean_st[0]["two_u"]) if mean_st else None, 4, f"{ssrc} two_u (from each run's CQ_sem)")
 N.num("nStaticDcqPct", float(mean_st[0]["dCQ_pct"]) if mean_st else None, 0, f"{ssrc} dCQ_pct", sign=True)
+# J3 types the static pattern by rotor position (theta of the turning runs): it must match b2_static_rotor.csv
+st_pos = [r for r in B2ST if r["theta_deg"] != "mean"]
+if st_pos:
+    if "theta_deg_file" not in st_pos[0]:
+        raise SystemExit(f"{A1206}/b2_static_rotor.csv has no theta_deg_file column: rerun b2_effects.py (CCW theta)")
+    pattern = {"rise": set(), "fall": set(), "open": set()}
+    for r in st_pos:
+        d, u = float(r["dCQ"]), float(r["two_u"])
+        pattern["rise" if d > u else "fall" if d < -u else "open"].add(round(float(r["theta_deg"])))
+    if pattern != {"rise": {60, 75, 90, 105}, "fall": {0, 30, 45}, "open": {15}}:
+        raise SystemExit(f"{A1206}/b2_static_rotor.csv: the static pattern by theta changed to {pattern}; reword J3")
 B2WF = b2csv("b2_wf_sweep.csv")
 
 
@@ -853,10 +1048,23 @@ N.num("nBoneTTwoLevel", B1V["T2a"][0], 1, f"{bsrc}: tex0.000 n10 vs nseg 5, Co2.
 N.num("nBoneTTwoEff", B1V["T2a"][1], 1, f"{bsrc}: tex0.200 vs tex0.000, n10, %", sign=True)
 N.num("nBoneTexNinetyA", B1V["E90t"][0], 1, f"{bsrc}: a090 tex0.200 vs tex0.000, Co2.5n2, %", sign=True)
 N.num("nBoneTexNinetyB", B1V["E90t"][1], 1, f"{bsrc}: a090 tex0.200 vs tex0.000, Co1.25n2, %", sign=True)
+# the edge-on smooth texture reference (40 um wall): shedding at maxCo 2.5, a slow oscillation at 1.25
+for nm, case in (("nTexStNinetyA", "a090.0_U23.0_SST_tex0.000_s1_Tu1.0_Co2.5n2"), ("nTexStNinetyB", "a090.0_U23.0_SST_tex0.000_s1_Tu1.0_Co1.25n2")):
+    _r = b1_row("stage2", case)
+    N.num(nm, float(_r["St"]) if _r and _r.get("St") not in ("", None) else None, 2, f"stage2_polars.csv {case} St")
+# and its level: half maxCo (40 um wall), and the 20 um wall at maxCo 2.5 (T2a/B2 reference)
+lev_step90 = pct(e9[2], e9[0])
+N.num("nTexNinetyLevelStep", lev_step90, 1, f"{bsrc}: a090 tex0.000 Co1.25n2 vs Co2.5n2 (40 um wall) Cd_mean, %", sign=True)
+n10_90 = b1_row("stage2", "a090.0_U23.0_SST_tex0.000_s1_n10_Tu1.0_Co2.5n2")
+lev_wall90 = pct(float(n10_90["Cd_mean"]) if n10_90 else None, e9[0])
+N.num("nTexNinetyLevelWall", lev_wall90, 1,
+      "stage2_polars.csv a090.0_U23.0_SST_tex0.000_s1_n10_Tu1.0_Co2.5n2 vs a090.0_U23.0_SST_tex0.000_s1_Tu1.0_Co2.5n2 Cd_mean, %", sign=True)
 N.num("nBoneSOneStep", B1V["S1"][0], 1, f"{bsrc}: a180 medium Co0.625n2 vs Co1.25n2, %", sign=True)
 N.num("nBoneSOneSpread", B1V["S1"][1], 1, f"{bsrc}: a180 coarse/medium/fine at Co1.25n2, spread % of fine")
 N.num("nBoneNinetyCd", B1V["E90s"][0], 1, f"{bsrc}: a090 Co1.25n2 Cd spread % of fine")
 N.num("nBoneNinetyCl", B1V["E90s"][1], 1, f"{bsrc}: a090 Co1.25n2 Cl spread % of fine")
+for v, lev in zip(cl90, ("C", "M", "F")):   # the lift on each mesh (a % spread means little when the sign changes)
+    N.num(f"nBoneNinetyCl{lev}", v, 2, f"{bsrc}: a090 {dict(C='coarse', M='medium', F='fine')[lev]} Co1.25n2 Cl_mean", sign=True)
 N.num("nBoneSTwoMed", B1V["S2"][0], 2, f"{bsrc}: a000 medium Co0.625n2_N300A100 Cd_mean")
 N.num("nBoneSTwoCoarse", B1V["S2"][1], 2, f"{bsrc}: a000 coarse Co1.25n2_N300A100 Cd_mean")
 N.num("nBoneSTwoFine", B1V["S2"][2], 2, f"{bsrc}: a000 fine Co1.25n2_N300A100 Cd_mean")
@@ -869,6 +1077,7 @@ N.num("nBoneDone", sum(b1_row(*c) is not None for runs in B1.values() for c in r
 S2H = {al: {lev: (f"a{al}.0_U23.0_SST_wf_Ks0{tag}_Tu1.0_Co2.5n2", f"a{al}.0_U23.0_SST_wf_Ks400{tag}_Tu1.0_Co2.5n2")
             for lev, tag in (("C", "_wfC"), ("M", ""), ("F", "_wfF"))} for al in ("090", "180")}
 ssrc = "stage2_polars.csv, S2h_wf_mesh.txt cases (coarse/fine) and S2e_rerun.txt (medium), maxCo 2.5"
+WF_LEVEL = {}   # spread of the smooth (Ks 0) level over the three wf meshes, for Fig. 1
 for al, tag in (("090", "Ninety"), ("180", "OneEighty")):
     for lev in ("C", "M", "F"):
         a, b = (b1_row("stage2", n) for n in S2H[al][lev])
@@ -877,19 +1086,30 @@ for al, tag in (("090", "Ninety"), ("180", "OneEighty")):
         N.num(f"nWfMesh{tag}Cd{lev}", dcd, 1, f"{ssrc}: a{al} wf mesh {lev}, Ks400 vs Ks0 Cd_mean, %", sign=True)
         N.num(f"nWfMesh{tag}Cl{lev}", dcl, 1, f"{ssrc}: a{al} wf mesh {lev}, Ks400 vs Ks0 Cl_mean, %", sign=True)
     smooth = [b1_row("stage2", S2H[al][lev][0]) for lev in ("C", "M", "F")]
-    N.num(f"nWfMesh{tag}Level", spread([float(r["Cd_mean"]) if r else None for r in smooth]), 1,
-          f"{ssrc}: a{al} Ks0 Cd_mean on the three meshes, spread % of fine")
+    WF_LEVEL[tag] = spread([float(r["Cd_mean"]) if r else None for r in smooth])
+    N.num(f"nWfMesh{tag}Level", WF_LEVEL[tag], 1, f"{ssrc}: a{al} Ks0 Cd_mean on the three meshes, spread % of fine")
 N.num("nWfMeshDone", sum(b1_row("stage2", n) is not None for al in S2H.values() for pr in al.values() for n in pr) - 4, 0,
       f"{ssrc}: finished S2h cases (the 4 medium partners not counted)")
+# refinement ratio of the three wf meshes: sqrt of the cell-count ratio (2D), medium/coarse and fine/medium, alpha 90 and 180
+_ratios = [math.sqrt(float(st2[S2H[al][hi][0]]["n_cells"]) / float(st2[S2H[al][lo][0]]["n_cells"]))
+           for al in ("090", "180") for lo, hi in (("C", "M"), ("M", "F"))]
+if len({rnd(x, 2) for x in _ratios}) != 1:
+    raise SystemExit(f"stage2_polars.csv: the wf mesh refinement ratios differ at 2 dp: {_ratios}")
+N.num("nWfMeshRatio", float(np.mean(_ratios)), 2, "stage2_polars.csv n_cells of the S2h Ks0 cases: sqrt(N_medium / N_coarse) and "
+      f"sqrt(N_fine / N_medium), alpha 90 and 180 ({', '.join(f'{x:.3f}' for x in _ratios)})")
 
 N.num("nMedCdSixTwoFive", cd("section2d", "a180.0_U23.0_SST_medium_Tu1.0_Co0.625n2"), 3,
       "section_polars.csv: a180 medium Co0.625n2 Cd_mean (mean dt about that of the texture mesh at maxCo 2.5)")
+# J1 rough wall: its alpha-180 smooth level (maxCo 2.5) lies nearer the smooth blade's at maxCo 2.5 than at 0.625
+_wf0, _m6 = float(wfrow(180, 0, 2.5)["Cd"]), cd("section2d", "a180.0_U23.0_SST_medium_Tu1.0_Co0.625n2")
+if _m6 is not None and not abs(_wf0 - float(med25["Cd_mean"])) < abs(_wf0 - _m6):
+    raise SystemExit("J1 rough wall: its alpha-180 smooth level is no longer nearer the smooth blade's at maxCo 2.5; reword")
 # alpha 0 restarts (B1 S2): last 100 c/U of each (stated_values.csv, from section_summary.py)
 stated("nRestartContCd", "restart_cont_cd", 2)
 stated("nRestartHystCd", "restart_hyst_cd", 2)
 # the smooth section's edge-on time step (medium mesh, maxCo 2.5 -> 1.25)
 _m90 = [b1_row("section2d", f"a090.0_U23.0_SST_medium_Tu1.0_{co}") or sec.get(f"a090.0_U23.0_SST_medium_Tu1.0_{co}") for co in ("Co2.5n2", "Co1.25n2")]
-N.num("nSecNinetyStep", pct(*(float(r["Cd_mean"]) if r else None for r in _m90[::-1])), 0,
+N.num("nSecNinetyStep", pct(*(float(r["Cd_mean"]) if r else None for r in _m90[::-1])), 1,
       "section_polars.csv: a090 medium Co1.25n2 vs Co2.5n2 Cd_mean, %", sign=True)
 
 # G-code profiles (cfd/geometry/gcode_profiles/, gcode_profile.py): each printed set's own mid-span layer
@@ -911,45 +1131,62 @@ for _s, tag in (("Ra40", "Forty"), ("Ra80", "Eighty")):
     N.num(f"nGcOverScan{tag}", span / scan, 1, f"{gsrc}: {_s} spanwise Ra_lc025 / measured scan Ra_lc025 (surface_roughness.csv)")
 
 # =================================================================== figure 1: each effect next to its numerics
-fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.3, 2.0), gridspec_kw={"width_ratios": [2.15, 1], "wspace": 0.42})
-fams = [("Rough wall, α 90°\nKs 400 µm", eff_wf90, None, step_wf90, ("", "no mesh study", "")),
-        ("Rough wall, α 180°\nKs 400 µm", eff_wf180, None, step_wf180, ("", "no mesh study", "")),
-        ("Texture, α 180°\nt 0.20 mm", eff_tex, None, step_tex, ("", "one mesh: B1", "")),
-        ("Smooth, α 90°", None, mesh_sm90, None, ("no roughness", "", "untested: B1")),
-        ("Smooth, α 180°", None, mesh_sm180, step_sm180, ("no roughness", "", ""))]
+def _pc(v):
+    return f"{v:+.1f}%".replace("-", "−")
+
+
+fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.3, 2.2), gridspec_kw={"width_ratios": [2.15, 1], "wspace": 0.42})
+tex90_20 = next((float(r["dCd_pct"]) for r in B2TEX if float(r["alpha"]) == 90.0 and abs(float(r["t_mm"]) - 0.2) < 1e-9
+                 and r["seed"] == "1" and r["wall_um"] == "20"), None)
+# label, navy effect, the same effect on the 40 um wall (texture), grey: the smooth reference's spread over three
+# meshes ((max - min) / fine, unsigned: rough wall, smooth) or its signed change from the 40 to the 20 um wall
+# (texture), whether grey is a spread, gold: change of the smooth reference over the last halving of maxCo
+fams = [("Rough wall, α 90°\nKs 400 µm", eff_wf90, None, WF_LEVEL["Ninety"], True, step_wf90),
+        ("Rough wall, α 180°\nKs 400 µm", eff_wf180, None, WF_LEVEL["OneEighty"], True, step_wf180),
+        ("Texture, α 180°\nt 0.20 mm", B1V["T2a"][1], eff_tex, B1V["T2a"][0], False, B1V["T1"][0]),
+        ("Texture, α 90°\nt 0.20 mm", tex90_20, B1V["E90t"][0], lev_wall90, False, lev_step90),
+        ("Smooth, α 90°\n(no roughness)", None, None, B1V["E90s"][0], True, b2ts(90.0, 0.3125, "dCd_from_previous_pct")),
+        ("Smooth, α 180°\n(no roughness)", None, None, B1V["S1"][1], True, b2ts(180.0, 0.3125, "dCd_from_previous_pct"))]
 off = (0.27, 0.0, -0.27)
 cols = (NAVY, GREY, GOLD)
-for i, (lab, *vals, notes) in enumerate(fams):
-    y0 = -i
-    for v, dy, c, note in zip(vals, off, cols, notes):
-        if v is None:
-            ax_note = note or "n/a"
-            axa.plot(0, y0 + dy, marker="x", color=INK2, ms=4, lw=0)
-            axa.annotate(ax_note, (0, y0 + dy), xytext=(5, 0), textcoords="offset points", va="center", fontsize=7, color=INK2, style="italic")
+for i, (lab, eff, eff40, mesh_v, is_spread, step_v) in enumerate(fams):
+    for v, dy, c in zip((eff, mesh_v, step_v), off, cols):
+        if v is None:      # no such run, or not finished: no bar
             continue
-        axa.barh(y0 + dy, v, 0.25, color=c)
-        axa.annotate(f"{v:+.1f}%".replace("-", "\u2212"), (v, y0 + dy), xytext=(3 if v >= 0 else -3, 0), textcoords="offset points",
-                     va="center", ha="left" if v >= 0 else "right", fontsize=7, color=INK2)
+        axa.barh(-i + dy, v, 0.25, color=c)
+        if c == GREY and is_spread:    # a spread has no sign: the reference does not rise with the mesh
+            txt = f"{v:.1f}% spread"
+        else:
+            txt = _pc(v) + (f"  (40 µm wall: {_pc(eff40)})" if c == NAVY and eff40 is not None else "")
+        # a negative bar's label sits just right of zero, clear of the row labels
+        axa.annotate(txt, (max(v, 0.0), -i + dy), xytext=(3, 0), textcoords="offset points", va="center", ha="left",
+                     fontsize=6.5, color=INK2)
 axa.set_yticks([-i for i in range(len(fams))], [f[0] for f in fams], fontsize=8)
 axa.axvline(0, color=INK2, lw=0.8)
-axa.set_xlim(-32, 60)
+axa.set_xlim(-12, 140)
 axa.set_xlabel("Change of the section drag (%)", fontsize=8.5)
 axa.set_title("(a) Single blade, 23 m/s", loc="left", fontsize=9)
 axa.tick_params(axis="x", labelsize=8)
-fig.legend(handles=[Patch(color=NAVY, label="roughness effect"), Patch(color=GREY, label="mesh: spread of three meshes"),
-                    Patch(color=GOLD, label="time step halved: change of the reference level")], frameon=False, fontsize=7.5,
-           loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3)
-rot = [("Ks 400 − Ks 0\n(medium, maxCo 4)", float(p10["dCQ"]), float(p10["two_u"]), NAVY),
-       ("fine − coarse\n(smooth, λ 0.10)", rot_mesh, rot_mesh_u, GREY),
-       ("maxCo 2 − maxCo 4\n(smooth, λ 0.15)", rot_step, rot_step_u, GOLD)]
-for j, (lab, v, u, c) in enumerate(rot):
+fig.legend(handles=[Patch(color=NAVY, label="roughness effect"), Patch(color=GREY, label="mesh"),
+                    Patch(color=GOLD, label="maxCo halved")], loc="lower center",
+           bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=7.5)
+# (b) the rotor's Ks-400 gain on each mesh (navy) and at half maxCo (gold), +-2u; band: the B1 rule about October
+rot = [("coarse", B1V["R1"][2], B1P.get(("coarse", "last45")), NAVY),
+       ("medium", float(p10["dCQ"]), {"two_u": p10["two_u"]}, NAVY),
+       ("fine", B1V["R1"][0], B1P.get(("fine", "last55")), NAVY),
+       ("medium, maxCo 2", B1V["R1"][1], B1P.get(("medium_co2", "last45")), GOLD)]
+axb.axvspan(float(p10["dCQ"]) - sv("acc_rotor"), float(p10["dCQ"]) + sv("acc_rotor"), color=NAVY, alpha=0.08, lw=0)
+for j, (lab, v, ur, c) in enumerate(rot):
+    if v is None:
+        continue
     axb.barh(-j, v, 0.5, color=c)
-    axb.errorbar(v, -j, xerr=u, color=INK, lw=0.9, capsize=3)
-axb.set_yticks([-j for j in range(3)], [r[0] for r in rot], fontsize=7.5)
+    if ur is not None:
+        axb.errorbar(v, -j, xerr=float(ur["two_u"]), color=INK, lw=0.9, capsize=3)
+axb.set_yticks([-j for j in range(len(rot))], [r[0] for r in rot], fontsize=7.5)
 axb.axvline(0, color=INK2, lw=0.8)
-axb.set_xlim(-0.022, 0.028)
-axb.set_xlabel("Change of rotor $C_Q$ (±2u)", fontsize=8.5)
-axb.set_title("(b) Rotor, 23 m/s", loc="left", fontsize=9)
+axb.set_xlim(-0.001, 0.0155)
+axb.set_xlabel("Rotor $C_Q$, Ks 400 − Ks 0 (±2u)", fontsize=8.5)
+axb.set_title("(b) Rotor, λ 0.10, 23 m/s", loc="left", fontsize=9)
 axb.tick_params(axis="x", labelsize=7.5)
 save(fig, "fig1_numerics")
 
@@ -1050,11 +1287,11 @@ if SURF_PROF.exists():
                                      ("a090.0_U23.0_SST_wf_Ks400_Tu1.0_Co2.5n2", "rough wall, Ks 400 µm", NAVY, "-")]),
               ("(b) α 180°, convex side to the wind", [("a180.0_U23.0_SST_wf_Ks0_Tu1.0_Co2.5n2", "rough wall, Ks 0", INK2, "-"),
                                      ("a180.0_U23.0_SST_wf_Ks400_Tu1.0_Co2.5n2", "rough wall, Ks 400 µm", NAVY, "-"),
-                                     ("a180.0_U23.0_SST_tex0.000_s1_Tu1.0_Co2.5n2", "texture mesh, t 0", GREY, "--"),
-                                     ("a180.0_U23.0_SST_tex0.200_s1_Tu1.0_Co2.5n2", "texture mesh, t 0.20 mm", GOLD, "-")])]
+                                     ("a180.0_U23.0_SST_tex0.000_s1_Tu1.0_Co2.5n2", "texture, 40 µm wall, t 0", GREY, "--"),
+                                     ("a180.0_U23.0_SST_tex0.200_s1_Tu1.0_Co2.5n2", "texture, 40 µm wall, t 0.20 mm", GOLD, "-")])]
     need = {"name", "face", "loop_over_c", "Cp_1mm", "Cf_1mm"}
     if prof and need <= set(prof[0]) and all(c in byname for _, cs in panels for c, *_ in cs):
-        fig, axs = plt.subplots(2, 2, figsize=(7.3, 2.2), sharex=True, gridspec_kw={"hspace": 0.1, "wspace": 0.2,
+        fig, axs = plt.subplots(2, 2, figsize=(7.3, 1.9), sharex=True, gridspec_kw={"hspace": 0.1, "wspace": 0.2,
                                                                                     "height_ratios": [1.25, 1]})
         for j, (title, cases) in enumerate(panels):
             for case, lab, col, ls in cases:
@@ -1080,9 +1317,10 @@ if SURF_PROF.exists():
             axs[0, j].invert_yaxis()
             axs[1, j].axhline(0, color=INK2, lw=0.5)
             axs[1, j].set_xlabel("position round the wall from tip A, loop/c (grey: square tip faces)", fontsize=7)
-        axs[0, 0].set_ylabel("Cp (1 mm mean)", fontsize=8)
-        axs[1, 0].set_ylabel("Cf (1 mm mean)", fontsize=8)
-        axs[0, 1].legend(frameon=False, fontsize=6.2, loc="lower right", ncol=2, handlelength=1.6, columnspacing=0.8)
+        axs[0, 0].set_ylabel("Cp", fontsize=8)   # 1-mm means: caption
+        axs[1, 0].set_ylabel("Cf", fontsize=8)
+        fig.legend(*axs[0, 1].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4,
+                   frameon=False, fontsize=6.5)
         save(fig, "fig2_surface")
         fig3_state = "data"
     else:
@@ -1104,7 +1342,7 @@ if have_pf:
         dif = {a: sorted([r for r in pfd if r["lam"] == "0.1" and r["a"] == a and r["b"] == "Ks0" and r["blade"] == "mean"],
                          key=lambda r: float(r["theta_mid_deg"])) for a in ("Ks400", "Ks100")}
     rows_n = 2 if dif else 1
-    fig, axs = plt.subplots(rows_n, 3, figsize=(7.3, 1.03 * rows_n + 0.3), sharex=True, squeeze=False,
+    fig, axs = plt.subplots(rows_n, 3, figsize=(7.3, 0.9 * rows_n + 0.25), sharex=True, squeeze=False,
                             gridspec_kw={"wspace": 0.32, "hspace": 0.12})
     qty = (("CQ_blade", "blade torque $C_Q$"), ("CD", "drag $C_D$"), ("CL", "lift $C_L$"))
     for k, (col, lab) in enumerate(qty):
@@ -1131,10 +1369,12 @@ if have_pf:
         axs[-1, k].set_xlabel("blade azimuth θ (°)", fontsize=7.5)
         axs[-1, k].set_xticks(range(0, 361, 90))
     axs[0, 0].set_ylabel("level", fontsize=8)
-    axs[0, 2].legend(frameon=False, fontsize=6.3, loc="lower left")
+    hl, ll = axs[0, 2].get_legend_handles_labels()
     if dif:
         axs[1, 0].set_ylabel("change (±2u)", fontsize=8)
-        axs[1, 2].legend(frameon=False, fontsize=6.3, loc="lower left")
+        h2, l2 = axs[1, 2].get_legend_handles_labels()
+        hl, ll = hl + h2, ll + l2
+    fig.legend(hl, ll, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False, fontsize=6.5)
     for xm, txt, c in ((90, "advancing", NAVY), (270, "returning", INK2)):
         axs[0, 0].text(xm, 0.97, txt, transform=axs[0, 0].get_xaxis_transform(), ha="center", va="top", fontsize=6.3, color=c)
     save(fig, "fig3_rotor_phase")
@@ -1143,7 +1383,7 @@ else:
                 ["cfd/analysis/2026-11-15/out/", "rotor_phase_force*.csv"])
 
 # =================================================================== figure 4: J4, the change against Ks+
-fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.3, 1.75), gridspec_kw={"wspace": 0.32})
+fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.3, 1.65), gridspec_kw={"wspace": 0.32})
 for a, c, mk in ((90, NAVY, "s"), (180, GOLD, "o"), (270, INK2, "^")):
     rows_a = sorted((r for r in B2WF if float(r["alpha"]) == a), key=lambda r: int(r["Ks_um"]))
     if rows_a:
@@ -1165,8 +1405,8 @@ axa.axvspan(lo_b, hi_b, color=GREY, alpha=0.22, lw=0)
 axa.annotate(f"printed blades\nif Ks = k\n({K_LO:.0f}–{K_HI:.0f} µm)", ((lo_b + hi_b) / 2, 30), ha="center", fontsize=6.5, color=INK2)
 for k, lab in ((sv("ks_nom_fs10_um"), "FS 0.10\nnominal"), (sv("ks_nom_fs20_um"), "FS 0.20\nnominal")):
     xk = float(np.interp(k, KS_SWEEP, ksp_sec[90])) if k <= 400 else ksp_sec[90][-1] * k / 400
-    axa.annotate(lab, (xk, -6), ha="center", fontsize=6.5, color=NAVY)
-    axa.plot([xk, xk], [-2.5, -0.5], color=NAVY, lw=0.8)
+    axa.annotate(lab, (xk, -2.2), ha="center", va="top", fontsize=6.5, color=NAVY)
+    axa.plot([xk, xk], [-1.8, -0.3], color=NAVY, lw=0.8)
 axa.axhline(0, color=INK2, lw=0.6)
 axa.set_ylim(-9, 50)
 axa.set_xlim(0, 42)
@@ -1198,7 +1438,7 @@ save(fig, "fig4_ksplus")
 
 # =================================================================== figure 5: J7, tip-speed ratio through the loading
 fans = [("600", "(a)"), (FAN_23, "(b)"), ("1800", "(c)")]
-fig, axs = plt.subplots(1, 3, figsize=(7.3, 1.5), sharey=True, gridspec_kw={"wspace": 0.12})
+fig, axs = plt.subplots(1, 3, figsize=(7.3, 1.4), sharey=True, gridspec_kw={"wspace": 0.12})
 for ax, (fan, tag) in zip(axs, fans):
     wind = np.mean([float(r["wind_mps"]) for r in dwell if r["fan_rpm_cmd"] == fan])
     for s in SETS:
@@ -1215,7 +1455,7 @@ for ax, (fan, tag) in zip(axs, fans):
     ax.set_xlabel("Generator torque (N·m)", fontsize=8)
     ax.tick_params(labelsize=7.5)
 axs[0].set_ylabel("Tip-speed ratio λ", fontsize=8.5)
-axs[0].legend(frameon=False, fontsize=6.5, loc="lower left")
+axs[2].legend(*axs[0].get_legend_handles_labels(), frameon=False, fontsize=6.5, loc="lower left")
 save(fig, "fig5_rotor_speed")
 
 # =================================================================== figure 6: J3, wall data on the turning blade (B2 surface runs)
@@ -1257,15 +1497,57 @@ v = surf("0.100", "advancing", "n_bins_Ks0")
 N.num("nSurfAdvBins", v, 0, f"{usrc} lam 0.100 advancing n_bins_Ks0 (10-deg azimuth bins)")
 v = surf("0.100", "advancing", "frev_convex_Ks0")
 N.num("nSurfAdvFrevConvexZero", 100 * v if v is not None else None, 0, f"{usrc} lam 0.100 advancing frev_convex_Ks0, % of the face")
+# elsewhere in the turn the concave face's reversed-flow share falls (the text says 'falls by up to')
+fc = [surf("0.100", s, "d_frev_concave") for s in ("downwind", "returning", "upwind")]
+if all(x is not None for x in fc):
+    if any(x >= 0 for x in fc):
+        raise SystemExit(f"{usrc}: d_frev_concave at lam 0.100 is not negative in every sector outside the advancing one: {fc}")
+    N.num("nSurfFrevConcaveMax", max(-100 * x for x in fc), 0,
+          f"{usrc} lam 0.100 max of -100 x d_frev_concave over downwind, returning and upwind (points)")
+else:
+    N.pending("nSurfFrevConcaveMax", f"{usrc} lam 0.100 d_frev_concave")
+# the surface runs (_surf: the October medium-mesh pairs rerun with wall sampling) and their own C_Q
+SURF_RUN = "A_rot_U23.0_lam{lam}_SST_medium_Ks{ks}_senseCCW_rev50a45{s}"
+sr = {(lam, ks, s): rcp.get(SURF_RUN.format(lam=lam, ks=ks, s=s)) for lam in ("0.100", "0.120") for ks in (0, 400) for s in ("", "_surf")}
+ok_s = all(sr[(lam, ks, "_surf")] for lam in ("0.100", "0.120") for ks in (0, 400))
+N.num("nSurfGainTen", float(sr[("0.100", 400, "_surf")]["CQ_mean"]) - float(sr[("0.100", 0, "_surf")]["CQ_mean"]) if ok_s else None, 4,
+      "rotor_cp.csv CQ_mean, A_rot_U23.0_lam0.100_SST_medium_Ks400_senseCCW_rev50a45_surf minus the Ks0 _surf row", sign=True)
+N.num("nSurfRepeatTwelve", float(sr[("0.120", 0, "_surf")]["CQ_mean"]) - float(sr[("0.120", 0, "")]["CQ_mean"])
+      if ok_s and sr[("0.120", 0, "")] else None, 4,
+      "rotor_cp.csv CQ_mean, A_rot_U23.0_lam0.120_SST_medium_Ks0_senseCCW_rev50a45_surf minus the same case without _surf", sign=True)
+N.num("nSurfGainTwelve", float(sr[("0.120", 400, "_surf")]["CQ_mean"]) - float(sr[("0.120", 0, "_surf")]["CQ_mean"]) if ok_s else None, 4,
+      "rotor_cp.csv CQ_mean, A_rot_U23.0_lam0.120_SST_medium_Ks400_senseCCW_rev50a45_surf minus the Ks0 _surf row", sign=True)
+# the four reruns against their October runs (J3): only the lambda-0.12 Ks-0 one moves by more than its pair's 2u
+ok_o = ok_s and all(sr[(lam, ks, "")] for lam in ("0.100", "0.120") for ks in (0, 400))
+rep = ({(lam, ks): float(sr[(lam, ks, "_surf")]["CQ_mean"]) - float(sr[(lam, ks, "")]["CQ_mean"])
+        for lam in ("0.100", "0.120") for ks in (0, 400)} if ok_o else {})
+pair_u = {"0.100": float(p10["two_u"]), "0.120": float(p12["two_u"])}
+if rep and (abs(rep[("0.120", 0)]) <= pair_u["0.120"]
+            or any(abs(v) > pair_u[k[0]] for k, v in rep.items() if k != ("0.120", 0))):
+    raise SystemExit(f"rotor_cp.csv: the _surf reruns against October changed ({rep}); reword J3")
+N.num("nSurfRepeatMax", max(abs(v) for k, v in rep.items() if k != ("0.120", 0)) if rep else None, 4,
+      "rotor_cp.csv CQ_mean, _surf minus October, max |change| over the other three reruns (lambda 0.10 Ks 0 and 400, lambda 0.12 Ks 400)")
+for nm, suf in (("nSurfRanks", "_surf"), ("nOctRanks", "")):
+    rk = {sr[(lam, ks, suf)]["nProcs"] for lam in ("0.100", "0.120") for ks in (0, 400)} if ok_o else set()
+    if len(rk) > 1:
+        raise SystemExit(f"rotor_cp.csv: the {suf or 'October'} medium-mesh pair runs differ in nProcs {rk}")
+    N.num(nm, float(rk.pop()) if rk else None, 0, f"rotor_cp.csv nProcs of the four medium-mesh pair runs ({suf or 'October'}; one value)")
+# the medium-mesh Ks-400 gain in % over the October runs and the B2 reruns, lambda 0.10 and 0.12 (J4)
+_gpct = [float(p10["rel_change_pct"]), float(p12["rel_change_pct"])] + (
+    [100 * (float(sr[(lam, 400, "_surf")]["CQ_mean"]) / float(sr[(lam, 0, "_surf")]["CQ_mean"]) - 1) for lam in ("0.100", "0.120")]
+    if ok_s else [])
+N.num("nRotGainPctLo", min(_gpct) if ok_s else None, 0, f"{rsrc} rel_change_pct (lambda 0.1, 0.12) and rotor_cp.csv _surf pairs "
+      "(Ks400 / Ks0 - 1), medium mesh, min", sign=True)
+N.num("nRotGainPctHi", max(_gpct) if ok_s else None, 0, "as nRotGainPctLo, max", sign=True)
+nrev_s = {float(sr[(lam, ks, "_surf")]["n_avg_rev"]) for lam in ("0.100", "0.120") for ks in (0, 400)} if ok_s else set()
+if len(nrev_s) > 1:
+    raise SystemExit(f"rotor_cp.csv: the four _surf runs differ in n_avg_rev {sorted(nrev_s)}")
+N.num("nRevSurf", nrev_s.pop() if nrev_s else None, 0, "rotor_cp.csv n_avg_rev of the four _surf rows (one value)")
 
 # =================================================================== provenance.tex
 unused = sorted(set(SV) - SV_USED)
 if unused:
     print("note: stated values not used:", ", ".join(unused))
-
-
-def git(*args):
-    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True).stdout
 
 
 def sha(paths):
@@ -1280,16 +1562,13 @@ def sha(paths):
 
 rels = {label: [str(p.relative_to(REPO)) for p in paths] for label, paths in INPUTS.items()}
 tracked = set(git("ls-files", "--", *[r for v in rels.values() for r in v]).split())
-changed = set(git("diff", "--name-only", "HEAD").split())
-head = git("rev-parse", "--short=7", "HEAD").strip()
-dirty = bool(git("status", "--porcelain", "--untracked-files=no").strip())
 when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
 def status(label):
     files = rels[label]
     if all(f in tracked for f in files):
-        return "tracked, modified" if any(f in changed for f in files) else "tracked"
+        return "modified" if any(f in GIT_CHANGED for f in files) else "tracked"
     ignored = git("check-ignore", *files).split()
     return "local" if ignored else "untracked"
 
@@ -1303,11 +1582,12 @@ for label in sorted(INPUTS):
     d, _, base = label.rpartition("/")
     n = len(INPUTS[label])
     st = status(label)
-    groups.setdefault(d, []).append(f"{base.replace('_', chr(92) + '_')}{f' ({n} files)' if n > 1 else ''} {sha(INPUTS[label])}"
+    # a break is allowed after each underscore, so a long file name does not overrun the line
+    groups.setdefault(d, []).append(f"{base.replace('_', chr(92) + '_' + chr(92) + 'allowbreak{}')}{f' ({n} files)' if n > 1 else ''} {sha(INPUTS[label])}"
                                     f"{'' if st == 'tracked' else ' ' + st}")
 items = [f"\\nolinkurl{{{d}/}} " + ", ".join(v) for d, v in groups.items()]
 lines = ["% provenance.tex: generated by make_figures.py; do not edit.",
-         f"\\newcommand{{\\BuildGit}}{{{head}{' (+ uncommitted changes)' if dirty else ''}}}",
+         f"\\newcommand{{\\BuildGit}}{{{GIT_HEAD}{' (+ uncommitted changes)' if GIT_DIRTY else ''}}}",
          f"\\newcommand{{\\BuildDate}}{{{when}}}",
          f"\\newcommand{{\\NInputs}}{{{len(INPUTS)}}}",
          "\\newcommand{\\ProvenanceList}{%", "; ".join(items) + ".}"]
