@@ -29,16 +29,22 @@ matches a logged step; the integral of `pMean` and `wallShearStressMean` reprodu
 
 ## Answer
 
-1. **The jumps are numerical** (inferred from the measured evidence below; restart (0) tests it directly).
-   This holds for the broadband part of the noise, which carries 73–96 % of the drag variance at St 2–25. In
-   89–100 % of the steps of these records the pressure–velocity coupling does not converge. The first pressure
-   solve starts 0.14–0.73 out of balance (normalised residual), against 4e-5 to 2e-3 in healthy records. The
-   PISO correctors lower it by at most 39 %, and the second outer iteration starts from the same value again.
-   The resulting step-to-step pressure noise sits at the wall: at the tip-A inner corner at α 180, and along the
-   whole wall at α 270. It reaches the drag through the pressure. A narrowband high-frequency component matters
-   only at α 180 with maxCo 0.625 (St 14.6: 12× the band median, 27 % of the St 2–25 variance). At maxCo 0.3125
-   and at α 270 the largest peak is 1.7–2.1× the median with 4–5 % of the variance, just above the white-noise
-   level of this measure (1.4–1.8×, 1–2 %).
+1. **The jumps are numerical** (inferred from the measured evidence below; restart (0) did not decide it
+   directly, see Restart results). In 89–100 % of the steps of these records the pressure–velocity coupling does
+   not converge. The first pressure solve starts 0.14–0.73 out of balance (normalised residual), against 4e-5 to
+   2e-3 in healthy records. The PISO correctors lower it by at most 39 %, and the second outer iteration starts
+   from the same value again. The resulting pressure noise sits at the wall: at the tip-A inner corner at α 180,
+   and along the whole wall at α 270. It reaches the drag through the pressure. The every-step record of restart
+   (0) shows that the drag does not jump from one step to the next: lag-1 0.839–0.917, and an r.m.s. change per
+   step of 0.41–0.57 of its r.m.s. (white noise 1.41). The jumps between samples come from fluctuations at
+   St 25–800 (periods of 4–130 steps) that the 0.02-c/U samples alias: 98.5 % of the mean square of the
+   sample-to-sample change at α 180, and 63.5 % at α 270, where the rest is content at St 25 and below of the same
+   red, broadband spectrum. At α 180 (maxCo 0.625) a narrowband component at St 28–40 holds 41.9 % of the
+   every-step variance. Its alias band, St 10–22, covers the samples' St 14–16 hump (12× the band median, 27 % of
+   the St 2–25 variance; T2). The switch of restart (b), a purely numerical change, removed both (St 28–40: 1.6 %
+   of the variance; the hump: 1.4× the median) and left the shedding (St 0.222): numerical too (inferred). At
+   maxCo 0.3125 and at α 270 the samples' largest peak is 1.7–2.1× the median with 4–5 % of the variance, just
+   above the white-noise level of this measure (1.4–1.8×, 1–2 %).
 2. **Not sub-step mixing and not the time-step limiter** (measured). Each sample is one end-of-step value,
    60–130 steps from the last; the step is constant to about 2e-5 per step, and the limiter holds Co_max at
    maxCo. The 0.02-c/U samples cannot exclude a signal that is smooth from step to step but faster than their
@@ -291,16 +297,147 @@ drives it) or only with a change of flow state over c/U.
   maxCo-1.25 run gives 1.220, 31–35 % higher), 0.2172 ± 0.0018 at α 270.
 - `../2026-12-06/src/b2_effects.py` and the report are not edited here.
 
+## Restart results (16 Dec 2026)
+
+The five restarts ran on Unity on 16 Dec 2026 from the 150-c/U fields, as proposed above. `src/restart_verdict.py`
+prints every number in this section: tables V0–V4, the verdicts and 50 checks, in about 3 s once the logs are
+cached (`--cache`, shared with `jump_diagnosis.py`). It writes nothing else and exits non-zero if a check fails.
+```
+nice -n 10 python3 cfd/analysis/2026-12-16/src/restart_verdict.py --cache "${TMPDIR:-/tmp}/jump_cache"
+```
+It reads the restart folders (local, git-ignored), their sources and the 450-c/U continuation, and imports
+`jump_diagnosis.py` (the clean test as in T8, jump ratio, lag-1, σ_w) and `logscan.py`. Checks: one
+`forceCoeffsStep` row per logged step, with every `forceCoeffs1` sample among them at the same Cd; the switch in a
+log exactly when it is in that run's `controlDict`; `fvSchemes`, `fvSolution` and `decomposeParDict` byte-identical
+to the source's, and `controlDict` and `caseParameters` different only by the restart's own entries; each run at
+its end time; each write interval a whole number of the run's first steps; the sources' clean test as in T8; the
+noisy means as rounded in the Recommendation.
+
+| Restart | Folder in `cfd/` | Source | c/U | Steps | Wall time (ranks), core-hours |
+|---|---|---|---|---|---|
+| (0) α 270 | `stage2/runs/_jump0_a270_tex0_n10` | T270 t0 | 150–152 | 6,175 | 0.28 h (32), 8.8 |
+| (0) α 180 | `section2d/runs/_jump0_a180_Co0p625` | S180 Co0.625 | 150–152 | 6,518 | 0.14 h (16), 2.2 |
+| (a) α 270, switch | `stage2/runs/_ddtcorr_a270_tex0_n10` | T270 t0 | 150–170 | 61,845 | 2.81 h (32), 89.8 |
+| (b) α 180, switch | `section2d/runs/_ddtcorr_a180_Co0p625` | S180 Co0.625 | 150–170 | 65,423 | 1.64 h (16), 26.3 |
+| (c) control, α 270, t 0.025 mm, switch | `stage2/runs/_ddtcorr_a270_tex0p025_n10` | T270 t0.025 | 150–160 | 32,419 | 0.68 h (32), 21.8 |
+
+Measured (V0): Co_max/maxCo 0.9995–1.0021 (1st–99th percentile) in every restart. The logs of (a)–(c), and only
+those, print the switch ("Overriding OptimisationSwitches … experimentalDdtCorr 1").
+
+**(0): neither outcome of its rule** (V1; measured, calculated). Every-step drag over 150–152 c/U, α 270 / α 180:
+- Lag-1 0.917 / 0.839 (from step 300: 0.917 / 0.836; the content above St 25 alone: 0.832 / 0.827). Neither below
+  0.5 nor at least 0.99.
+- The spectrum is not flat. The mean PSD over the top half of the band is 0.024 / 0.033 of that at St 25 to half
+  the step Nyquist frequency (St 1,544 / 1,629; white noise 1). From St 5–25 to St 1,200–Nyquist it falls 2,190 /
+  26 times (Welch, 1024-step segments).
+- Above St 25 lies 49.1 / 93.2 % of the variance (periodogram of the whole record).
+
+The rule gives no consequence for this case, so (0) does not decide numerical against aliased-physical. It does
+show what the jumps are made of:
+- The drag does not jump from one step to the next. Its r.m.s. change per step is 0.41 / 0.57 of its r.m.s.
+  (white noise 1.41), and its jump ratio 0.27 / 0.33, against 0.90 / 1.12 in the same run's 0.02-c/U samples.
+- The jumps between samples come mostly from fluctuations at St 25–800, with periods of 4 to 124 / 130 steps,
+  which the samples, 62 / 65 steps apart, alias: they give 63.5 / 98.5 % of the mean square of the drag change
+  over the sample spacing. At α 270 the other 36.1 % comes from content at St 25 and below, which the samples
+  resolve. Above St 800 (periods under 4 steps) lies 1.0 / 3.1 % of the variance.
+- α 270: red and broadband, with no narrowband part (the samples' spectrum, every phase averaged, peaks at St 4.5,
+  2.0× the St 2–25 median). α 180: a narrowband component at St 28–40 holds 41.9 % of the variance (drag peak
+  St 30.2, 101× the St 25–200 median; lift St 38.2). At 50 samples per c/U it folds to St 10–22, which covers the
+  samples' St 14–16 hump (Finding 2); 2 c/U cannot show that the hump is this alias.
+- Both restarts reproduce the source's solver state: median first pressure residual 0.728 / 0.209 (sources over
+  50–150 c/U: 0.720 / 0.219), every step above 0.1; in their samples, jump ratio 0.90 / 1.12 and lag-1 +0.17 /
+  −0.20 (sources 0.88 / +0.18, 1.17 / −0.34). The α-270 noise level is typical of the source (sample r.m.s. above
+  St 2: 0.123, against 0.093–0.145 in its 50 two-c/U windows over 50–150 c/U). The α-180 one is below all 50 of
+  the source's (0.020 against 0.023–0.046, median 0.034).
+
+**(a)–(c): the switch** (V2–V4; measured, calculated). The clean test over the last 10 c/U, as in T8, and each
+source over its last 10 c/U before the restart (140–150 c/U):
+
+| | Median first p residual | Steps above 0.1 | σ_w | Clean test |
+|---|---|---|---|---|
+| (a) α 270, 160–170 c/U | 0.728 | 100 % | 0.115 | not clean |
+| its source | 0.726 | 100 % | 0.115 | not clean |
+| (b) α 180, 160–170 c/U | 0.125 | 60.2 % | 0.0458 | not clean |
+| its source | 0.216 | 100 % | 0.0429 | not clean |
+| (c) control, 150–160 c/U | 5.58e-5 | 0 % | 1.94e-7 | clean |
+| its source | 3.61e-5 | 0 % | 2.23e-7 | clean |
+
+- (a): the switch was read (step 1's first pressure solve starts at 0.741318, against 0.731629 in (0) and 0.731638
+  in the continuation) and changes nothing measured. The 1-c/U residual medians stay at 0.72–0.74 over the 20 c/U.
+  By step range, the r.m.s. step change of Cd is 0.053–0.061, against 0.054–0.066 in (0). Lag-1 is 0.918 (0.917),
+  and St 25–100 / 100–800 / above 800 hold 20.2 / 27.8 / 1.0 % of the variance (20.1 / 28.0 / 1.0 %). The noise
+  dies neither within a few steps nor over 20 c/U. (0) is a reference by statistics only, not step by step.
+  OpenFOAM fits a whole number of steps to the next write, so the write interval sets the step (V0): 6,159 steps
+  per 2 c/U in (0) and 30,793 per 10 c/U in (a) and the continuation, 6.5e-5 apart. That alone separates the
+  records: (0) and the continuation, neither with the switch, differ by 0.232 in Cd (1.7 r.m.s.) at their first
+  sample (150.02 c/U).
+- (b): the switch lowers the residual signature partly. The first residual falls from 0.238 at step 1 to 0.045 at
+  step 10, then rises; the 1-c/U medians settle at 0.11–0.14. The drag noise does not fall; it moves to higher St.
+  St 25–100 / 100–800 hold 7.3 / 84.3 % of the every-step variance over 160–170 c/U, against 53.4 / 36.7 % in (0),
+  and the St 28–40 component drops from 41.9 to 1.6 %. In the samples the St 14–16 level falls from 7.2 times the
+  St 2–25 median (source, 50–150 c/U) to 1.4 (151–170 c/U). Against the source's own record the samples are
+  slightly noisier: r.m.s. above St 2 of 0.0437 and 0.0439 per 10 c/U, 1.29 times the median of the source's ten
+  windows (0.0307–0.0393, median 0.0339); σ_w 0.0517 and 0.0457, against 0.0370–0.0493. Against (0), quieter than
+  any of the source's 2-c/U windows, the rise looks two-fold (every-step r.m.s. 0.0443 against 0.0223). The flow
+  state stays: the lift samples shed at St 0.222 (source 0.224).
+- (c): clean, as its source. The switch transient is short: first residual 2.7e-2 at step 1, 9.6e-4 at step 2,
+  4.5e-5 at step 100. The mean drag over 151–160 c/U (every step, weighted by its step) is 0.16024, +0.06 % from
+  the source's 0.16014 over 50–150 c/U, within the source's own range of 10-c/U block means (−0.18 to +0.20 %; a
+  slow St-0.06 oscillation). This is the control's shift.
+
+**What follows** (Recommendation, 'Not clean'). (a) and (b) are not clean: the coefficient is a symptom. At α 270
+restart (a) settles this. At α 180, Finding 4 left the decision to (a) and gave (b) the residual signature to test:
+the switch lowered it partly, not to clean, and moved the drag noise to higher St instead of lowering it.
+- The mean comparison applies to clean runs only and is not reached. The noisy means stand only as quoted, with
+  their batch SE: 0.2128 ± 0.0027 and 0.2172 ± 0.0018 at α 270, 0.9034 ± 0.0010 at α 180. A bias from the noisy
+  state stays untested, and the α-270 texture changes are still not given against 0.217 ± 0.002.
+- For context only (both runs noisy; V4): (a) 0.21376 over 151–170 c/U, +0.43 % and −1.56 % against the two α-270
+  means; 19 c/U of this record do not resolve 2 % (the continuation's 10-c/U block means span 0.1944–0.2339).
+  (b) 0.89282, −1.17 %; its means over 151–160 and 160–170 c/U, 0.89101 and 0.89445, lie below the source's
+  10-c/U block-mean range (0.9002–0.9108). Inferred: the switch moved the α-180 noisy-state mean by about 1 %.
+- Inferred: the St 28–40 component at α 180 is numerical. A purely numerical change removed it, with the samples'
+  St 14–16 hump, and left the shedding.
+- Which α-180 state is the model's answer at small steps stays open.
+
+**Earlier text these results qualify** (left as written; to revise at the next edit):
+- Answer 2 and Finding 1, last sentence: (0) has recorded every step; the content above St 25 is there and
+  aliased.
+- Finding 2: "broadband up to the sampling Nyquist frequency" describes the samples only. The St 14–16 hump fits
+  the alias of the St 28–40 component (inferred numerical) rather than a shear-layer oscillation.
+- Finding 5: the drag evolves over several steps (lag-1 0.839–0.917), so the opening premise no longer separates
+  physical from numerical, and at α 180 the noise is not only broadband. "It is small": the St 28–40 component
+  holds 41.9 % of the every-step variance at α 180 (150–152 c/U).
+- Finding 6, "near white": white in the samples only; at every step the PSD falls 2,190 / 26 times from St 5–25 to
+  St 1,200–Nyquist. The means still average down (T5).
+- Recommendation: the two outcomes of rule (0) did not cover the measured case. Post-processing: the bias stays
+  untested after (a) and (b).
+
+**Next step** (proposed). The 'Not clean' lever: restart the α-270 reference and α 180 at maxCo 0.625 from the same
+150-c/U fields with each step converged (PIMPLE `residualControl` on p, `nOuterCorrectors` about 20, relaxation
+p 0.3 / U 0.7 in the non-final iterations), 20 c/U each, with `forceCoeffsStep`, judged by the same clean test. At
+3–10 times the cost per step of (a) and (b) (the inferred factor above): 8–28 h on 32 ranks (269–898 core-hours)
+and 5–16 h on 16 ranks (79–263 core-hours). If they are clean, the noise depends on converging the coupling, so it
+is numerical (inferred), and the mean comparison applies, with (c)'s +0.06 % as the control's shift. If not: finer
+tip-corner cells, the alternative named above. `restart_verdict.py` names its five runs and checks `fvSolution`
+against the source's; both need changing for these runs.
+
 ## Open points
-- Numerical or physical, directly: restart (0).
-- Cause or symptom: the coefficient jump is a correlate, clearly so only at α 270. Restart (a) decides it
-  there; at α 180, (b) tests the switch on the residual signature.
-- Which α-180 state is the model's answer at small steps: the noisy one (shedding, Cd 0.90–0.93) or a clean
-  one. Both α-180 runs that left the state ended steady (maxCo 1.25: Cd 1.22; the 20 µm wall: 1.046).
-  Restart (b) decides it.
-- The St 14–18 component at α 180 (tone at maxCo 1.25, hump at 0.625, trace at 0.3125) may be a
-  separated-shear-layer mode of the model or numerical. It carries 1e-4 to about 0.02 of drag r.m.s. and does
-  not affect the means.
+- Numerical or physical, directly: restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart results),
+  so "numerical" stays inferred. A clean converged-step restart (Next step) would show that the noise depends on
+  converging the coupling.
+- Cause or symptom: restart (a) settles it at α 270 as a symptom (not clean; nothing measured changed). At α 180,
+  (b) lowered the residual signature partly (median 0.216 to 0.125; steps above 0.1 from 100 to 60.2 %), not to
+  clean.
+- Which α-180 state is the model's answer at small steps: the noisy one (shedding, Cd 0.90–0.93) or a clean one.
+  Both α-180 runs that left the state ended steady (maxCo 1.25: Cd 1.22; the 20 µm wall: 1.046). Restart (b) did
+  not decide it: not clean, and still shedding (St 0.222). A clean converged-step restart would.
+- Whether the noisy state biases the means: untested. Neither (a) nor (b) was clean, so the mean comparison was
+  not reached.
+- The St 14–18 component at α 180 (tone at maxCo 1.25, hump at 0.625, trace at 0.3125): at maxCo 0.625 the hump
+  fits the alias of the St 28–40 component that restart (b) removed (inferred numerical). The tone at maxCo 1.25
+  and the trace at 0.3125 are not explained. A 2-c/U every-step restart at maxCo 0.3125 (12,800 steps,
+  4.3 core-hours; proposed) would show whether the St 28–40 component moves with the step. It carries 1e-4 to
+  about 0.02 of drag r.m.s. and does not affect the means.
 - Why α 165–195, and α 270 on the 20 µm wall, fall into the state while α 0 and 90 mostly do not is not
   established. The common feature is slow near-wall flow next to a sharp tip corner (inferred).
 - T6 samples 40 stretches of each log, not every step; T1–T5 and T8 use every step.
