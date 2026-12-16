@@ -55,7 +55,8 @@ STAGES = {
                                                       "queues/S2e_rerun.txt",
                                                       "queues/S2f_verify.txt",
                                                       "queues/S2h_wf_mesh.txt",
-                                                      "queues/S2g_mechanisms.txt"]),
+                                                      "queues/S2g_mechanisms.txt",
+                                                      "queues/S2i_wall10.txt"]),
 }
 
 _LOADED = {}

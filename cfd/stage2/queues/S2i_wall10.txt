@@ -1,0 +1,18 @@
+# J1 closure for the resolved texture (reports/cfd_verification_2026-12, Table 1, "What closes it"), submitted
+# 16 Dec 2026. B1/B2 found the texture's effect not converged in the cell length along the wall: from 40 to
+# 20 um (nseg 5 to 10) the drag rise at alpha 180 fell from +13.6 to +5.9 %, and at alpha 90 the flow switched
+# from shedding to nearly steady (+93.9 % at t 0.20, against +48.7 % on the 40 um wall).
+#
+# W10  the 10 um wall (nseg 20), alpha 90 and 180, t 0 and 0.20 mm, maxCo 2.5 (as B2).
+# H90  the 20 um wall (nseg 10) at half maxCo (1.25), alpha 90, t 0 and 0.20: does the switch hold at the
+#      smaller step? (On the 40 um wall, half maxCo moved the alpha-90 rise from +48.7 to +55.8 %.)
+# SST, 23 m/s, Tu 1 %, 150 c/U with the last 100 averaged; seed 1.
+# Cost (from the B2 runs on the 20 um wall: 442-660 core-h, 14-21 h on 32 ranks): about 2-4 x that per 10 um
+# run (more cells along the wall and a smaller step at the same maxCo), about 2 x per half-maxCo run.
+# Submit: python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2i_wall10.txt --ntasks 32
+90   23.0  SST  tex  t=0     nseg=20 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0.2   nseg=20 maxco=2.5 nconv=150 navg=100
+180  23.0  SST  tex  t=0     nseg=20 maxco=2.5 nconv=150 navg=100
+180  23.0  SST  tex  t=0.2   nseg=20 maxco=2.5 nconv=150 navg=100
+90   23.0  SST  tex  t=0     nseg=10 maxco=1.25 nconv=150 navg=100
+90   23.0  SST  tex  t=0.2   nseg=10 maxco=1.25 nconv=150 navg=100
