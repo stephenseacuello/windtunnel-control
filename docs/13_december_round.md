@@ -181,7 +181,8 @@ report, Table 6: "after scans"). The settings, read from those headers:
 - **Fields.** One per set, as on 1 Oct; two on FS040, as on FS 0.20, the coarsest 1 Oct set
   (proposed). Write down the blade, the face, the distance from the near end and the position
   across the chord: the 1 Oct locations were not recorded (§12, question 7).
-- **Names.** Set the measurement data name to `<set>_B<n>_<face>_<k>`, for example
+- **Names.** Set the measurement data name to `<set>_B<n>_<face>_<k>`, with face `convex` or
+  `concave` in lower case (proposed) and `<k>` the field number from 1, for example
   `FS040_B2_convex_1`. The export adds `_Height`, as "20 1" became `20 1_Height.csv` (inferred
   from the six 1 Oct files). Save to `keyence readings <YYYYMMDD>/` at the repository root, with the
   screenshot under the same name. Each height file is about 7 MB.
@@ -193,10 +194,15 @@ report, Table 6: "after scans"). The settings, read from those headers:
     absolute deviation; Ra is the same after an ISO 16610-21 Gaussian filter, λc = 0.25 mm, with
     λc/2 dropped at each end; the layer period is the spectral peak between 60 and 320 µm.
   - `by_rotor()` reads only the files named in its `SCANS` table, from the folder set in
-    `reports/roughness_2026-09/src/data.py` (`keyence readings 20261001/`). New scans need entries
-    there or a December reader (not yet written).
+    `reports/roughness_2026-09/src/data.py` (`keyence readings 20261001/`). New scans are read by
+    the December scan reader below, `reports/roughness_2026-09/src/keyence_december.py`, which
+    leaves this module unchanged.
   - The scan height k used for the CFD stand-ins (half the 1–99 % height range) is not in that
-    module; it was computed for the 7 Oct meeting notes.
+    module. It was computed for the 7 Oct meeting notes; that code was not found in the repository.
+    The December scan reader levels each column with a least-squares line, as `display_map()`
+    does, unclipped, and takes half the 1–99 % range of all heights. This reproduces the published
+    values, 38.4–38.6 µm ("about 38") and 83.7 and 96.6 µm ("84–97") (inferred: the 7 Oct method
+    is not recorded).
 - **Check each map before leaving the instrument.** The 1 Oct maps lost 1.8 % or fewer of their
   columns, FS 0.20 5.1 % (1 Oct report, App. B); FS040's programmed displacement is twice FS 0.20's.
   From the repository root, with the system `python3` (numpy and scipy):
@@ -207,6 +213,33 @@ report, Table 6: "after scans"). The settings, read from those headers:
 
   On `keyence readings 20261001/baseline_Height.csv` it gives Pa 19.0 µm, Ra 12.7 µm, a layer period
   of 203 µm and 1036 of 1054 columns kept (run 6 Dec).
+- **Process the session the same day.** From the repository root, with the same `python3`:
+
+  ```bash
+  python3 reports/roughness_2026-09/src/keyence_december.py "keyence readings YYYYMMDD"
+  ```
+
+  - It reads every file of the folder named as above, runs `load()` and `analyse()` unchanged and
+    adds k. It writes `keyence_<YYYYMMDD>_scans.csv` (per scan: set, blade, face, field number
+    (`scan`), Ra, Pa, k, spectral peak, kept-column and valid-pixel fractions, map size,
+    screenshot) and `keyence_<YYYYMMDD>_sets.csv` (per set: means, spreads, smallest and largest k)
+    to `reports/roughness_2026-09/build/keyence/` (`--out` for another folder).
+  - It flags a scan whose header differs from the table above, the field included (outside 1 Oct's
+    1053–1100 × 769–774 pixels, or a map read at another size than its header gives, as from a file
+    cut short); whose data name is not its file name; or whose date is not the folder's. It lists
+    the files whose names it does not recognise and those it cannot read. Exit status 1 when a file
+    cannot be read or no scan is found; flags and skipped files leave it at 0.
+  - The spectral peak, which `analyse()` gives as the layer period, is one only where the map shows
+    layer lines: the 1 Oct report measures none for FS 0.20, whose texture hides them (Table 1); its
+    two fields peak at 285 and 229 µm. The sets file leaves a set's peak blank when its fields'
+    peaks differ by more than 10 % of their mean (proposed), as FS020's do (21 %).
+  - On `keyence readings 20261001/`, read through the `SCANS` table (blade and face not recorded),
+    the sets file reproduces `reports/roughness_2026-09/build/derived/surface_roughness.csv`:
+    scans, columns, profiles, Pa, Ra (12.7, 9.4, 8.2 and 10.3 µm for Plain1, FS005, FS010, FS020),
+    spreads, and the layer period as the spectral peak, blank for FS020. k comes out 38.4, 38.6 and
+    38.6 µm, and 83.7 and 96.6 µm for the two FS020 fields (calculated), consistent with the
+    published "about 38" and "84–97" (inferred method). Run 16 Dec,
+    `tests/test_keyence_december.py`.
 - **Proposed, if instrument time allows** (1 Oct report §8, recommendation 5): fields at fixed
   locations on two blades and both faces, for all seven sets.
 
@@ -251,7 +284,7 @@ python src/tunnel_node.py read            # against the reference thermometer
 | Run (`--blade`) | `v1_<set>_m<k>_<YYYYMMDD>`. A repeat on the same mounting adds a letter, `v1_FS040_m1b_<YYYYMMDD>`; a new mounting takes the set's next unused number, `v1_FS040_m3_<YYYYMMDD>`, and the run sheet says why | — |
 | Rig files | `sweep_<run>_points.csv`, `_summary.csv`, `_trace.csv`, written by `blade_sweep.py` | `logs/` |
 | Rotor speed | `sweep_<run>_RPM.csv`, one per mounting; stored `gzip -9 -n` with SHA256SUMS and a README, as `reports/roughness_2026-09/inputs/taegu_rpm_20261001/` | `logs/tacho_<YYYYMMDD>/` (proposed) |
-| Scans | `<set>_B<n>_<face>_<k>_Height.csv` and `.png` | `keyence readings <YYYYMMDD>/` |
+| Scans | `<set>_B<n>_<face>_<k>_Height.csv` and `.png`; face `convex` or `concave` (proposed), `<k>` the field number | `keyence readings <YYYYMMDD>/` |
 | Photos | `<YYYYMMDD>_<code>.jpg`: R1, R2, R4, S1, S2 (S3–S6, R5 if time allows); blades `<YYYYMMDD>_<set>_<face>.jpg` | `cfd/inputs/photos/` (checklist rule) |
 | Rotation | slow-motion video, off the repo; a still, `<YYYYMMDD>_rotation.jpg` | `cfd/inputs/photos/` |
 | Rig records | rows of the record table | `cfd/inputs/rig_geometry.json` (`cfd/MEASUREMENTS_NEEDED.md` §5) |
@@ -366,6 +399,8 @@ The run sheet (replace the date with the day's):
 - ☐ Keypad in LOC, E-stop pressed. Spin the rotor by hand three times, letting it stop each time,
   and write down each spin's clock time.
 - ☐ Stop the logger file. Take the set off.
+- ☐ The person at the logger copies `sweep_<run>_RPM.csv` to `logs/tacho_<YYYYMMDD>/` on the
+  host; run the session check with `--logger` on it (§9.1) before the next mounting.
 
 ---
 
@@ -488,7 +523,7 @@ print(len(d), "set points; largest |difference|", round(d.abs().max(), 2), "A at
 | `limited_by` | each `power-rolloff`, `load-cutout` or `rotor` (`docs/07_blade_campaign.md`: `rotor` is "fine") (1 Oct: 110 and 2 of 112 ladders, 1 Oct report §2.3) | `ceiling`: repeat with a higher `--max-amps`, which the fingerprint excludes (`docs/07_blade_campaign.md`) |
 | Air | `air_temp_c` and `air_pressure_pa` in the header; offset not "NOT SET" | Write them from the reference thermometer and barometer (§3.7); fix the node before the next run |
 | Fan | fan-motor current at each set point within 0.1 A of run 1 (command above), as across all 1 Oct runs (1 Oct report §2.2) | Flag it beside the air temperature; not a stop |
-| Rotor speed | channel-3 pulses on the logger through the run (by eye). Pulses at every set point of the run are checked when the files are read (no script yet, §10) | The power data stand. Fix the tachometer before the next run; repeat this run after run 15, under a new name, if time allows (for J7 only, §10) |
+| Rotor speed | channel-3 pulses on the logger through the run (by eye). Pulses at every set point: the session check with `--logger` (§9.1) | The power data stand. Fix the tachometer before the next run; repeat this run after run 15, under a new name, if time allows (for J7 only, §10) |
 
 **Each block: the drift reference.** After runs 8 and 15, and any extra Plain2 run, compare the new
 Plain2 run with the Plain2 run before it:
@@ -515,6 +550,46 @@ python src/compare_blades.py v1_Plain2_m1_20261218 v1_Plain2_m2_20261218
 **Blades and mount.** A crack, a loose blade or magnet, rubbing or a new noise: E-stop
 (`TRAINING.md` rule 1). The run is void. It is repeated after re-seating, as a new mounting, and a
 set with a cracked blade is withdrawn (§4).
+
+### 9.1 The session check, `scripts/december_session_check.py`
+
+The December tachometer reader for the Rotor speed row, one run at a time (§10's analysis needs
+its own). Added 16 Dec 2026; tested on the 1 Oct files only, as
+`tests/test_december_session_check.py` lists. With the system `python3` (numpy, pandas; the
+`venv` has no pandas), from the repository root:
+
+```bash
+# after `protocol fingerprint: …` (§5): run files, peak power and, for a Plain2 run, the stop rule
+python3 scripts/december_session_check.py v1_Plain2_m2_20261218 --previous v1_Plain2_m1_20261218
+# once the logger file is stopped and copied to logs/tacho_<YYYYMMDD>/ (§5): also rotor speed
+python3 scripts/december_session_check.py v1_Plain2_m2_20261218 --previous v1_Plain2_m1_20261218 \
+    --logger logs/tacho_20261218/sweep_v1_Plain2_m2_20261218_RPM.csv
+```
+
+- **Checks.** The Protocol, Drive, Load, Set points, `limited_by`, Air and Rotor speed rows
+  above; P_max as §10 (the largest step, `p_max_fit_w` alongside); for a Plain2 run, the stop
+  rule (`compare_blades.py`'s LEVEL). `--previous` must be a Plain2 run that started before this
+  one; one other than the latest is noted, as for a repeat after a failed check. **Not checked:**
+  the Fan row (run its command above), the coast-down and the spins.
+- **Exit status.** 0: nothing to act on. 1: a check failed; "Before the next mounting" gives the
+  action of the table above. 2: a file is missing or unreadable (also a logger export whose
+  header is not the 1 Oct one: §12, question 4), or `--previous` is not an earlier Plain2 run.
+  3: the check itself failed; make the checks of §9 by hand.
+- **Limits** (proposed; the 1 Oct values measured). A step has no speed when the pulses around
+  it have a gap longer than 1.6 local intervals. A set point fails when under 75 % of its steps
+  have a speed (1 Oct: 84.6 % or more, 22 of 26), or when its median speed is more than 15 % from
+  what its terminal voltage implies (inferred; 1 Oct: −0.8 to +6.4 %). The generator constant
+  must be within 10 % of 1 Oct's 31.3–31.5 mV/rpm, which catches two pulses per revolution or a
+  wrong channel.
+- **Clocks.** Aligned as `reports/roughness_2026-09/src/tacho.py` aligned 1 Oct: channel 1
+  against the rig's terminal voltage, within ±10 s of the logger's time stamps. Beyond that the
+  check fails and searches for the voltage within ±15 min of the stamps and of whole-hour shifts
+  of them up to ±5 h (a logger clock on another time zone). If it prints an offset and the clock
+  photographs (§3.7) agree, rerun with `--clock-offset <s>` (logger minus host).
+- **Found on the 1 Oct files.** The gap check removes 5 of the 2,742 speeds that
+  `rotor_speed_by_dwell.csv` marks valid, all at 1700 rpm in Plain and FS 0.05 runs: their windows
+  span a 1.3–2.5 s pulse gap, and their speeds (25–360 rpm) are 22–95 % below what the terminal
+  voltage implies (inferred). The published table is unchanged.
 
 ---
 
@@ -550,7 +625,9 @@ set with a cracked blade is withdrawn (§4).
   plotted against generator torque as in Fig. 5 of the verification report. The coast-downs give
   the friction at light load, with speed from the channel-3 pulses, not the channel-1 voltage,
   which is capacitor-held (checklist item 4).
-- The 1 Oct analysis code reads only that day's files; a December reader is still to be written.
+- The 1 Oct analysis code reads only that day's files. The session check (§9.1) reads one
+  December run's rotor speed and peak power; a reader for this analysis (P_ref, the ANOVA, the J7
+  plots) is still to be written.
 
 ---
 

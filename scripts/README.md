@@ -1,6 +1,13 @@
 # scripts/
 
-Standalone. No dependency on the rest of the package.
+Standalone, no dependency on the rest of the package, except `december_session_check.py`, which imports
+`src/` (`sweep_core`, `compare_blades`) and `reports/roughness_2026-09/src/` (`tacho`, `data`).
+
+## december_session_check.py
+
+The check to run right after each December sweep (`docs/13_december_round.md` §9.1): rotor speed at every
+load step from the tachometer logger, set points without a speed, peak power, and the Plain2 stop rule. Needs
+numpy and pandas (the system python3; the repo venv has no pandas). Tests: `tests/test_december_session_check.py`.
 
 ## rpm.py
 
