@@ -10,6 +10,8 @@ Runs (local, git-ignored; a run still going is read as far as it is on this mach
   a270 A9c  152-302 c/U  stage2/runs/_relaxA9cL_a270_tex0_n10     the alpha-270 answer, if it settles (the decision)
   a270 A9   150-300 c/U  stage2/runs/_relaxA9long_a270_tex0_n10   context (proposed): the momentum lag and A9's looser
                                                                    pressure, together, in a long mean
+  a180h B   300-450 c/U  section2d/runs/_relaxBL_a180_Co0p3125    added 17 Dec 2026: B at maxCo 0.3125 from BL's settled
+                                                                   300-c/U fields, for the last halving at alpha 180
 Rules (README; set before any of these runs was read):
   settled   each of the last three 25-c/U means differs from the one before by less than 0.5 %, and the changes are
             not all in one direction. A settled run's mean is its step-weighted mean over the four blocks the test
@@ -20,6 +22,9 @@ Rules (README; set before any of these runs was read):
             (section2d/runs/_relaxB_a180_Co0p625; as relax_matrix.py, W5); (ii) both long runs end settled, with
             settled means within 0.5 %. (i) alone does not separate the settings at alpha 180, so if either long run
             does not settle, no match is claimed and both differences are stated.
+  a180h     the last halving at alpha 180 (README, 'Long runs: first results'): if the maxCo-0.3125 run settles and no
+            step prints 'not converged', its settled mean against BL's; if it does not settle, its last 25-c/U mean
+            against BL's settled mean, with its trend, and no verdict; with 'not converged' steps, no value.
   a270      the alpha-270 answer is A9c's settled mean, stated with the clean case's A9c shift (relax_matrix.py, W6)
             and A9c2's difference from B2 (W5). A9 against A9c is context; their blocks start at their own
             restarts, 150 and 152 c/U.
@@ -50,6 +55,7 @@ RUNS = [   # case, setting, folder, expected settings (relax_matrix.EXPECT)
     ("a180", "A9c", J.SEC + "_relaxA9cL_a180_Co0p625", "A9c"),
     ("a270", "A9c", J.ST2 + "_relaxA9cL_a270_tex0_n10", "A9c"),
     ("a270", "A9", J.ST2 + "_relaxA9long_a270_tex0_n10", "A9"),
+    ("a180h", "B", J.SEC + "_relaxBL_a180_Co0p3125", "B3"),
 ]
 PART_I = (J.SEC + "_relaxB_a180_Co0p625", J.SEC + "_relaxA9cL_a180_Co0p625")   # B's 2-c/U run; A9c's long run (cut)
 BLOCK, SETTLE_PCT, MATCH_PCT = 25.0, 0.5, 0.5
@@ -234,6 +240,23 @@ def main():
               + f" (limit {MATCH_PCT} %). a180 verdict: "
               + ("pending part (i)" if p1 is None else
                  "A9c matches B" if (p2 and abs(p1) <= MATCH_PCT) else "A9c does not match B"))
+    # the last halving at alpha 180: B at maxCo 0.3125 against BL (maxCo 0.625)
+    h, b = res.get(("a180h", "B")), res.get(("a180", "B"))
+    nch = V.get(("a180h", "B", "nc"))
+    if not (h and b and h["ended"] and b["ended"]):
+        print("  a180 last halving (0.625 to 0.3125): pending (both runs must end)")
+    elif not b["ok"]:
+        print("  a180 last halving: no reference (BL not settled)")
+    elif nch:
+        print(f"  a180 last halving: the maxCo-0.3125 run has {nch} steps 'not converged': no value")
+    elif h["ok"]:
+        print(f"  a180 last halving: settled mean {h['mean']:.5f} against BL's {b['mean']:.5f} -> "
+              f"{100 * (h['mean'] / b['mean'] - 1):+.2f} %")
+    elif h["last"] is not None:
+        print(f"  a180 last halving: not settled; last 25-c/U mean {h['last']:.5f} against BL's settled "
+              f"{b['mean']:.5f} -> {100 * (h['last'] / b['mean'] - 1):+.2f} %, trend {h['ch']:+.2f} % (no verdict)")
+    else:
+        print("  a180 last halving: no complete block (no verdict)")
     a, b = res.get(("a270", "A9")), res.get(("a270", "A9c"))
     if a and b and a["ended"] and b["ended"] and a["last"] and b["last"]:
         print(f"  a270 (context): A9's last 25-c/U mean against A9c's {100 * (a['last'] / b['last'] - 1):+.2f} %"
