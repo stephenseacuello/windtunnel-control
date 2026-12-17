@@ -421,23 +421,365 @@ is numerical (inferred), and the mean comparison applies, with (c)'s +0.06 % as 
 tip-corner cells, the alternative named above. `restart_verdict.py` names its five runs and checks `fvSolution`
 against the source's; both need changing for these runs.
 
+## Iterated-step results (16 Dec 2026)
+
+The 'Not clean' lever of the Recommendation (each step iterated; called *hybrid* below) ran on Unity on 16 Dec 2026
+from the 150-c/U fields, together with the St test of Recommendation (0) (re-proposed in the Open points).
+`src/conv_verdict.py` prints the numbers of this section (tables V5–V9 and 43 checks) in a few seconds once the logs
+are cached; numbers from another script say so. It imports `restart_verdict.py` and `jump_diagnosis.py`, writes
+nothing else and exits non-zero if a check fails.
+```
+nice -n 10 python3 cfd/analysis/2026-12-16/src/conv_verdict.py --cache "${TMPDIR:-/tmp}/jump_cache"
+```
+Checks:
+- one `forceCoeffsStep` row per logged step, with every `forceCoeffs1` sample among them;
+- each run at its end time, or (the partial control) stopped before it;
+- `fvSchemes` and `decomposeParDict` byte-identical to the source's. `fvSolution` is identical too, apart from the
+  iterated-step entries (byte-identical for the St test). `controlDict` and `caseParameters` differ only in the
+  restart's own entries;
+- the stopping rule below in every step;
+- restart (0)'s quoted values, the noisy means as rounded above, and the spectral estimator's scaling on white
+  noise.
+
+Departures from the plan:
+- The runs went 12 c/U, not 20. That covers the clean test's last 10 c/U after the 1-c/U skip, at the inferred
+  3–10 times the step cost.
+- The steps were not converged as planned. ESI tested the iteration's last pressure solve, and the unrelaxed final
+  iteration starts at 0.64–0.79 (How the loop stopped; The residual signature).
+- The clean test gave a split result, which its rule did not foresee.
+- Three runs submitted after these results were cancelled (Cancelled).
+
+| Run | Folder in `cfd/` | Source | c/U | Steps | Outer iterations per step | Wall time (ranks), core-hours |
+|---|---|---|---|---|---|---|
+| hybrid, α 270 | `stage2/runs/_conv_a270_tex0_n10` | T270 t0 | 150–162 | 37,100 | 7 (37,061 steps), 8 or 9 | 4.64 h (32), 148.5 |
+| hybrid, α 180 | `section2d/runs/_conv_a180_Co0p625` | S180 Co0.625 | 150–162 | 40,347 | 17 (38,950 steps), 18 | 4.25 h (16), 68.0 |
+| partial control, hybrid, α 270 t 0.025 mm | `stage2/runs/_convctl_a270_tex0p025_n10` | T270 t0.025 | 150–152.15 (cancelled) | 6,969 | 7 | 0.56 h (32), 18.0 |
+| St test, maxCo 0.3125 | `section2d/runs/_jumpst_a180_Co0p3125` | S180 Co0.3125 | 150–152 | 12,964 | 2 (numerics unchanged) | 0.44 h (16), 7.1 |
+
+Hybrid settings (V5):
+- `nOuterCorrectors 20` and `residualControl { p { tolerance 1e-3; relTol 0; } }`;
+- relaxation of p (field) 0.3 and of U (equation) 0.7 in the non-final iterations, and 1 in the final one;
+- mesh, schemes, maxCo and correctors as in the source.
+
+The step follows the flow: 3,096 and 3,368 steps per c/U, against 3,088 and 3,258 in (0). Measured: a step cost
+2.76 and 4.20 times one of (a) and (b), on other nodes. The Recommendation had inferred 3–10 times.
+
+**How the loop stopped** (V6; measured).
+- In every step, ESI ended the relaxed iterations at the first one whose *last* pressure solve started below 1e-3,
+  then ran the final iteration.
+- The tested solve differs between the cases:
+  - At α 270 (one non-orthogonal corrector) it is the non-orthogonal solve, which starts at 1.6 % of its
+    corrector's first. The loop therefore stopped with the iteration's first solve at 0.077, 11 times below
+    iteration 1's.
+  - At α 180 it is the second corrector's solve, and the first solve stood at 1.2e-3, 735 times below.
+- The comment in the two hybrid runs' `fvSolution` ("until the first pressure solve of an iteration starts below
+  1e-3") states the intent, not what ESI v2606 did.
+
+**The residual signature comes from the relaxation switch** (V6; measured; the reading inferred). Medians over the
+last 10 c/U (the partial control: from 151 c/U).
+
+| | Iteration 1 | Last relaxed | Final | Carry-over | Switch | Ux at the switch | Final, corrector 2 / 1 |
+|---|---|---|---|---|---|---|---|
+| hybrid, α 270 | 0.835 | 0.077 | 0.793 | ×0.978 | ×14.9 | ×0.911 | 0.077 |
+| hybrid, α 180 | 0.898 | 1.2e-3 | 0.641 | ×0.966 | ×742 | ×0.943 | 0.155 |
+| partial control (clean case) | 0.822 | 0.077 | 0.779 | ×0.978 | ×14.7 | ×0.908 | 0.085 |
+
+The first three columns give the first pressure solve of each iteration. *Carry-over* is the next relaxed
+iteration's first solve over the previous iteration's second-corrector first solve; *switch* is the same ratio into
+the final iteration.
+
+- **The jump happens only at the switch.** Between relaxed iterations the pressure residual carries over. Into the
+  final iteration it jumps ×15 and ×742, while the momentum predictor's residual does not jump.
+- **Reading (inferred).**
+  - The same operations separate the two solves in both ratios. Only the relaxation factors differ at the switch, so
+    the pressure equation changes there.
+  - With U relaxed by α, `rAU` is α/D and `HbyA` carries (1 − α)U. At the state the relaxed iterations reach, the
+    unrelaxed equation is therefore out of balance by (1/α − 1) ∇·(φ − S_f·U_f), the divergence of the
+    momentum-interpolation part of the face flux.
+  - The converged solution of momentum interpolation depends on the relaxation factor (Majumdar, 1988).
+  - The signature comes from this switch, not from the noisy state.
+- **The clean case shows it at the same size**, though its first solve is 3.6e-5 under the standard numerics
+  (source over 140–150 c/U; outer 2 / outer 1 0.56 over 50–150 c/U, T3). Under these settings, the clean test's
+  residual parts measure the switch, not the coupling.
+- **The final iteration's correctors do contract**: second over first 0.077 and 0.155, against the sources' last
+  corrector over first, 0.61 and 1.03 (T3; one corrector step against three, so the contrast holds a fortiori).
+
+**The drag records are smooth; the clean test says not clean** (V7; calculated). Over 151–162 c/U ((0): 150–152
+c/U; the clean test over the last 10 c/U, 152–162).
+
+| | First p residual (median) | Steps above 0.1 | σ_w | Clean test | Every-step lag-1 | r.m.s. above St 25 |
+|---|---|---|---|---|---|---|
+| hybrid, α 270 | 0.835 | 100 % | 2.2e-5 | not clean | 0.99999 | 1.35e-5 |
+| its source (140–150 c/U) | 0.726 | 100 % | 0.115 | not clean | | |
+| (0) α 270 | | | | | 0.917 | 0.101 |
+| hybrid, α 180 | 0.898 | 100 % | 1.4e-5 | not clean | 0.99989 | 9.7e-6 |
+| its source (140–150 c/U) | 0.216 | 100 % | 0.0429 | not clean | | |
+| (0) α 180 | | | | | 0.839 | 0.0204 |
+
+- **By the README's test neither run is clean.** Both residual parts fail, and they measure the switch (above).
+  σ_w passes, about 90 and 140 times below its limit and about 5,000 and 3,000 times below the source's.
+- **Above St 25 the every-step drag's r.m.s. is about 7,000 and 2,000 times lower than in (0).** It is measured by
+  Welch with Hann windows and a linear detrend per segment, since a whole-record FFT leaks the trend.
+- **Reading (inferred).** Changing the PIMPLE iteration settings alone (mesh, schemes and maxCo unchanged) removed
+  the force noise: numerical. These runs do not separate the extra iterations from the relaxation. Their steps also
+  end one unrelaxed iteration away from a relaxation-dependent state, so they do not show that converging the
+  coupling removes the noise. The relaxation variants below take this further.
+
+**Means** (V8; calculated; direction only, as neither run is clean). Every step is weighted by its step.
+- **α 270: below the noisy means, and still falling, more slowly.**
+  - The means are 0.1759 (151–162 c/U) and 0.1732 (152–162 c/U): −17.4 and −18.6 % against 0.2128, and −19.0 and
+    −20.3 % against 0.2172. Both lie below every 10-c/U block mean of both noisy records.
+  - Means over whole shedding periods go 0.1928, 0.1804, 0.1703, 0.1640, 0.1591 (152.5–160.9 c/U), and the mean
+    lift with them from +0.958 to +0.712.
+  - The per-period St goes from 0.556 to 0.633. The noisy source's own shedding periods (67 over 50–150 c/U) give
+    St 0.524–1.341 and mean Cl +0.694 to +0.944 (5th–95th percentile).
+- **α 180: within 0.2 % so far, but rising, and in another state.**
+  - The means are 0.9033 (151–162 c/U) and 0.9048 (152–162 c/U): −0.01 and +0.16 % against 0.9034, inside its
+    10-c/U block-mean range (0.9002–0.9108). With the record still rising (+2.6 % per 10 c/U from 152 c/U), these
+    are point differences for this window, not a bound, and do not show equality.
+  - Per shedding period: St 0.238 and 0.261, mean Cl −1.129 and −1.142. The source's own 21 periods give St
+    0.217–0.231 and Cl −1.091 to −1.086 (5th–95th percentile); both hybrid periods lie outside.
+- **The settings' own effect on a mean** (partial control; indicative, 1.15 c/U). Over 151–152.15 c/U the clean case
+  is 1.31 % below restart (c) in the same window. Against its source's 50–150 c/U mean it is −0.78 %, whose own
+  10-c/U block means span −0.18 to +0.20 %; (c) is +0.54 %. Mean lift: +1.142, against +1.125 in (c).
+- **Inferred.** The α-270 fall cannot be put down to the noise alone; part may be the settings' own effect.
+  Neither difference is a verdict on the noisy means.
+
+**St test** (V9; measured, calculated). Every-step records, 150–152 c/U, numerics unchanged, maxCo 0.3125 against
+restart (0) at 0.625; Welch at matched resolution (about 1.6 St).
+- **The St does not hold.**
+  - At maxCo 0.3125 the drag's and the lift's largest peak at St 25–200 is at St 58.6.
+  - For Welch segments of 1,024–8,192 steps the drag's largest peak lies at St 57.0–60.2. At St 28–40 only local
+    maxima remain, 2–16 % of its height (St 30–38).
+  - The St 28–40 variance falls 17 times (drag) and 36 times (lift).
+- **Which way it moves is not shown.**
+  - At maxCo 0.625 the drag has two near-equal peaks, St 30.2 (1.00) and 38.2 (0.95); the lift has one, at
+    St 38.2. Which drag peak is the larger depends on the estimator: the whole-record periodogram puts it at St 38.0.
+  - If the St-58.6 peak continues the St-30.2 peak, its period in steps holds: 108 to 111 (exponent β 0.96 of St
+    on the step ratio; 1: period in steps holds).
+  - If it continues the St-38.2 peak, it moves ×1.53 (85 to 111 steps; β 0.62).
+  - One peak at 0.3125 cannot show which (inferred).
+- **By the rule of Recommendation (0)** the component is not physical, because its St does not hold (inferred).
+- **Limits.** The run is in its source's state (first-solve median 0.144; the source's 0.137 over 50–150 c/U and
+  0.142 over its last 10 c/U). Each comparison rests on one 2-c/U record.
+
+**Cancelled** (16 Dec 2026). Three runs proposed after the first results were cancelled once the logs showed that the
+residual signature comes from the relaxation switch. The control ran 0.56 h (V5); the two long runs about the same
+time (Slurm).
+- **A control**, the hybrid on the clean case for 12 c/U. It could no longer separate the two explanations it was
+  for: the switch or the noisy state. Its partial record (`_convctl_a270_tex0p025_n10`) is used above.
+- **Two long hybrid runs**, which would have carried the switch for 150 and 100 c/U (to 300 and 250 c/U). Their
+  partial records stayed on Unity.
+
+Earlier text these results qualify (left as written; to revise at the next edit):
+- Answer 1, and Restart results 'What follows': "numerical (inferred)" has more support. The iteration settings
+  alone removed the force noise (V7), and the St 28–40 component's St does not hold (V9).
+- Answer 3 and Post-processing, bias "untested": there is now direction-only evidence at α 270 (−17 to −20 %).
+  The runs are not clean, and part of the difference may be the settings' own effect.
+- Finding 6, α-270 "stationary": true of the noisy record. Under iterated steps the α-270 mean over 151–162 c/U
+  lies 17–20 % below the noisy means, and falls through the record (0.1928 to 0.1591 over whole periods).
+- Finding 6, "the noisy state may be what keeps them shedding": the hybrid α-180 run is free of the force noise and
+  still sheds.
+- Restart results, Next step: "20 c/U each" (the runs went 12), and "If not: finer tip-corner cells", which the
+  relaxation variants below take up.
+
+## Relaxation variants (16 Dec 2026)
+
+**Design** (proposed and submitted 16 Dec 2026). Each case restarts from its 150-c/U fields for 2 c/U, with the force
+written every step, under four PIMPLE settings. Three more settings were added after the first results (below).
+`src/relax_matrix.py` prints tables W1–W4, the verdicts and 67 checks, and exits non-zero if a check fails. Its
+checks cover, for every run:
+- one row per logged step, with every sample among them;
+- the end time;
+- the source;
+- the byte identity of `fvSchemes` and `decomposeParDict`, and of `controlDict`, `caseParameters` and
+  `fvSolution` apart from their stated entries;
+- the PIMPLE and relaxation settings as described.
+
+Runs not yet on this machine print 'pending'.
+```
+nice -n 10 python3 cfd/analysis/2026-12-16/src/relax_matrix.py --cache "${TMPDIR:-/tmp}/jump_cache"
+```
+
+| Setting | PIMPLE settings | α 270 t 0 (noisy) | α 180 maxCo 0.625 (noisy) | α 270 t 0.025 mm (clean) |
+|---|---|---|---|---|
+| standard | 2 outer iterations, no relaxation | `_jump0_a270_tex0_n10` | `_jump0_a180_Co0p625` | `_jump0_a270_tex0p025_n10` |
+| hybrid | as above | `_conv_a270_tex0_n10` (150–152 c/U) | `_conv_a180_Co0p625` (150–152 c/U) | `_convctl_a270_tex0p025_n10` (partial) |
+| A | the hybrid, with the final iteration's U factor also 0.7 | `_relaxA_a270_tex0_n10` | `_relaxA_a180_Co0p625` | `_relaxA_a270_tex0p025_n10` |
+| B | no equation relaxation; p field 0.3 in the non-final iterations | `_relaxB_a270_tex0_n10` | `_relaxB_a180_Co0p625` | `_relaxB_a270_tex0p025_n10` |
+| A9 (added) | A with the U factor 0.9 in every iteration | `_relaxA9_a270_tex0_n10` | `_relaxA9_a180_Co0p625` | `_relaxA9_a270_tex0p025_n10` |
+| B2 (added) | B from A9's clean 152-c/U fields | `_relaxB2_a270_tex0_n10` | | |
+| A9c (added) | A9 with 4 outer iterations and no `residualControl` | `_relaxA9c_a270_tex0_n10` | | |
+
+- **A** tests the reading above: with the same U factor in every iteration, the pressure equation does not change
+  at the switch.
+- **B** tests whether the unrelaxed coupling converges at all. A field factor does not move the converged point, so
+  a converged B step is the standard model's own step.
+- **B's tolerance on the tested solve** is 1e-5 for stage 2, whose tested solve is the non-orthogonal one, about
+  1 % of the iteration's first. Section2d keeps 1e-3. Both then stop near a first solve of 1e-3.
+
+**Rules.** The four verdict rules were set in `relax_matrix.py`'s docstring before the results were read; the
+What-follows rules only in this README. The first steps' residuals were looked at while the runs went.
+- **A removes the switch** if the final iteration's first solve, over the last relaxed iteration's second-corrector
+  first solve, is below 2 (median). The hybrid gives 15 and 742.
+- **B converges** if no step prints 'not converged' and the final iteration's first solve is below 0.01 (median).
+- **Clean, by the 2-c/U form of the clean test:** over 151–152 c/U, the step's first solve below 0.01 (median) and
+  under 5 % of steps above 0.1; σ_w of the samples over 150–152 c/U below 0.002.
+- **A setting leaves a clean mean in place** if the clean case's mean over 151–152 c/U is within 0.5 % of the
+  standard run's over the same window.
+- **What follows:**
+  - If B converges and is clean at α 270 and α 180, and leaves the clean mean in place: long B runs (α 270
+    150–300 c/U, α 180 150–250 c/U).
+  - A long record is settled when each of its last three 25-c/U means differs from the one before by less than
+    0.5 %, and the changes are not all in one direction. If it is not settled at the end, its last 25-c/U mean is
+    given with its trend as a bound, and no verdict.
+  - If B does not converge: A's clean-case shift bounds its relaxation dependence. Long A runs only if that shift
+    is within 0.5 %; otherwise the lever is finer wall cells.
+
+**Results** (W1–W4; measured, calculated).
+- **Scope.** All runs but B at α 270 t 0 (diverged) ran to 152 c/U on 16 Dec 2026, US Eastern; the logs and
+  `hpc_jobs.jsonl` give UTC, 17 Dec.
+- **Windows.** Solver and means over 151–152 c/U (a 1-c/U skip); σ_w over the samples of 150–152 c/U.
+- **Limit.** One c/U is under one shedding period (St about 0.6 at α 270, 0.24 at α 180). The means therefore
+  compare settings over one window, not settled values.
+
+| Case | Setting | Iterations per step | First p residual (median) | Switch | Ux carried into the final iteration | σ_w | Mean Cd | Against standard |
+|---|---|---|---|---|---|---|---|---|
+| α 270 t 0 | standard | 2 | 0.731 | | 0.422 (outer 2 / 1) | 0.134 | 0.20149 | |
+| | hybrid | 7 | 0.829 | 14.89 | | 5.17e-4 | 0.20298 | +0.74 % |
+| | A | 2 | 1.92e-4 | 1.01 | 0.316 | 5.38e-5 | 0.19307 | −4.18 % |
+| | B | diverged in its first step | | | | | | |
+| | A9 | 2 | 2.49e-4 | 1.28 | 0.108 | 6.08e-5 | 0.20386 | +1.17 % |
+| α 180 | standard | 2 | 0.205 | | 0.036 (outer 2 / 1) | 0.0245 | 0.90216 | |
+| | hybrid | 17 | 0.896 | 738.0 | | 2.79e-5 | 0.88780 | −1.59 % |
+| | A | 2 | 5.65e-4 | 0.72 | 0.311 | 3.13e-6 | 0.87682 | −2.81 % |
+| | B | 2 | 1.04e-3 | 0.83 | 0.001 | 4.90e-6 | 0.87744 | −2.74 % |
+| | A9 | 2 | 8.05e-4 | 0.77 | 0.105 | 3.34e-6 | 0.87832 | −2.64 % |
+| α 270 t 0.025 (clean) | standard | 2 | 4.39e-5 | | 0.001 (outer 2 / 1) | 2.38e-7 | 0.16092 | |
+| | hybrid | 7 | 0.822 | 14.75 | | 1.51e-6 | 0.15874 | −1.36 % |
+| | A | 2 | 1.10e-5 | 2.41 | 0.301 | 1.50e-5 | 0.16184 | +0.57 % |
+| | B | 2 | 4.27e-5 | 1.60 | 0.001 | 2.61e-6 | 0.16092 | −0.00 % |
+| | A9 | 2 | 1.27e-5 | 2.07 | 0.100 | 1.06e-5 | 0.16124 | +0.20 % |
+
+- The first p residual is the step's first solve (iteration 1).
+- The Ux column is the final iteration's momentum-predictor initial residual over iteration 1's; for the standard
+  runs it is outer iteration 2 over 1.
+- **B at α 270 t 0 diverged in its first step**, from the noisy fields.
+  - Its outer iteration did not converge in 20 iterations.
+  - The Ux initial residual fell from 9.1e-6 to 2.4e-6, then rose ×1.61 per iteration (median, from iteration 4) to
+    4.7e-3.
+  - Co_max reached 121,022, and the step fell from 6.8e-7 s to 1.4e-11 s (median 1.1e-10 s over the 402 later
+    steps). It was cancelled after 404 steps, still at 150.0003 c/U.
+
+By the rules:
+- **A removes the switch** at α 270 t 0 (1.01) and α 180 (0.72), and so does A9 (1.28 and 0.77). On the clean case
+  the ratios are 2.41 and 2.07, above the rule's 2. They are ratios between residuals near 1e-5, about five orders
+  below the hybrid's, but by the rule the switch is not removed there.
+- **B converges** at α 180 and on the clean case, and is clean in both. The final iteration's first solve is
+  3.2e-4 and 2.4e-5, and no step is unconverged.
+- **Clean, by the 2-c/U form:** every A, B and A9 run that finished, both noisy cases included.
+- **Clean mean in place:** B (−0.00 %) and A9 (+0.20 %) leave it there. A (+0.57 %) and the hybrid (−1.36 %) move
+  it by more than 0.5 %.
+- **By these rules, the outcome is finer wall cells:** B failed at α 270, and A's clean-case shift is above 0.5 %.
+
+The two settings that are clean everywhere differ in one more respect, measured after the rules were applied:
+- **A and A9 converge the pressure but not the momentum.** ESI's `residualControl` tests only p. Each final iteration
+  therefore starts with 1 − α of the step's momentum imbalance (0.30–0.32 for A, 0.10–0.11 for A9; B 0.001), and
+  the step ends short of its momentum solution.
+- **The records show it as slower flow** (W4, lift stretched in time about the restart):
+  - At α 180, A fits B with k 0.832, i.e. it evolves 17 % slower (r.m.s. difference 4.8e-4, against 1.6e-3
+    unstretched). A9 fits B with k 0.992.
+  - At α 270, A fits A9 with k 0.862.
+  - The clean case's lift barely moves over the window, so it gives no timing.
+- **On the clean case the shifts are a transient** (W3, 0.1-c/U blocks against the standard run):
+  - A goes from +1.10 to −0.07 %, and A9 from +0.53 to −0.13 %; both cross zero near 151.6–151.8 c/U.
+  - B stays within 0.01 % in every block.
+  - The +0.57 % and +0.20 % are therefore values of one window, not offsets of a converged solution.
+
+Readings (inferred):
+- **The noisy state is the unrelaxed coupling failing to converge at these walls.** This is measured at α 180,
+  where B converges its steps, removes the noise and equals the standard run on the clean case. At α 270 it is
+  inferred from A and A9, which converge a relaxed, momentum-lagged coupling. The standard runs show the failure
+  directly: outer 2 / outer 1 is 1.01–1.03 (T3), and at α 270 the momentum predictor's residual in outer 2 is 0.42
+  of outer 1's (W1).
+- **The per-step cost is about the standard's.** At α 270, A and A9 take 0.143 and 0.176 s against 0.160 s (32
+  ranks); at α 180, A, B and A9 take 0.054, 0.087 and 0.057 s against 0.077 s (16 ranks). These are whole-run wall
+  times, each on a different node.
+- **The hybrid's residual signature came from its switch**, as the Iterated-step results say (The residual
+  signature comes from the relaxation switch).
+- **A and A9 differ by 5.6 % at α 270 t 0, mostly through A's slower dynamics** (k 0.862), not a converged-solution
+  offset. The 1/α − 1 scaling of a converged-solution offset (Majumdar) is not shown by these runs.
+- **The differences from the noisy standard runs are no verdict on the noisy means.** For A, B and A9 they are −4.2
+  to +1.2 % at α 270 and −2.8 to −2.6 % at α 180, one c/U after the restart and inside the transition from the
+  noisy state.
+
+**What followed** (16 Dec 2026). It departs from the rules:
+- **B's rule applied at α 180 alone.** B converges there, is clean and leaves the clean mean in place, and its step
+  is the standard model's own.
+- **At α 270, two tests not foreseen by the rules.**
+  - B2 restarts B from A9's clean 152-c/U fields. B diverged only from the noisy fields, and its stability from a
+    clean state is untested.
+  - A9c converges A9's momentum with 4 outer iterations a step, leaving about 0.1⁴ of the imbalance.
+- **A long A9 run at α 270 is kept running as context** until B2 and A9c are read.
+- **Cancelled:**
+  - A long A run at α 270 and a long A9 run at α 180, submitted as calibration, once the momentum lag was found.
+    Their calibration (A against A9, A9 against B) would mostly have measured the lag.
+  - The first long B run at α 180 (to 250 c/U), resubmitted to 300 c/U so that the settled test's three changes
+    come after the first 25-c/U block, which holds the transition.
+
+| Run | Folder in `cfd/` | Status | Estimated cost |
+|---|---|---|---|
+| B at α 180, 150–300 c/U | `section2d/runs/_relaxBL_a180_Co0p625` | the α-180 answer if it settles | about 12 h on 16 ranks |
+| B2 at α 270, 152–154 c/U | `stage2/runs/_relaxB2_a270_tex0_n10` | test: B from a clean state | 1–2 h on 32 ranks |
+| A9c at α 270, 150–152 c/U | `stage2/runs/_relaxA9c_a270_tex0_n10` | test: A9 with its momentum converged | under 1 h on 32 ranks |
+| A9 at α 270, 150–300 c/U | `stage2/runs/_relaxA9long_a270_tex0_n10` | context (momentum-lagged) | about 23 h on 32 ranks |
+
+The costs are calculated from W1's s/step times steps per c/U times c/U; B2's assumes up to the 1.1 s per step of B's
+19-iteration steps at α 270.
+
+Set now, before B2 and A9c are read:
+- **If B2 converges and is clean (2-c/U form over 153–154 c/U):** a long B run at α 270, from B2's end. Its settled
+  mean is the α-270 answer, and the α-270 texture changes are given against it. B equals the standard run on the
+  clean case, so the textured runs (clean under the standard numerics) and the B reference then share the same
+  model.
+- **If B2 fails and A9c is clean with its momentum carry below 0.01:** a long A9c run at α 270, as the α-270 answer
+  with the clean case's A9c shift stated.
+- **Otherwise:** finer wall cells, the rules' outcome.
+
 ## Open points
-- Numerical or physical, directly: restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart results),
-  so "numerical" stays inferred. A clean converged-step restart (Next step) would show that the noise depends on
-  converging the coupling.
-- Cause or symptom: restart (a) settles it at α 270 as a symptom (not clean; nothing measured changed). At α 180,
-  (b) lowered the residual signature partly (median 0.216 to 0.125; steps above 0.1 from 100 to 60.2 %), not to
-  clean.
-- Which α-180 state is the model's answer at small steps: the noisy one (shedding, Cd 0.90–0.93) or a clean one.
-  Both α-180 runs that left the state ended steady (maxCo 1.25: Cd 1.22; the 20 µm wall: 1.046). Restart (b) did
-  not decide it: not clean, and still shedding (St 0.222). A clean converged-step restart would.
-- Whether the noisy state biases the means: untested. Neither (a) nor (b) was clean, so the mean comparison was
-  not reached.
-- The St 14–18 component at α 180 (tone at maxCo 1.25, hump at 0.625, trace at 0.3125): at maxCo 0.625 the hump
-  fits the alias of the St 28–40 component that restart (b) removed (inferred numerical). The tone at maxCo 1.25
-  and the trace at 0.3125 are not explained. A 2-c/U every-step restart at maxCo 0.3125 (12,800 steps,
-  4.3 core-hours; proposed) would show whether the St 28–40 component moves with the step. It carries 1e-4 to
-  about 0.02 of drag r.m.s. and does not affect the means.
-- Why α 165–195, and α 270 on the 20 µm wall, fall into the state while α 0 and 90 mostly do not is not
-  established. The common feature is slow near-wall flow next to a sharp tip corner (inferred).
-- T6 samples 40 stretches of each log, not every step; T1–T5 and T8 use every step.
+- **Numerical or physical, directly.** Restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart
+  results). "Numerical" rests on these (inferred):
+  - the iteration settings alone removed the force noise;
+  - B converges the coupling at α 180 and removes the noise;
+  - the α-180 St 28–40 component's St does not hold at half the step (Iterated-step results; Relaxation variants).
+- **Whether the ddtCorr coefficient is a cause or a symptom.** At α 270 it is a symptom: restart (a) was not clean,
+  and nothing measured changed. At α 180, (b) lowered the residual signature partly, not to clean (median 0.216 to
+  0.125; steps above 0.1 from 100 to 60.2 %).
+- **Whether the unrelaxed coupling converges at α 270.**
+  - B converges it at α 180 and on the clean case, but diverged at α 270 from the noisy fields.
+  - A and A9 converge a relaxed coupling there, with a momentum lag.
+  - B2 and A9c test the rest.
+- **Which α-180 state is the model's answer at small steps.** There are three candidates:
+  - the noisy one (shedding, Cd 0.90–0.93);
+  - the one under iterated or relaxed steps. The hybrid (12 c/U) sheds at St 0.24–0.26 with a per-period mean Cl
+    −1.13 to −1.14, against −1.09 in the noisy source. A, B and A9 ran 2 c/U, too short to show their state.
+  - a steady one: both α-180 runs that left the noisy state ended steady (maxCo 1.25: Cd 1.22; the 20 µm wall:
+    1.046).
+
+  The long B run at α 180 (150–300 c/U) follows the second.
+- **Whether the noisy state biases the means.**
+  - At α 270, iterated steps give −17 to −20 % within 12 c/U, still falling, partly perhaps the settings' own
+    effect.
+  - At α 180 they give −0.01 % (151–162 c/U) and +0.16 % (152–162 c/U), while the record still rises.
+
+  The long runs are to decide both, if their records settle by the rule.
+- **The St 14–18 component at α 180** (tone at maxCo 1.25, hump at 0.625, trace at 0.3125).
+  - At maxCo 0.625 the hump fits the alias of the St 28–40 component, whose St does not hold at half the step and
+    which restart (b) removed: numerical (inferred).
+  - The tone at maxCo 1.25 (drag r.m.s. 1e-4; T2) is not explained.
+  - Neither is the trace at 0.3125. The component's main peak there sits at St 58.6, which aliases to St 8.6. A
+    remaining drag maximum at St 36.4 (8 % of it) would alias to St 13.6, near the trace; untested.
+- **Why α 165–195, and α 270 on the 20 µm wall, fall into the state while α 0 and 90 mostly do not.** This is not
+  established. The common feature is slow near-wall flow (inferred): next to the tip-A inner corner at α 180, and
+  along the whole wall at α 270 (Finding 4).
+- **Coverage.** T6 samples 40 stretches of each log, not every step; T1–T5 and T8 use every step.
