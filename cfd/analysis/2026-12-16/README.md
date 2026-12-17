@@ -587,8 +587,9 @@ Earlier text these results qualify (left as written; to revise at the next edit)
 
 **Design** (proposed and submitted 16 Dec 2026). Each case restarts from its 150-c/U fields for 2 c/U, with the force
 written every step, under four PIMPLE settings. Three more settings were added after the first results (below).
-`src/relax_matrix.py` prints tables W1–W4, the verdicts and 67 checks, and exits non-zero if a check fails. Its
-checks cover, for every run:
+Four of the five runs submitted after B2 and A9c were read are in the matrix too (After B2 and A9c).
+`src/relax_matrix.py` prints tables W1–W6, the verdicts, the α-270 decision and its checks, and exits non-zero
+if a check fails. Its checks cover, for every run:
 - one row per logged step, with every sample among them;
 - the end time;
 - the source;
@@ -609,7 +610,9 @@ nice -n 10 python3 cfd/analysis/2026-12-16/src/relax_matrix.py --cache "${TMPDIR
 | B | no equation relaxation; p field 0.3 in the non-final iterations | `_relaxB_a270_tex0_n10` | `_relaxB_a180_Co0p625` | `_relaxB_a270_tex0p025_n10` |
 | A9 (added) | A with the U factor 0.9 in every iteration | `_relaxA9_a270_tex0_n10` | `_relaxA9_a180_Co0p625` | `_relaxA9_a270_tex0p025_n10` |
 | B2 (added) | B from A9's clean 152-c/U fields | `_relaxB2_a270_tex0_n10` | | |
-| A9c (added) | A9 with 4 outer iterations and no `residualControl` | `_relaxA9c_a270_tex0_n10` | | |
+| A9c (added) | A9 with 4 outer iterations and no `residualControl` | `_relaxA9c_a270_tex0_n10` | `_relaxA9cL_a180_Co0p625` (added after B2; 150–300 c/U, read over 150–152) | `_relaxA9c_a270_tex0p025_n10` (added after B2; 150–160 c/U) |
+| A9c2 (added after B2) | A9c from A9's clean 152-c/U fields, B2's start | `_relaxA9c2_a270_tex0_n10` | | |
+| std10 (added after B2) | standard, 150–160 c/U | | | `_jump0L_a270_tex0p025_n10` |
 
 - **A** tests the reading above: with the same U factor in every iteration, the pressure equation does not change
   at the switch.
@@ -650,6 +653,8 @@ What-follows rules only in this README. The first steps' residuals were looked a
 | | A | 2 | 1.92e-4 | 1.01 | 0.316 | 5.38e-5 | 0.19307 | −4.18 % |
 | | B | diverged in its first step | | | | | | |
 | | A9 | 2 | 2.49e-4 | 1.28 | 0.108 | 6.08e-5 | 0.20386 | +1.17 % |
+| | B2 (153–154 c/U) | 11–20 | 4.13e-4 | 1.08 | 0.000 | 4.76e-6 | 0.20510 | |
+| | A9c | 4 | 2.88e-4 | 1.06 | 0.002 | 2.29e-5 | 0.20737 | +2.91 % |
 | α 180 | standard | 2 | 0.205 | | 0.036 (outer 2 / 1) | 0.0245 | 0.90216 | |
 | | hybrid | 17 | 0.896 | 738.0 | | 2.79e-5 | 0.88780 | −1.59 % |
 | | A | 2 | 5.65e-4 | 0.72 | 0.311 | 3.13e-6 | 0.87682 | −2.81 % |
@@ -664,6 +669,9 @@ What-follows rules only in this README. The first steps' residuals were looked a
 - The first p residual is the step's first solve (iteration 1).
 - The Ux column is the final iteration's momentum-predictor initial residual over iteration 1's; for the standard
   runs it is outer iteration 2 over 1.
+- B2 restarted at 152 c/U: its solver and means are over 153–154 c/U and its σ_w over 152–154 c/U. The standard
+  restart `_jump0` (150–152 c/U) does not cover that window, and no standard run starts from A9's 152-c/U fields.
+  B2 and A9c are read in After B2 and A9c.
 - **B at α 270 t 0 diverged in its first step**, from the noisy fields.
   - Its outer iteration did not converge in 20 iterations.
   - The Ux initial residual fell from 9.1e-6 to 2.4e-6, then rose ×1.61 per iteration (median, from iteration 4) to
@@ -745,6 +753,168 @@ Set now, before B2 and A9c are read:
 - **If B2 fails and A9c is clean with its momentum carry below 0.01:** a long A9c run at α 270, as the α-270 answer
   with the clean case's A9c shift stated.
 - **Otherwise:** finer wall cells, the rules' outcome.
+
+## After B2 and A9c (16 Dec 2026)
+
+Both ran to their end time on 16 Dec 2026, US Eastern (W1, W2, W4; measured, calculated).
+
+**B2 runs stably from a clean state but does not converge by the rule** (measured). This answers What followed's
+"its stability from a clean state is untested": over its 2 c/U the step stays at 6.70–6.73e-7 s and Co_max at
+2.50 (largest 2.503). 13 % of its steps reach the iteration cap, all but the restart step within 8 % of the
+tolerance at their last test.
+- **839 of its 6,219 steps reach the 20-iteration cap** and print 'not converged'. The rest converge in 11–19
+  iterations (median 13).
+- **ESI tests iterations 1–18 only.** No step converges in 20. On 423 of the 838 capped steps after the first,
+  iteration 19's tested solve is below 1e-5, yet they print 'not converged': iteration 19, which precedes the forced
+  final iteration, is not tested. Iteration 1 is: B on the clean case converges in 2.
+- **Apart from the restart step (152.0003 c/U), the capped steps fall in two stretches:** 152.835–153.048 c/U (606
+  of its 661 steps capped) and 153.857–153.968 c/U (232 of 345). The iteration count rises and falls with a period
+  of about 1 c/U.
+- **On the 838 capped steps after the first, iteration 18's tested solve is 1.000–1.079e-5,** within 8 % of the
+  tolerance. Near the cap it falls about 5 % per iteration (iteration 18 over 17, median 0.948).
+- **B2 is clean over 153–154 c/U.** Its first solve is 4.1e-4 (median), no step is above 0.1 (in the whole log,
+  only the restart step), and σ_w is 4.8e-6. Its final iteration's first solve is 9.5e-6, and its momentum carry
+  is 0.000.
+- **It costs 0.75 s a step,** 4.7 times the standard run's 0.16 s (32 ranks; whole-run wall times, each on a
+  different node).
+
+**An asymmetry in B's tolerance** (measured). It corrects the Design note that both tolerances "stop near a first
+solve of 1e-3", and its premise.
+- **The premise was** that stage 2's tested solve stays about 1 % of the iteration's first.
+- **Section2d, where the design held:** B at α 180 stops at its first test, with a first solve of 1.04e-3 and a
+  tested solve 0.37 of it (3.9e-4; medians, 151–152 c/U). 6,510 of its 6,516 steps converge in 2 iterations.
+- **Stage 2, B2:** the tested solve is 0.30 of the iteration's first at iteration 1 and 0.84 at the last tested
+  iteration (medians of the per-step ratios, whole log; 0.34 and 0.94 over 153–154 c/U). The last tested
+  iteration's first solve is 1.1e-5 (median), about 90 times below the intended 1e-3.
+- **Stage 2, B on the clean case,** stops at its first test because its tested solve there is 0.06 of the first
+  (median, 151–152 c/U), with the step starting at 4.3e-5. The premise fails there too (6 %, not 1 %), without
+  consequence.
+
+**A9c converges the momentum, as designed, though less fast than the design's factor** (measured, calculated).
+- 4 iterations a step, switch ratio 1.06.
+- Momentum carry 0.002, about twice the 0.1³ = 0.001 that a factor 0.9 alone gives over three iterations. Its
+  per-iteration ratios are 0.107, 0.117 and 0.176 (medians, 151–152 c/U); A and A9 sit within 8 % of their 1 − α.
+- Clean over 151–152 c/U: first solve 2.9e-4, no step above 0.1 (in the whole log, only the restart step), σ_w
+  2.3e-5.
+- 0.21 s a step, 1.3 times the standard's (whole-run wall times, different nodes).
+- It runs at about A9's pace: k 1.022–1.024 against A9 (W4, with 4 and 3 frequency bins kept; see the note on W4
+  below).
+
+**A second asymmetry: A9c is not held to B's test** (measured).
+- A9c has no `residualControl`. Its tested solve after iterations 1–3 is 9.2e-5, 2.0e-5 and 3.2e-5 (medians,
+  151–152 c/U) and never below 1e-5, so it would fail B's test on every step.
+- Its final iteration starts at a pressure residual of 8.4e-5, against B2's 9.5e-6 (medians; the windows and start
+  states differ).
+- "Converges" for A9c therefore means its momentum (carry 0.002), with its pressure below A and A9's tolerance of
+  1e-3 but not at B2's level.
+
+**The decision.** It was set in What followed before B2 and A9c were read, and `relax_matrix.py` prints it. The rule
+was committed in 6fae8bb at 21:49 EST, after both runs had started (21:45–21:46) and before any of their output was
+read: the first look, at their early steps, followed the push.
+- **B2 fails 'converges'** (measured). Its 839 capped steps come from the 1e-5 tolerance, which by the first
+  asymmetry is a stricter test than the design intended (inferred).
+  - On B2's recorded residuals, a tolerance of 1.1e-5 would leave only the restart step capped, and 4e-5 none
+    (calculated; a run at another tolerance would take other steps).
+  - The restart step's tested solve, in its tested iterations (1–18), never falls below 3.8e-5. B2 therefore fails
+    the rule as written at any tolerance below that (calculated).
+- **A9c is clean, with a momentum carry of 0.002,** below 0.01 (measured).
+- **The decision is kept as set: a long A9c run at α 270, as the α-270 answer, with the clean case's A9c shift
+  stated.**
+  - Re-reading the rule at another tolerance after the results would be a departure.
+  - A B run stopped at the intended point would take about 2 iterations a step (inferred). B2's iteration-1 first
+    solve is 4.0e-4 (median) and at or above 1e-3 on only 18 steps after the first (largest 5.6e-3). That run
+    would follow a different trajectory, untested at α 270.
+  - A9c2 against B2 (below) compares A9c with the most converged B, from the same fields over one window
+    (proposed). It is not the long B run the first branch called for. One c/U is under one shedding period
+    (Results, Limit), and α 270 has no long B run to compare settled means, as α 180 has (an asymmetry).
+
+**Runs submitted 16 Dec 2026** (after the decision):
+
+| Run | Folder in `cfd/` | Role | Estimated cost |
+|---|---|---|---|
+| A9c at α 270, 152–302 c/U | `stage2/runs/_relaxA9cL_a270_tex0_n10` | the α-270 answer, if it settles (the decision) | about 28 h on 32 ranks |
+| A9c on the clean case, 150–160 c/U | `stage2/runs/_relaxA9c_a270_tex0p025_n10` | the clean-case A9c shift (the decision) | about 1 h on 32 ranks |
+| std10: the standard on the clean case, 150–160 c/U | `stage2/runs/_jump0L_a270_tex0p025_n10` | the shift's reference over the same window | under 1 h on 32 ranks |
+| A9c2: A9c from A9's 152-c/U fields, 152–154 c/U | `stage2/runs/_relaxA9c2_a270_tex0_n10` | added: A9c against B2 from the same fields | under 1 h on 32 ranks |
+| A9c at α 180, 150–300 c/U | `section2d/runs/_relaxA9cL_a180_Co0p625` | added: A9c against B where B converges | about 11 h on 16 ranks |
+
+- **Estimated costs** are the restart tool's, at the s/step given to it. Measured s/step: 0.22 s for the α-270 A9c
+  (W1: 0.21 s), 0.25 s for A9c2, and 0.08 s for std10 (W1's standard on the clean case: 0.069 s). Assumed: 0.1 s
+  for the clean-case A9c and 0.08 s for the α-180 A9c (W1 has no A9c row on the clean case or at α 180).
+- **Every A9c run carries the setting's entries,** copied from the tested A9c: `nOuterCorrectors 4`, no
+  `residualControl`, and its `relaxationFactors`. The α-180 run keeps section2d's other PIMPLE entries.
+- **std10 has `_jump0`'s fields and numerics, but its writes are aligned to 160 c/U, not 152.** Its step sizes
+  are therefore expected to differ slightly from `_jump0`'s from the first step (inferred). The check below tests
+  whether its mean repeats `_jump0`'s.
+- **The long A9 run at α 270 is kept as context** (`_relaxA9long_a270_tex0_n10`, 150–300 c/U). Its settled mean
+  against A9c's is to show the combined effect, on a long mean, of the momentum lag (carry 0.108 against 0.002) and
+  of A9's looser pressure (final iteration's first solve 1.7e-4 against 8.4e-5) (proposed). Their last 100 c/U are
+  200–300 and 202–302 c/U.
+
+**Rules for these runs.** They were set before any of the runs was read. The commit that adds this section precedes
+the first pull of their output.
+- **A9c matches B at α 270** if A9c2's mean Cd over 153–154 c/U is within 0.5 % of B2's (`relax_matrix.py`, W5
+  and the verdicts). Otherwise the difference is stated with the α-270 answer. B2 is the reference although it
+  fails 'converges' (a departure, stated). All its steps but the restart step meet the 1e-5 test to within 8 %,
+  and it is the most converged α-270 run.
+- **A9c's clean-case shift** is its mean Cd over 159–160 c/U against std10's over the same window (W6).
+  - This departs from the first rules' clean-mean window, 151–152 c/U against `_jump0`, because W3 shows A's and
+    A9's shifts over 151–152 to be transients. `relax_matrix.py` prints both; the 159–160 value is the one stated
+    with the α-270 answer.
+  - As the decision rule says, the shift is stated, not a gate (unlike the first rules' 'Long A runs only if that
+    shift is within 0.5 %'). Within 0.5 %, the clean mean is in place.
+  - If std10 does not repeat `_jump0` within 0.05 % (below), the shift is given with that repeat difference as its
+    resolution.
+- **A9c matches B at α 180** if both parts hold:
+  - (i) its mean Cd over 151–152 c/U is within 0.5 % of that of B's 2-c/U run (`_relaxB_a180_Co0p625`);
+  - (ii) both long runs (`_relaxBL_a180_Co0p625`, `_relaxA9cL_a180_Co0p625`) end settled, and their settled means
+    are within 0.5 %.
+
+  Part (i) alone does not separate the settings at α 180: A, with a momentum carry of 0.31, is within 0.07 % of B
+  there (W2). If either long run does not settle, no match is claimed, and both differences are stated.
+  `long_runs.py` prints both parts and the verdict.
+- **std10 repeats `_jump0`** if its mean Cd over 151–152 c/U is within 0.05 % of `_jump0`'s (a check in
+  `relax_matrix.py`).
+- **The settled rule above applies to each long run.**
+  - A settled run's mean is its step-weighted mean over the four 25-c/U blocks the test compares (its last
+    100 c/U).
+  - The "trend" of a run not settled at its end is its last block-to-block change. It is stated with the last
+    25-c/U mean, and no verdict is drawn.
+  - A long run that stops before its end time is continued from its last write. If it cannot be, its complete
+    blocks are read as an unsettled run.
+  - `src/long_runs.py` prints the blocks, the verdicts and the pairs; a run still going prints its complete blocks.
+    ```
+    nice -n 10 python3 cfd/analysis/2026-12-16/src/long_runs.py --cache "${TMPDIR:-/tmp}/jump_cache"
+    ```
+
+**A note on W4** (calculated). The time-stretch fit low-passes each 2-c/U lift record below St 2. Its frequency
+bins are St 0.5 apart, so St 2 is itself a bin, and whether that bin is kept flips with a 0.1 % difference in the
+step. The α-180 records kept it (4 bins), the α-270 records did not (3), and the k values in Results used those.
+W4 now prints k with 3 and with 4 bins for every pair:
+- α 180: A on B 0.806–0.832, A9 on B 0.992–0.994;
+- α 270: A on A9 0.854–0.862, A9c on A9 1.022–1.024, A9c on A 1.100.
+
+The readings stand: A runs 14–19 % slower and A9 within 1 % of B. W2 no longer prints the first lift extremum
+after the restart. On a 2-c/U record it moves with the bins kept (α-180 standard: 150.206 c/U with 4 bins,
+151.191 with 3). None was quoted, and W4 gives the timing.
+
+**A note on σ_w** (calculated). `jump_diagnosis.sigma_white` includes the Nyquist bin or not, depending on the
+floating-point rounding of the band edge. With the bin, σ_w differs by 0.3–1.7 % in the five rows checked (B2, A9
+and A9c at α 270 t 0, the standard at α 270 t 0, and B on the clean case). No verdict depends on it (limit 0.002).
+
+**Earlier text these results qualify** (left as written; to revise at the next edit):
+- Design: "Each case restarts from its 150-c/U fields for 2 c/U". B2 and A9c2 restart at 152 c/U, std10 and the
+  clean-case A9c run 10 c/U, and the α-180 A9c 150 c/U.
+- Design: stage 2's tested solve is "about 1 % of the iteration's first", and "Both then stop near a first solve of
+  1e-3". Neither holds for B2 (above).
+- Results, Scope: "All runs but B at α 270 t 0 (diverged) ran to 152 c/U". B2 ran 152–154 c/U.
+- Results, Windows: "Solver and means over 151–152 c/U". B2's are over 153–154 c/U.
+- Results, W4 readings: "A fits B with k 0.832, i.e. it evolves 17 % slower", "A9 fits B with k 0.992" and "A fits
+  A9 with k 0.862". They are 0.806–0.832, 0.992–0.994 and 0.854–0.862 (the note on W4).
+- Readings: "The per-step cost is about the standard's". B2 costs 4.7 times and A9c 1.3 times the standard's.
+- What followed: B's "stability from a clean state is untested". B2 ran stably (above).
+- What followed: the A9 run is kept "until B2 and A9c are read". It stays as context (above).
+- Open points: "B2 and A9c test the rest". They are read above.
 
 ## Open points
 - **Numerical or physical, directly.** Restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart

@@ -60,11 +60,12 @@ ST_HF = 25.0           # Nyquist frequency of the 0.02-c/U samples
 
 
 # ------------------------------------------------------------------------------------------------ log parser
-def _parse_outer(path):
+def _parse_outer(path, t_stop=None):
     """One row per time step, with each PIMPLE outer iteration's pressure solves: the first and the last solve's
     initial residual, the first solve of the second corrector (solve n // 2 of the iteration), the number of solves,
     and the iteration's first Ux initial residual (momentum predictor); the step's 'PIMPLE: converged in N
-    iterations' (N; 0 for 'not converged'; -1 when absent)."""
+    iterations' (N; 0 for 'not converged'; -1 when absent). t_stop (s): read only the steps that end at or before it
+    (the first steps of a long run)."""
     rows, cur = [], None
     pend_dt, pend_co = math.nan, math.nan
     with open(path, "rb", buffering=1 << 24) as fh:
@@ -96,8 +97,11 @@ def _parse_outer(path):
                 if line.startswith(b"Time = "):
                     if cur is not None:
                         rows.append(cur)
-                    cur = dict(t=float(line.split()[2]), dt=pend_dt, co=pend_co, its=[], ux=[], conv=-1,
-                               clock=math.nan)
+                    t_new = float(line.split()[2])
+                    if t_stop is not None and t_new > t_stop:
+                        cur = None
+                        break
+                    cur = dict(t=t_new, dt=pend_dt, co=pend_co, its=[], ux=[], conv=-1, clock=math.nan)
                     pend_dt, pend_co = math.nan, math.nan
             elif c == b"E":
                 if line.startswith(b"ExecutionTime = ") and cur is not None:
@@ -121,17 +125,18 @@ def _parse_outer(path):
     return out
 
 
-def scan_outer(path, cache_dir=None):
-    """_parse_outer, cached as an .npz keyed on the log's path, size and mtime (as logscan.scan)."""
+def scan_outer(path, cache_dir=None, t_stop=None):
+    """_parse_outer, cached as an .npz keyed on the log's path, size and mtime (as logscan.scan), and t_stop."""
     path = Path(path)
     st = path.stat()
-    key = hashlib.sha1(f"outer2|{path.resolve()}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:16]
+    stop = "" if t_stop is None else f"|stop{t_stop!r}"
+    key = hashlib.sha1(f"outer2|{path.resolve()}|{st.st_size}|{st.st_mtime_ns}{stop}".encode()).hexdigest()[:16]
     if cache_dir:
         cf = Path(cache_dir) / f"{path.parent.name}.outer2.{key}.npz"
         if cf.exists():
             with np.load(cf) as z:
                 return {k: z[k] for k in z.files}
-    out = _parse_outer(path)
+    out = _parse_outer(path, t_stop)
     if cache_dir:
         Path(cache_dir).mkdir(parents=True, exist_ok=True)
         np.savez_compressed(cf, **out)
