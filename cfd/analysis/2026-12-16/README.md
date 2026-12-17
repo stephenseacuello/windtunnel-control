@@ -1015,28 +1015,31 @@ were committed (41555bc). The other three long runs are still going.
 
 **B at α 180, maxCo 0.625, settles** (150–300 c/U, `_relaxBL_a180_Co0p625`).
 - Its 25-c/U means are 0.87807, 0.88224, 0.88393, 0.88382, 0.88397 and 0.88422. The last three changes, −0.01, +0.02
-  and +0.03 %, meet the settled rule. The first block holds the way out of the noisy state (+0.48 % into the
-  second).
-- **Settled mean Cd 0.88398** over 200–300 c/U. The lift's block means lie between −1.0731 and −1.0794.
+  and +0.03 %, meet the settled rule. After leaving the noisy state the mean rises for 50 c/U (+0.48 % into the
+  second block, +0.19 % into the third), then holds.
+- **Settled mean Cd 0.88398** over 200–300 c/U (calculated). The lift's block means lie between −1.0731 and
+  −1.0794.
 - It sheds at St 0.225 in every block and is clean throughout (σ_w 4.0–4.7e-6). No step prints 'not converged'.
 - It took 0.056 s a step on 16 ranks (27,804 s over 492,380 steps).
 
 **What it answers.**
-- **The α-180 value at maxCo 0.625 under converged steps is Cd 0.884** (measured, this run). The noisy record at the
-  same step gives 0.903 over 50–150 c/U (its results.json; the report's value), 2.2 % higher, at the same St
+- **At maxCo 0.625, the α-180 value under converged steps is Cd 0.884** (this run's settled mean). The noisy record
+  at the same step gives 0.903 over 50–150 c/U (its results.json; the report's value), 2.2 % higher, at the same St
   (0.224) (calculated; the windows differ).
-- **At α 180 the noisy state biases the mean by about +2 %** against converged steps (inferred from the two
-  windows). This answers the open point 'Whether the noisy state biases the means' for α 180.
-- **Under converged steps at maxCo 0.625, the α-180 flow sheds** (St 0.225, Cd 0.884, settled over 150 c/U). This
-  answers 'Which α-180 state is the model's answer at small steps' for that step: the second candidate, shedding at
-  the noisy record's St. The steady state at maxCo 1.25 (Cd 1.22) is another state.
+- **At α 180 and maxCo 0.625, the noisy state biases the mean by about +2 %** against converged steps (inferred from
+  the two windows). The noisy mean at maxCo 0.3125 (0.930) stays untested until the run below.
+- **From the noisy run's 150-c/U fields, converged steps at maxCo 0.625 reach a shedding state**: St 0.225, at the
+  noisy record's St, and Cd 0.884, settled over the last 100 c/U. It is not the hybrid's state (St 0.24–0.26,
+  per-period mean Cl −1.13 to −1.14; Iterated-step results), and not the steady one (maxCo 1.25: Cd 1.22).
+- **Its limit:** it shows the state that converged steps reach, or keep, from that start, which was already
+  shedding. It does not exclude the steady state at maxCo 0.625 from another start.
 - **Part (ii) of 'A9c matches B at α 180'** waits for the long A9c run (about 18:30 EST).
 
 **Next: the last halving at α 180** (proposed; the rules are set before the run is read).
-- The report gives the α-180 change over the last halving (maxCo 0.625 to 0.3125) as +2.9 %, from two noisy records,
-  and calls it unverified.
+- The report gives the α-180 change over the last halving (maxCo 0.625 to 0.3125) as +2.9 %, from two noisy records
+  whose run health it calls unverified.
 - **The run:** B at maxCo 0.3125, restarted from BL's settled 300-c/U fields for 150 c/U
-  (`section2d/runs/_relaxBL_a180_Co0p3125`, 300–450 c/U). About 16–24 h on 16 ranks, from BL's 0.056 s and the
+  (`section2d/runs/_relaxBL_a180_Co0p3125`, 300–450 c/U). About 15–24 h on 16 ranks, from BL's 0.056 s and the
   2-c/U B run's 0.087 s a step.
 - **Rules:**
   - If it settles by the settled rule and no step prints 'not converged', the last halving's change at α 180 is its
@@ -1048,11 +1051,16 @@ were committed (41555bc). The other three long runs are still going.
   state a run from another start would select.
 
 **Earlier text these results qualify** (left as written; to revise at the next edit):
-- Answer 3: "Whether the noisy state biases them is **untested**". At α 180 it is tested: about +2 % (above).
-- Restart results: "Which α-180 state is the model's answer at small steps stays open". At maxCo 0.625 under
-  converged steps, the shedding state (above).
+- Answer 3: "Whether the noisy state biases them is **untested**". At α 180 and maxCo 0.625 it is tested: about
+  +2 % (above).
+- Recommendation, Post-processing: "any bias from the noisy state is untested until restarts (a) and (b)". The same.
+- Restart results, What follows: "A bias from the noisy state stays untested". The same.
+- Restart results: "Which α-180 state is the model's answer at small steps stays open". At maxCo 0.625, from the noisy
+  start, converged steps reach a shedding state (above).
+- What followed: "the first 25-c/U block, which holds the transition". The mean kept rising into the third block.
 - Open points: 'Which α-180 state …' and 'Whether the noisy state biases the means'. Both are answered for α 180 at
-  maxCo 0.625 (above). The long B run did follow the second candidate.
+  maxCo 0.625, from the noisy start (above). The long B run had the second candidate's settings but did not reach the
+  hybrid's state.
 
 ## Open points
 - **Numerical or physical, directly.** Restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart

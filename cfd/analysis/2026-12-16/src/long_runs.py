@@ -204,7 +204,7 @@ def main():
             continue
         ok, ch, mean = settled(bl)
         res[case, st] = dict(ok=ok, mean=mean, last=bl[-1]["cd"] if bl else None, ended=r["ended"],
-                             ch=ch[-1] if ch else None)
+                             ch=100 * (bl[-1]["cd"] / bl[-2]["cd"] - 1) if len(bl) > 1 else None)
         nc = V.get((case, st, "nc"))
         ncs = "" if nc is None else f"; steps 'not converged': {nc}"
         if ok is None:
@@ -253,8 +253,10 @@ def main():
         print(f"  a180 last halving: settled mean {h['mean']:.5f} against BL's {b['mean']:.5f} -> "
               f"{100 * (h['mean'] / b['mean'] - 1):+.2f} %")
     elif h["last"] is not None:
-        print(f"  a180 last halving: not settled; last 25-c/U mean {h['last']:.5f} against BL's settled "
-              f"{b['mean']:.5f} -> {100 * (h['last'] / b['mean'] - 1):+.2f} %, trend {h['ch']:+.2f} % (no verdict)")
+        trend = "no trend (one block)" if h["ch"] is None else f"trend {h['ch']:+.2f} %"
+        print(f"  a180 last halving: not settled" + (" (too few blocks for the rule)" if h["ok"] is None else "")
+              + f"; last 25-c/U mean {h['last']:.5f} against BL's settled {b['mean']:.5f} -> "
+              f"{100 * (h['last'] / b['mean'] - 1):+.2f} %, {trend} (no verdict)")
     else:
         print("  a180 last halving: no complete block (no verdict)")
     a, b = res.get(("a270", "A9")), res.get(("a270", "A9c"))
