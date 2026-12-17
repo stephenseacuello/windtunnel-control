@@ -45,6 +45,9 @@ Also printed: the momentum carried into the final iteration (its Ux initial resi
 a U factor alpha, so the step ends that much short of its momentum solution). The first lift extremum after the
 restart, printed in W2 until 16 Dec 2026, is dropped: on a 2-c/U record it moves with the low-pass bins kept (alpha 180
 standard: 150.206 c/U with 4 bins, 151.191 with 3); W4 gives the timing.
+W5 also gives each pair's timing from the lift (W4) and from the drag, and the drag difference left after a stretch
+by each k (stretched_diff); W6 also gives std10's lift and the shift over the whole 10 c/U; the std10 line gives its
+relative step difference from _jump0.
 Prints W1-W6, the verdicts, the alpha-270 decision and the checks; a run not on this machine, or still running (no
 'End' in its log; LONG and PARTIAL runs excepted), prints 'pending'; exits non-zero if a check fails.
 Writes nothing (--cache keeps parsed logs). Labels: measured, calculated; the README labels the readings.
@@ -214,23 +217,36 @@ def fs_of(r, m):
     return r["c"]["tc"] / float(np.median(r["lg"]["dt"][m]))
 
 
-def stretch(r0, r1, hi, ks=np.arange(0.70, 1.1001, 0.002)):
-    """Best time-stretch factor k mapping run r1's low-passed lift onto r0's (see W4): returns k, the r.m.s. difference
-    at k (after removing the mean difference) and at k = 1."""
+def stretch(r0, r1, hi, y="cl", ks=np.arange(0.70, 1.1001, 0.002)):
+    """Best time-stretch factor k mapping run r1's low-passed record y (lift by default) onto r0's (see W4): returns
+    k, the r.m.s. difference at k (after removing the mean difference) and at k = 1."""
     t0 = r0["t0"]
     ca, cb = cut2(r0), cut2(r1)       # each record over its first 2 c/U, so the low-pass sees the same span
     ta, tb = r0["t"][ca] / r0["c"]["tc"], r1["t"][cb] / r1["c"]["tc"]
-    la = RV.band_pass(r0["cl"][ca], fs_of(r0, ca), 0.0, hi)
-    lb = RV.band_pass(r1["cl"][cb], fs_of(r1, cb), 0.0, hi)
+    la = RV.band_pass(r0[y][ca], fs_of(r0, ca), 0.0, hi)
+    lb = RV.band_pass(r1[y][cb], fs_of(r1, cb), 0.0, hi)
     m = (ta >= t0 + 0.2) & (ta <= t0 + 1.4)
 
     def err(k):
-        y = np.interp(t0 + (ta[m] - t0) / k, tb, lb)
-        d = y - la[m]
+        yb = np.interp(t0 + (ta[m] - t0) / k, tb, lb)
+        d = yb - la[m]
         return float(np.sqrt(np.mean((d - d.mean()) ** 2)))
     e = np.array([err(k) for k in ks])
     i = int(np.argmin(e))
     return float(ks[i]), float(e[i]), err(1.0)
+
+
+def stretched_diff(r0, r1, k, lo, hi):
+    """Run r1's mean Cd against run r0's over r0's steps in (t0 + lo, t0 + end] c/U, with r1 read at t0 + (t - t0) / k
+    (the W4 stretch; k = 1: no stretch) and weighted by r0's steps; end = min(hi, 2 k), since r1's record ends at t0 + 2.
+    Returns the difference in % and end."""
+    t0 = r0["t0"]
+    ta, tb = r0["t"] / r0["c"]["tc"], r1["t"] / r1["c"]["tc"]
+    end = min(hi, 2 * k)
+    m = (ta > t0 + lo + 1e-9) & (ta <= t0 + end + 1e-9)
+    yb = np.interp(t0 + (ta[m] - t0) / k, tb, r1["cd"])
+    dt = r0["lg"]["dt"][m]
+    return 100 * (float((yb * dt).sum() / (r0["cd"][m] * dt).sum()) - 1), end
 
 
 def main():
@@ -393,7 +409,10 @@ def main():
             f"{nb} bins: k {k:.3f}, r.m.s. difference {e_b:.2e} (k = 1: {e_1:.2e})" for nb, (k, e_b, e_1) in res.items()))
 
     print("\nW5. A9c against B from the same fields (calculated): step-weighted mean Cd and Cl over the second c/U after "
-          "the restart, and A9c's Cd against B's in 0.2-c/U blocks from the restart")
+          "the restart; A9c's Cd against B's in 0.2-c/U blocks from the restart and over\n    the whole record; W4's "
+          "time-stretch fit on the lift and on the drag (3 / 4 bins); A9c's Cd against B's after a stretch by each k, "
+          "over the second c/U (to where A9c's\n    stretched record ends) against the same steps unstretched, and "
+          "over the first 0.2 c/U; the 0.2-c/U blocks after the stretch by the drag's 3-bin k")
 
     def bmean(r, lo, hi):
         tc_ = r["t"] / r["c"]["tc"]
@@ -412,11 +431,30 @@ def main():
         row = [100 * (bmean(ra, lo, hi) / bmean(rb, lo, hi) - 1) for lo, hi in zip(edges[:-1], edges[1:])]
         print(f"  {case:13s} {a} against {b} from {t0:.0f} c/U, over {t0 + 1:.0f}-{t0 + 2:.0f}: Cd {qa['cd']:.5f} against "
               f"{qb['cd']:.5f} ({qa['d_' + b]:+.2f} %), Cl {qa['cl']:+.4f} against {qb['cl']:+.4f} "
-              f"({100 * (qa['cl'] / qb['cl'] - 1):+.2f} %)\n    Cd by 0.2-c/U block: "
-              + " ".join(f"{v:+.2f}" for v in row) + " %")
+              f"({100 * (qa['cl'] / qb['cl'] - 1):+.2f} %)\n    Cd by 0.2-c/U block from the restart: "
+              + " ".join(f"{v:+.2f}" for v in row) + " %"
+              + f"\n    Cd over the whole record ({t0:.0f}-{t0 + 2:.0f} c/U): "
+              + f"{100 * (bmean(ra, t0, t0 + 2) / bmean(rb, t0, t0 + 2) - 1):+.2f} %")
+        # timing: W4's fit on the lift (W4) and on the drag, and the drag difference left after each stretch
+        kl = W[case, a].get("k_" + b)
+        kd = tuple(stretch(rb, ra, LP_BINS[nb], "cd")[0] for nb in (3, 4))
+        print(f"    timing: k from the lift {kl[0]:.3f} / {kl[1]:.3f}, from the drag {kd[0]:.3f} / {kd[1]:.3f} "
+              "(3 / 4 bins)")
+        for name, k in (("lift k, 3 bins", kl[0]), ("lift k, 4 bins", kl[1]), ("drag k, 3 bins", kd[0]),
+                        ("drag k, 4 bins", kd[1])):
+            d2, e2 = stretched_diff(rb, ra, k, 1.0, 2.0)
+            d0, _ = stretched_diff(rb, ra, 1.0, 1.0, e2)
+            f2, _ = stretched_diff(rb, ra, k, 0.0, 0.2)
+            print(f"    stretched by the {name} ({k:.3f}): Cd {d2:+.2f} % over {t0 + 1:.0f}-{t0 + e2:.3f} c/U (unstretched "
+                  f"over the same steps {d0:+.2f} %); first 0.2 c/U {f2:+.2f} %")
+        kb = kd[0]
+        sb = [stretched_diff(rb, ra, kb, lo - t0, min(hi - t0, 2 * kb))[0] for lo, hi in zip(edges[:-1], edges[1:])
+              if lo - t0 < 2 * kb]
+        print(f"    Cd by 0.2-c/U block after the stretch by the drag's 3-bin k ({kb:.3f}; the last block ends at "
+              f"{t0 + min(2.0, 2 * kb):.3f} c/U): " + " ".join(f"{v:+.2f}" for v in sb) + " %")
 
-    print("\nW6. The clean case over 150-160 c/U (calculated): std10's step-weighted mean Cd in 1-c/U blocks, and A9c's "
-          "Cd and Cl against std10's in the same blocks")
+    print("\nW6. The clean case over 150-160 c/U (calculated): std10's and A9c's step-weighted mean Cd and Cl in 1-c/U "
+          "blocks, A9c's against std10's, and A9c's Cd against std10's over the whole 10 c/U")
     ra, rs = R.get(("a270 t0.025", "A9c")), R.get(("a270 t0.025", "std10"))
     if (ra and rs and ra["t0"] == rs["t0"] and ra["t"][-1] / ra["c"]["tc"] > ra["t0"] + 10 - 1e-6
             and rs["t"][-1] / rs["c"]["tc"] > rs["t0"] + 10 - 1e-6):
@@ -435,8 +473,13 @@ def main():
                                       & (r["t"] / r["c"]["tc"] <= edges[-1] + 1e-9)).sum()) == r["t"].size
                                  for r in (ra, rs))))
         print("  std10 Cd        " + " ".join(f"{v:7.5f}" for v in sd_))
+        print("  std10 Cl        " + " ".join(f"{bm(rs, rs['cl'], lo, hi):7.4f}" for lo, hi in zip(edges[:-1], edges[1:])))
+        print("  A9c Cd (value)  " + " ".join(f"{bm(ra, ra['cd'], lo, hi):7.5f}" for lo, hi in zip(edges[:-1], edges[1:])))
+        print("  A9c Cl (value)  " + " ".join(f"{bm(ra, ra['cl'], lo, hi):7.4f}" for lo, hi in zip(edges[:-1], edges[1:])))
         print("  A9c Cd          " + " ".join(f"{v:+6.2f}%" for v in dcd))
         print("  A9c Cl          " + " ".join(f"{v:+6.2f}%" for v in dcl))
+        print(f"  A9c Cd against std10 over the whole {edges[0]:.0f}-{edges[-1]:.0f} c/U: "
+              f"{100 * (bm(ra, ra['cd'], edges[0], edges[-1]) / bm(rs, rs['cd'], edges[0], edges[-1]) - 1):+.3f} %")
     elif ra and rs:
         print(f"  not computed: restart times {ra['t0']:.6f} and {rs['t0']:.6f} c/U, ends "
               f"{ra['t'][-1] / ra['c']['tc']:.4f} and {rs['t'][-1] / rs['c']['tc']:.4f} c/U")
@@ -478,7 +521,14 @@ def main():
         print(f"  a270 t0.025 A9c: mean Cd {q['blocks10'][-1]:+.2f} % from std10 over 159-160 c/U -> "
               + ("in place" if abs(q["blocks10"][-1]) <= MEAN_PCT else "moved") + f" (limit {MEAN_PCT} %)")
     q = W.get(("a270 t0.025", "std10"))
-    if q and "dstd" in q:
+    if q and "dstd" in q and R.get(("a270 t0.025", "standard")) is not None:
+        r1, r0 = R[("a270 t0.025", "std10")], R[("a270 t0.025", "standard")]
+        n = min(int(cut2(r1).sum()), r0["t"].size)
+        rel = r1["lg"]["dt"][:n] / r0["lg"]["dt"][:n] - 1
+        print(f"  a270 t0.025 std10 against _jump0: mean Cd {q['dstd']:+.4f} % over 151-152 c/U -> "
+              + ("repeats" if abs(q["dstd"]) < 0.05 else "does not repeat") + " (limit 0.05 %); relative step "
+              f"difference |dt / dt_jump0 - 1| over its first {n} steps: first {abs(rel[0]):.2e}, median "
+              f"{np.median(np.abs(rel)):.2e}, largest {np.max(np.abs(rel)):.2e}")
         checks.append(("a270 t0.025 std10 repeats the standard run _jump0: mean Cd over 151-152 c/U within 0.05 %",
                        round(q["dstd"], 4), abs(q["dstd"]) < 0.05))
     # the alpha-270 decision set before B2 and A9c were read (README, 'Relaxation variants', What followed)

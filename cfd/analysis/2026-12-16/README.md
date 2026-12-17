@@ -916,6 +916,98 @@ and A9c at α 270 t 0, the standard at α 270 t 0, and B on the clean case). No 
 - What followed: the A9 run is kept "until B2 and A9c are read". It stays as context (above).
 - Open points: "B2 and A9c test the rest". They are read above.
 
+## Runs added after B2 and A9c: first results (17 Dec 2026)
+
+A9c2, std10 and the clean-case A9c ran to their end time. The long α-180 A9c run is read over its first 2 c/U (W1–W6;
+measured, calculated). By the local files' change times, their output was pulled from 00:41:45 to 00:45:17 EST,
+after the rules were committed (41555bc, 00:41:36).
+
+| Case | Setting | Iterations per step | First p residual (median) | Switch | Ux carry | σ_w | Mean Cd | Against |
+|---|---|---|---|---|---|---|---|---|
+| α 270 t 0 | A9c2 (153–154 c/U; σ_w over 152–154) | 4 | 2.78e-4 | 1.06 | 0.002 | 5.73e-6 | 0.20279 | B2: −1.13 % |
+| α 180 | A9c (151–152 c/U) | 4 | 9.02e-4 | 1.09 | 0.001 | 4.26e-6 | 0.87864 | B: +0.14 % |
+| α 270 t 0.025 (clean) | std10 (151–152 c/U) | 2 | 4.39e-5 | | 0.001 (outer 2 / 1) | 3.04e-7 | 0.16092 | `_jump0`: −0.0006 % |
+| | A9c (151–152 c/U) | 4 | 8.92e-6 | 1.10 | 0.001 | 4.42e-6 | 0.16118 | standard: +0.16 % (the first rules' window) |
+
+All four are clean by the 2-c/U form.
+
+By the rules (After B2 and A9c). Each bold verdict is the rule's, on the unstretched means. The sub-bullets add
+analyses made after reading, to weigh the verdicts; none changes one. These are W5's stretches, stretched blocks and
+whole-record means, W6's lift rows, A9c's block values and the 150–160 mean, and the std10 step differences. The
+drag-fit stretch is a signal chosen after reading.
+- **A9c does not match B at α 270.** A9c2's mean Cd over 153–154 c/U is 1.13 % below B2's (calculated; limit
+  0.5 %). This unstretched value is the one stated with the α-270 answer.
+  - The window is under one shedding period. By 0.2-c/U block from the restart the difference runs +0.54, +0.63,
+    +0.88, +1.00, +0.42, −0.94, −1.80, −1.74, −1.08 and −0.08 %. Over the whole 152–154 c/U it is −0.23 % (W5).
+  - A uniform time stretch removes part of it (calculated, W5). W4's fit on the lift gives k 0.980. Stretched by
+    it, A9c2's drag is 0.87 % below B2's over 153–153.96 c/U (1.19 % unstretched over the same steps). The fit on
+    the drag gives k 0.954–0.956, which leaves 0.47–0.50 % over 153–153.91 c/U (1.26 % unstretched). The two
+    signals give different paces, and the lift fit is weak here: its stretch cuts the r.m.s. difference by 15–17 %
+    (W4).
+  - What the stretch leaves is not a constant offset. After the drag's stretch the difference still runs from
+    +0.49 % over the first 0.2 c/U to −1.17 % at the window's end. By 0.2-c/U block it is +0.49, +0.27, +0.06,
+    +0.19, +0.44, +0.29, −0.21, −0.69, −0.92 and −1.17 %.
+  - Neither a uniform stretch nor a constant offset accounts for the difference. The two records differ in timing
+    and in the shape of the cycle, and one window cannot separate the two (inferred).
+- **The clean-case A9c shift is +0.39 % over 159–160 c/U** (W6; limit 0.5 %): the clean mean is in place.
+  - By 1-c/U block it runs between −0.32 and +0.39 %. Over the whole 150–160 c/U it is +0.077 %.
+  - Both runs carry the clean case's slow oscillation. In the source, its lift peaks at St 0.061 (the source's
+    results.json; Restart results (c)), a period of about 16 c/U, longer than the record. std10's 1-c/U lift means
+    rise from 1.1197 (150–151 c/U) to 1.1290 (153–154) and fall to 1.1011 (159–160). Its drag means lie between
+    0.15942 and 0.16092.
+  - A9c runs ahead of std10 in that oscillation (W6). Its lift peaks over 152–153 c/U (1.1273), std10's over 153–154
+    (1.1290). Its drag turns up after 157–158 c/U (0.15950, 0.15987, 0.16008), while std10's stays flat (0.15942,
+    0.15946).
+  - The shift therefore varies with the oscillation's phase, and the +0.39 % is one phase of it, not a value after a
+    transient (inferred). W3 does show A9c's 151–152 transient. What does not hold for A9c is the rule's premise
+    that the shift has settled once that transient has passed (inferred). The outcome, in place, holds in every
+    1-c/U block.
+- **std10 repeats `_jump0`.** Its mean Cd over 151–152 c/U is 0.0006 % below `_jump0`'s (limit 0.05 %).
+  - Its steps differ from `_jump0`'s by a relative 6.2e-5 at the first step, 7.1e-5 (median) and at most 2.6e-4
+    over 150–152 c/U (measured).
+  - The cause is the different write alignment (inferred).
+- **A9c at α 180: part (i) holds.** Its mean Cd over 151–152 c/U is 0.14 % above B's (limit 0.5 %), and its lift is
+  0.23 % larger in magnitude. Part (ii) waits for both long runs.
+  - Part (i) alone does not separate the settings (After B2 and A9c). Over the same window A is 0.07 % below B and
+    A9 0.10 % above, so A9c is the farthest of the three.
+  - Here the difference is a level: +0.13 to +0.15 % in every 0.2-c/U block after the first, and +0.13 to +0.16 %
+    after the drag's stretch (W5).
+  - The lift and the drag put A9c's pace against B on opposite sides of 1 (k 1.032–1.034 and 0.976–0.986), so the
+    pace is not determined here.
+
+**Costs** (measured). Wall time per step is from each log (the α-180 A9c over its first 2 c/U). By the logs' host
+lines, each compared pair ran on different nodes.
+- A9c2: 0.18 s a step (32 ranks), against B2's 0.75 s.
+- A9c at α 180: 0.14 s (16 ranks), 1.6 times B's 0.087 s.
+- The clean-case A9c: 0.14 s, 2.1 times std10's 0.066 s.
+
+**For the α-270 answer** (proposed). If the long A9c run settles, its settled mean is the answer. The rules (41555bc)
+give it with:
+- the clean-case shift, +0.39 % over 159–160 c/U;
+- A9c2's −1.13 % from B2 over 153–154 c/U, against a B2 that fails 'converges'.
+
+Added after reading, to weigh them:
+- **The clean-case shift's range is not a bound.** Its block range (−0.32 to +0.39 %) and its 150–160 mean
+  (+0.077 %) cover 10 c/U, about 0.6 of the slow oscillation's period.
+- **The A9c2 difference is one window,** under one shedding period, and neither a uniform stretch nor a constant
+  offset.
+- **α 270 has no long B run, while α 180 has one.** A match at α 180 carries over to α 270 only by inference, and
+  the two cases differ:
+  - the two pairs start from different states and windows. At α 180 it is the noisy 150-c/U fields over 151–152 c/U;
+    at α 270, A9's clean 152-c/U fields over 153–154 c/U;
+  - at α 180, A9c and B differ by a flat level.
+- **The long run starts from A9c's own 152-c/U fields,** reached from the noisy 150-c/U state. A9c2 and B2 start from
+  A9's fields.
+
+If it does not settle, its last 25-c/U mean is given with its trend, and no verdict (the settled rule).
+
+**Earlier text these results qualify** (left as written; to revise at the next edit):
+- Cases: T270 t0.025 "then steady"; Findings: "settled steady (Cd 0.160)". It is not steady:
+  - its lift oscillates at St 0.061, with a standard deviation of 0.0066 (the source's results.json);
+  - std10's 1-c/U lift means span 1.1011–1.1290 over 150–160 c/U.
+- After B2 and A9c, Rules: the 159–160 window was chosen because W3 shows the 151–152 shifts to be transients. For
+  A9c on the clean case the difference follows the slow oscillation and does not decay over 10 c/U (inferred).
+
 ## Open points
 - **Numerical or physical, directly.** Restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart
   results). "Numerical" rests on these (inferred):
