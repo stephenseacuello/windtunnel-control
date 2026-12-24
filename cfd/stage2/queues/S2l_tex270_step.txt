@@ -1,0 +1,20 @@
+# The alpha-270 texture at half the step (J1, textured blade), submitted 24 Dec 2026.
+#
+# Against the converged smooth reference (the A9c run's whole-cycle mean, Cd 0.16485 over 202.8-300.6 c/U;
+# cfd/analysis/2026-12-16/out/long_runs.csv), the alpha-270 texture's drag changes on the 20 um wall at maxCo 2.5
+# are -2.9, +13.6, +44.0 and +60.8 % at t 0.025, 0.05, 0.10 and 0.20 mm (calculated from b2_tex_levels.csv). Every
+# textured run there is near steady (Cd_std <= 0.0004), while the smooth reference sheds at St 0.70. At alpha 90 the
+# same near-steady state on the 20 um wall at maxCo 2.5 did not hold at half the step (+93.9 to +12.3 %; S2k).
+#
+# The pair: t 0.20 mm here, from t = 0 at maxCo 1.25 (standard numerics, which are clean on the textured walls), and
+# the smooth reference at maxCo 1.25, A9c from the A9c run's 302-c/U fields for 100 c/U
+# (cfd/stage2/runs/_relaxA9cLh_a270_tex0_n10, submitted with this file).
+# Rules (set before the runs): the change at t 0.20 against the smooth reference at the same step. The reference
+# at maxCo 1.25 is the whole-cycle mean of its last 50 c/U if its per-cycle mean Cd repeats within 0.1 %
+# (long_runs.py, L3); otherwise its last 25-c/U mean with its trend, and no verdict. The change is step-converged if
+# it moves by at most 5 points from +60.8 %; otherwise both values are reported. The t-0.20 record is checked with
+# the clean test of cfd/analysis/2026-12-16; a record that fails it gets a B restart.
+#
+# SST, 23 m/s, Tu 1 %, seed 1, 150 c/U with the last 100 averaged.
+# Submit: python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2l_tex270_step.txt --ntasks 32
+270  23.0  SST  tex  t=0.2   nseg=10 maxco=1.25  nconv=150 navg=100

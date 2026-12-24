@@ -59,7 +59,8 @@ STAGES = {
                                                       "queues/S2g_mechanisms.txt",
                                                       "queues/S2i_wall10.txt",
                                                       "queues/S2j_wf_smallstep.txt",
-                                                      "queues/S2k_tex_step.txt"]),
+                                                      "queues/S2k_tex_step.txt",
+                                                      "queues/S2l_tex270_step.txt"]),
 }
 
 _LOADED = {}
