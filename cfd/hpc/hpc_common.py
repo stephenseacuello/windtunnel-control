@@ -42,7 +42,8 @@ STAGES = {
                                                             "queues/priority5_co25.txt",
                                                             "queues/priority6_rerun.txt",
                                                             "queues/priority7_verify.txt",
-                                                            "queues/priority8_smallstep.txt"]),
+                                                            "queues/priority8_smallstep.txt",
+                                                            "queues/priority9_mesh0625.txt"]),
     "rotor2d": dict(queue_mod="hpc_q_rotor2d", queues=["queues/priority0.txt", "queues/priorityA.txt",
                                                         "queues/priorityC.txt",
                                                         "queues/priorityD_rerun.txt",
@@ -56,7 +57,8 @@ STAGES = {
                                                       "queues/S2f_verify.txt",
                                                       "queues/S2h_wf_mesh.txt",
                                                       "queues/S2g_mechanisms.txt",
-                                                      "queues/S2i_wall10.txt"]),
+                                                      "queues/S2i_wall10.txt",
+                                                      "queues/S2j_wf_smallstep.txt"]),
 }
 
 _LOADED = {}

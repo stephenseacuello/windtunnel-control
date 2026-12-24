@@ -1,0 +1,24 @@
+# Smaller-step check of the rough wall-function blade (J1; reports/cfd_verification_2026-12, Table 1, rough-wall
+# blade, "What closes it": "Ks 0 and 400 at maxCo 1.25 and 0.625"), submitted 24 Dec 2026.
+#
+# What exists: the medium wf mesh at maxCo 5 (a<alpha>_U23.0_SST_wf_Ks<k>_Tu1.0) and 2.5 (S2e_rerun.txt), and the
+# wf mesh study at maxCo 2.5 (S2h_wf_mesh.txt: the edge-on Ks-400 drag rise holds on three meshes). No rough-wall
+# run has a step below maxCo 2.5.
+#
+# Rules (set before the runs; as the wf mesh study's acceptance, S2h_wf_mesh.txt): the Ks-400 changes in Cd and Cl
+# at alpha 90 and 180 stand if each keeps its sign at maxCo 2.5, 1.25 and 0.625 and moves by at most 5 points over
+# the last halving (1.25 to 0.625); otherwise they are given with that band. Each record is checked with the clean
+# test of cfd/analysis/2026-12-16 (at the small steps the wall-resolved section's coupling stopped converging at
+# alpha 180); a record that fails it gets a B restart (converged coupling) from its 150-c/U fields for 150 c/U,
+# whose settled mean is its value.
+#
+# SST, 23 m/s, Tu 1 %, medium wf mesh, 150 c/U with the last 100 averaged (the defaults).
+# Submit: python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2j_wf_smallstep.txt --ntasks 8
+90   23.0  SST  wf  ks=0    maxco=1.25
+90   23.0  SST  wf  ks=400  maxco=1.25
+90   23.0  SST  wf  ks=0    maxco=0.625
+90   23.0  SST  wf  ks=400  maxco=0.625
+180  23.0  SST  wf  ks=0    maxco=1.25
+180  23.0  SST  wf  ks=400  maxco=1.25
+180  23.0  SST  wf  ks=0    maxco=0.625
+180  23.0  SST  wf  ks=400  maxco=0.625

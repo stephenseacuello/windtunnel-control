@@ -1,0 +1,22 @@
+# Three-mesh check of the smooth wall-resolved section at maxCo 0.625 (J1; reports/cfd_verification_2026-12,
+# Table 1, smooth blade, "What closes it": "Three meshes at maxCo 0.625"), submitted 24 Dec 2026.
+#
+# What exists: B1 (priority7_verify.txt) ran the coarse and fine meshes at maxCo 1.25, a step that is not
+# converged. The medium mesh has maxCo 0.625 at alpha 90 (priority8_smallstep.txt) and alpha 180 (B1).
+# Alpha 180: at the small steps the standard numerics leave the pressure-velocity coupling unconverged (the noisy
+# state; cfd/analysis/2026-12-16/README.md). On the medium mesh the value at maxCo 0.625 is therefore that of B, the
+# converged coupling, restarted from the 150-c/U fields for 150 c/U (_relaxBL_a180_Co0p625: Cd 0.88398, settled).
+# Each alpha-180 run here gets the same B restart, 150 to 300 c/U, once it ends. Alpha 90: the medium records at
+# the small steps were clean; a run here gets a B restart only if its record fails the clean test.
+#
+# Rules (set before the runs; judged with the J1 rules of the report): per angle, the three-mesh spread of Cd at
+# maxCo 0.625, and GCI_fine (Celik et al. 2008) where the three meshes are monotone. At alpha 180 each mesh's value
+# is its B restart's settled mean (cfd/analysis/2026-12-16/src/long_runs.py settled rule), or its last 25-c/U mean
+# with its trend if it does not settle.
+#
+# SST, 23 m/s, Tu 1 %, 150 c/U with the last 100 averaged (the defaults).
+# Submit: python3 cfd/hpc/submit.py --stage section2d cfd/section2d/queues/priority9_mesh0625.txt --ntasks 16
+180  23.0  SST  coarse  1.0  maxco=0.625
+180  23.0  SST  fine    1.0  maxco=0.625
+90   23.0  SST  coarse  1.0  maxco=0.625
+90   23.0  SST  fine    1.0  maxco=0.625
