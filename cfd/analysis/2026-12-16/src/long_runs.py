@@ -32,12 +32,22 @@ Per 25-c/U block after the restart: the step-weighted mean Cd and Cl of the ever
 change in Cd from the block before, sigma_w of the 0.02-c/U Cd samples (forceCoeffs1), and the shedding St of the
 0.02-c/U lift samples low-passed below St 2. A run with residualControl also prints its count of 'not converged'
 steps (information, not a check).
+L3 (added 24 Dec 2026; README, 'Long runs: results'): whole shedding cycles over each run's last 100 c/U (50 for
+S2l's reference), from the down-crossings of its lift after a local, symmetric filter (cycles(): the one-period
+running mean and the second harmonic removed, no phase shift, finite support): the cycle count and median period,
+the period's spread, the drag's standard deviation, the per-cycle mean Cd's standard deviation, range and trend (95 %
+interval), the whole-cycle mean Cd from the first crossing to the last, and the span of the means of 25-c/U windows
+started every 1 c/U over the same stretch. A 25-c/U block cuts a
+cycle at an arbitrary phase, so a record with a large drag swing can fail the settled rule while its cycles repeat
+exactly; the whole-cycle mean is then its value (alpha 270: a departure from the settled rule, stated in the README).
 Checks: the PIMPLE and relaxation settings (relax_matrix.settings); every 0.02-c/U sample is an every-step row; the
 every-step times increase with no gap above 1.5 steps; the record starts within 0.01 c/U after its restart; a run
-that has ended reached its end time and printed End. Prints L1-L2, the verdicts and the checks; exits non-zero if a
-check fails. Writes nothing (--cache keeps parsed logs). Labels: measured, calculated.
+that has ended reached its end time and printed End. Prints L1-L3, the verdicts and the checks; exits non-zero if a
+check fails. Writes out/long_runs.csv (cfd/analysis/2026-12-16/out; one row per run: the settled-rule values and L3);
+--cache keeps parsed logs. Labels: measured, calculated.
 """
 import argparse
+import csv
 import sys
 from pathlib import Path
 
@@ -56,7 +66,9 @@ RUNS = [   # case, setting, folder, expected settings (relax_matrix.EXPECT)
     ("a270", "A9c", J.ST2 + "_relaxA9cL_a270_tex0_n10", "A9c"),
     ("a270", "A9", J.ST2 + "_relaxA9long_a270_tex0_n10", "A9"),
     ("a180h", "B", J.SEC + "_relaxBL_a180_Co0p3125", "B3"),
+    ("a270h", "A9c", J.ST2 + "_relaxA9cLh_a270_tex0_n10", "A9c"),
 ]
+SPAN = {("a270h", "A9c"): 50.0}   # L3 span (c/U) where a rule names another: S2l's reference, its last 50 c/U
 PART_I = (J.SEC + "_relaxB_a180_Co0p625", J.SEC + "_relaxA9cL_a180_Co0p625")   # B's 2-c/U run; A9c's long run (cut)
 BLOCK, SETTLE_PCT, MATCH_PCT = 25.0, 0.5, 0.5
 EDGE = 1e-6     # c/U: block-edge tolerance, above the 10-digit time rounding (2e-8 c/U), below one step (3e-4 c/U)
@@ -115,6 +127,91 @@ def blocks(r):
                         st=RV.strouhal_lp(r["fc"][mf, 0], r["fc"][mf, r["i_cl"]], c), w=float(dt[m].sum())))
         a = b
     return out
+
+
+def _box(x, n):
+    """Centred moving average of odd length n ('valid' part: len(x) - n + 1 values, centred on x[n // 2:])."""
+    c = np.cumsum(np.concatenate([[0.0], x]))
+    return (c[n:] - c[:-n]) / n
+
+
+def _crossings(tcu, cl, T, a, b):
+    """Down-crossing times (c/U) in (a, b) of the lift minus its one-period running mean, smoothed over half a period:
+    two centred moving averages (finite support, no phase shift), on a grid of T/200, valid parts only."""
+    h = T / 200.0
+    g = np.arange(a, b, h)
+    y = np.interp(g, tcu, cl)
+    n1, n2 = 201, 101                                         # about T and T/2, odd so the centres fall on samples
+    z = y[n1 // 2: len(y) - n1 // 2] - _box(y, n1)            # the slow part removed
+    z = _box(z, n2)                                           # the second harmonic (period T/2) removed
+    gz = g[n1 // 2 + n2 // 2: len(g) - n1 // 2 - n2 // 2]
+    k = np.nonzero((z[:-1] > 0) & (z[1:] <= 0))[0]
+    return gz[k] + (gz[k + 1] - gz[k]) * z[k] / (z[k] - z[k + 1])
+
+
+def cycles(r, st, span=100.0):
+    """Whole cycles over the run's last `span` c/U (docstring, L3); None if no St or fewer than 6 cycles.
+
+    Down-crossings of the lift after a local, symmetric filter (_crossings): it removes the lift's one-period running
+    mean and its second harmonic without shifting the phase, and has a finite support (1.5 periods), so crossings of
+    a periodic record are exact away from the ends. The period is first taken from St and then refined once from the
+    crossings. The filter needs 0.75 period of record on each side, so the crossings start about a period after the
+    span's start (or the restart) and end about a period before the record's end. The whole-cycle mean runs from the
+    first crossing to the last. Means between crossings integrate the steps exactly (each row's Cd over its own step,
+    split at the crossing). Per-cycle means: standard deviation, range (max - min) and their straight-line trend (% of
+    the mean per 100 c/U), with a 95 % interval corrected for their serial correlation (AR(1): lag-1 of the
+    residuals)."""
+    from scipy.stats import t as tdist
+    if not (st and np.isfinite(st) and st > 0):
+        return None
+    c = r["c"]
+    t, cd, cl = r["t"], r["cd"], r["cl"]
+    tcu = t / c["tc"]
+    dt = np.diff(np.concatenate([[r["t0"] * c["tc"]], t]))
+    lo = max(r["t0"], tcu[-1] - span)                       # the span, cut at the restart
+    T = 1.0 / st
+    for _ in range(2):                                       # the period from St, then refined from the crossings
+        tx = _crossings(tcu, cl, T, lo, tcu[-1])
+        if tx.size < 7:
+            return None
+        T = float(np.median(np.diff(tx)))
+    per = np.diff(tx)
+    # exact means between any two times: each row's Cd holds over its own step (t_{i-1}, t_i], as fieldAverage
+    tlo = tcu - dt / c["tc"]
+    F = np.concatenate([[0.0], np.cumsum(cd * dt / c["tc"])])      # the integral of Cd up to each row's start
+
+    def integral(x):
+        i = int(np.clip(np.searchsorted(tcu, x), 0, tcu.size - 1))  # the step holding x
+        return F[i] + cd[i] * (x - tlo[i])
+
+    def wmean(a, b):
+        return (integral(b) - integral(a)) / (b - a) if b > a else float("nan")
+    pc = np.array([wmean(a, b) for a, b in zip(tx[:-1], tx[1:])])
+    mid = 0.5 * (tx[:-1] + tx[1:])
+    A = np.vstack([mid - mid.mean(), np.ones_like(mid)]).T
+    coef = np.linalg.lstsq(A, pc, rcond=None)[0]
+    resid = pc - A @ coef
+    dof = pc.size - 2
+    s2 = float((resid ** 2).sum() / dof)
+    se = np.sqrt(s2 / float(((mid - mid.mean()) ** 2).sum()))
+    # serial correlation of the per-cycle means: an AR(1) correction of the interval (lag-1 rho of the residuals;
+    # effective n = n (1 - rho) / (1 + rho), and the standard error times sqrt((1 + rho) / (1 - rho)))
+    rho = float(np.clip((resid[:-1] * resid[1:]).sum() / (resid * resid).sum(), 0.0, 0.95))
+    n_eff = pc.size * (1 - rho) / (1 + rho)
+    se_ar = se * np.sqrt((1 + rho) / (1 - rho))
+    slope = 100 * coef[0] * 100 / pc.mean()                  # % of the mean per 100 c/U
+    half = 100 * tdist.ppf(0.975, max(n_eff - 2, 1.0)) * se_ar * 100 / pc.mean()
+    starts = np.arange(lo, tcu[-1] - BLOCK + 1e-9, 1.0)
+    w25 = [wmean(a, a + BLOCK) for a in starts]
+    ms = tcu > lo
+    cdm = float((cd[ms] * dt[ms]).sum() / dt[ms].sum())
+    cd_std = float(np.sqrt((((cd[ms] - cdm) ** 2) * dt[ms]).sum() / dt[ms].sum()))
+    return dict(n=int(per.size), period=float(np.median(per)), per_spread=float(100 * per.std() / np.median(per)),
+                cd_swing=float(100 * cd_std / cdm), span=float(tcu[-1] - lo),
+                wc_mean=wmean(tx[0], tx[-1]), wc_from=float(tx[0]), wc_to=float(tx[-1]),
+                pc_spread=float(100 * pc.std() / pc.mean()), pc_range=float(100 * (pc.max() - pc.min()) / pc.mean()),
+                pc_slope=float(slope), pc_slope_ci=float(half), pc_rho=rho,
+                w25_span=float(100 * (max(w25) - min(w25)) / np.mean(w25)) if w25 else float("nan"))
 
 
 def settled(bl):
@@ -196,6 +293,29 @@ def main():
                   f"{q['sw']:.2e}  St {q['st']:.3f}")
             prev = q["cd"]
 
+    print("\nL3. Whole cycles over each run's last 100 c/U (calculated; docstring): cycles from the filtered lift's "
+          "down-crossings, median period (c/U) and St, the period's\n    spread, the step-weighted Cd "
+          "standard deviation over the span (% of the mean); the per-cycle mean Cd's standard deviation, range and "
+          "trend (95 % interval corrected for the per-cycle means' serial correlation, AR(1)); the whole-cycle mean Cd\n"
+          "    (first to last crossing; the steps between crossings integrated exactly), and the span of the means of 25-c/U windows "
+          "started every 1 c/U")
+    CY = {}
+    for case, st, rel, exp in RUNS:
+        r, bl = R[case, st], V.get((case, st))
+        if r is None or not bl:
+            continue
+        q = cycles(r, bl[-1]["st"], SPAN.get((case, st), 100.0))
+        CY[case, st] = q
+        if q is None:
+            print(f"  {case} {st}: no whole cycles found")
+            continue
+        print(f"  {case:5s} {st:4s} over its last {q['span']:.0f} c/U: {q['n']:3d} cycles, period {q['period']:.4f} c/U (St "
+              f"{1 / q['period']:.4f}), period spread {q['per_spread']:.3f} %, Cd std {q['cd_swing']:.1f} % of its mean;\n"
+              f"      per-cycle mean Cd: std {q['pc_spread']:.4f} %, range {q['pc_range']:.4f} %, trend "
+              f"{q['pc_slope']:+.4f} +/- {q['pc_slope_ci']:.4f} % per 100 c/U (95 %, AR(1)-corrected, lag-1 "
+              f"{q['pc_rho']:.2f}); whole-cycle mean Cd {q['wc_mean']:.5f} "
+              f"over {q['wc_from']:.2f}-{q['wc_to']:.2f} c/U; 25-c/U windows span {q['w25_span']:.3f} %")
+
     print("\nL2. The settled rule and the pairs (calculated)")
     res = {}
     for case, st, rel, exp in RUNS:
@@ -266,6 +386,35 @@ def main():
               + " (blocks from each run's own restart: 150 and 152 c/U)")
     else:
         print("  a270 (context): A9 against A9c: pending (both runs must end with complete blocks)")
+
+    # alpha 270: the value by whole cycles (a departure from the settled rule; README, 'Long runs: results')
+    q, x = CY.get(("a270", "A9c")), res.get(("a270", "A9c"))
+    if q and x and x["ended"] and not x["ok"]:
+        print(f"  a270 A9c by whole cycles: {q['n']} cycles over {q['wc_from']:.2f}-{q['wc_to']:.2f} c/U, mean Cd "
+              f"{q['wc_mean']:.5f}; per-cycle spread {q['pc_spread']:.3f} %, 25-c/U windows span {q['w25_span']:.2f} % "
+              "(the settled rule's blocks cut the cycle; README)")
+
+    out = SRC.parent / "out"
+    out.mkdir(exist_ok=True)
+    cols = ["case", "setting", "folder", "ended", "settled", "last4blocks_mean_Cd", "last25_mean_Cd", "trend_pct",
+            "cycles", "cycles_span_cU", "period_cU", "St", "period_spread_pct", "percycle_std_pct", "percycle_range_pct",
+            "percycle_trend_pct_per100", "percycle_trend_ci95", "wholecycle_mean_Cd", "wc_from_cU", "wc_to_cU",
+            "win25_span_pct"]
+    with open(out / "long_runs.csv", "w", newline="") as fh:
+        wr = csv.writer(fh, lineterminator="\n")
+        wr.writerow(cols)
+        for case, st, rel, exp in RUNS:
+            r, q, x = R[case, st], CY.get((case, st)), res.get((case, st))
+            if r is None or x is None:
+                continue
+            wr.writerow([case, st, rel.split("/")[-1], r["ended"], x["ok"], "" if x["mean"] is None else f"{x['mean']:.6f}",
+                         "" if x["last"] is None else f"{x['last']:.6f}", "" if x["ch"] is None else f"{x['ch']:.4f}"]
+                        + ([""] * 13 if q is None else
+                           [q["n"], f"{q['span']:.1f}", f"{q['period']:.5f}", f"{1 / q['period']:.5f}",
+                            f"{q['per_spread']:.4f}", f"{q['pc_spread']:.5f}", f"{q['pc_range']:.5f}",
+                            f"{q['pc_slope']:.5f}", f"{q['pc_slope_ci']:.5f}", f"{q['wc_mean']:.6f}", f"{q['wc_from']:.3f}",
+                            f"{q['wc_to']:.3f}", f"{q['w25_span']:.4f}"]))
+    print(f"  wrote {out / 'long_runs.csv'}")
 
     print()
     for name, val, ok in checks:

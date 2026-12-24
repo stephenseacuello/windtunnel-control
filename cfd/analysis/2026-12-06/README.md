@@ -7,7 +7,7 @@ static rotor; the rotor Ks sweep was dropped because the rotor gain is mesh-depe
 α 90 and 180, and 0.625 at α 90; `cfd/section2d/queues/priority8_smallstep.txt`).
 
 ```
-nice -n 10 python3 cfd/analysis/2026-12-06/src/b2_effects.py    # seconds; after cfd/hpc/pull_results.py
+nice -n 10 python3 cfd/analysis/2026-12-06/src/b2_effects.py    # after cfd/hpc/pull_results.py and ../2026-12-16/src/long_runs.py
 for c in cfd/rotor2d/runs/*_surf; do python3 cfd/post/rotor_surface.py "$c"; done   # the four surface runs
 nice -n 10 python3 cfd/analysis/2026-12-06/src/b2_rotor_surface.py                  # J3, then the report
 ```
@@ -19,7 +19,7 @@ and settled (Definitions); otherwise the report prints a dash, not "pending", in
 
 | Script | Reads (read only) | Writes |
 |---|---|---|
-| `b2_effects.py` | `cfd/stage2/results/stage2_polars.csv`, `cfd/section2d/results/section_polars.csv`, `cfd/rotor2d/results/rotor_static.csv` | `out/b2_wf_sweep.csv`, `out/b2_tex_levels.csv`, `out/b2_ks_equivalent.csv`, `out/b2_timestep.csv`, `out/b2_static_rotor.csv`, `out/b2_check.csv` |
+| `b2_effects.py` | `cfd/stage2/results/stage2_polars.csv`, `cfd/section2d/results/section_polars.csv`, `cfd/rotor2d/results/rotor_static.csv`; the texture run folders (`record_health`, `window_record`); `../2026-12-16/out/long_runs.csv` (the α-270 A9c reference) | `out/b2_wf_sweep.csv`, `out/b2_tex_levels.csv`, `out/b2_ks_equivalent.csv`, `out/b2_tex_convergence.csv`, `out/b2_timestep.csv`, `out/b2_static_rotor.csv`, `out/b2_check.csv` |
 | `b2_rotor_surface.py` | `cfd/rotor2d/runs/<case>/surface_phase.csv` of the four surface runs (`priorityG_mechanisms.txt`, surf=1; made by `cfd/post/rotor_surface.py`) | `out/b2_rotor_surface.csv` (azimuth bin: leading tip, face-mean Cp with 2u, reversed-flow fraction of each long face), `out/b2_rotor_surface_sectors.csv` (Ks 0, Ks 400 and the change by sector), `fig/b2_rotor_surface.png/.pdf` |
 
 It runs on whatever rows exist, so it can be run while B2 is still going; the report prints "pending" for
@@ -89,3 +89,107 @@ anything missing.
 
 An earlier note here (6 Dec) read the t 0.20 mm match as 424 µm edge-on; that used the 40 µm wall and is
 superseded by the 20 µm result above.
+
+## The 10 µm wall and the half step (24 Dec 2026)
+
+S2i (`cfd/stage2/queues/S2i_wall10.txt`) ran the 10 µm wall (nseg 20) at α 90 and 180, and the 20 µm wall at half the
+step (maxCo 1.25) at α 90. Its runs ended on 17–18 Dec 2026 (US Eastern) and were pulled on 24 Dec. `b2_effects.py`
+writes `out/b2_tex_convergence.csv`. The table gives the means over 50–150 c/U and the change at t 0.20 mm against
+t 0 on the same wall and step, overall and by 25-c/U block (50–75 … 125–150 c/U). St is the largest peak of the lift's
+and of the drag's spectrum (calculated). '–' means `section_summary.strouhal` gives no value: each such drag spectrum
+peaks at the lift's St, but the record's drift puts more power at the two-cycle floor.
+
+| α | Wall (µm) | maxCo | Cd at t 0 | Cd at t 0.20 | Change | Change by block | t 0: St lift, St drag, Cd_std, Cl_std | t 0.20: St lift, St drag, Cd_std, Cl_std |
+|---|---|---|---|---|---|---|---|---|
+| 90 | 40 | 2.5 | 0.2168 | 0.3225 | +48.7 % | +48.1, +48.2, +49.6, +49.1 | 0.649, 0.649, 0.047, 0.046 | 0.730, 0.730, 0.014, 0.021 |
+| 90 | 40 | 1.25 | 0.2103 | 0.3277 | +55.8 % | +55.3, +57.6, +55.1, +55.3 | 0.062, 0.650, 0.056, 0.232 | 0.730, 0.730, 0.043, 0.038 |
+| 90 | 20 | 2.5 | 0.2201 | 0.4268 | +93.9 % | +95.2, +93.6, +93.4, +93.5 | 0.647, 0.647, 0.057, 0.062 | 0.093, 0.094, 0.0001, 0.0011 |
+| 90 | 20 | 1.25 | 0.2909 | 0.3266 | +12.3 % | +13.7, +9.9, +12.0, +13.5 | 0.046, 0.745, 0.062, 0.152 | 0.730, 0.730, 0.059, 0.056 |
+| 90 | 10 | 2.5 | 0.2467 | 0.3925 | +59.1 % | +57.6, +59.8, +59.6, +59.4 | 0.109, 0.647, 0.003, 0.014 | 0.105, 0.188, 0.0004, 0.003 |
+| 180 | 40 | 2.5 | 0.9026 | 1.0255 | +13.6 % | +14.8, +13.6, +13.1, +12.9 | 0.219, 0.218, 0.004, 0.014 | 0.186, –, 0.011, 0.014 |
+| 180 | 40 | 1.25 | 0.9195 | 1.0750 | +16.9 % | +19.8, +16.8, +15.7, +15.4 | 0.212, 0.212, 0.009, 0.009 | 0.180, –, 0.028, 0.010 |
+| 180 | 20 | 2.5 | 1.0472 | 1.1094 | +5.9 % | +5.8, +5.6, +6.1, +6.2 | 0.185, (noisy), 0.344, 0.261 | 0.208, –, 0.002, 0.001 |
+| 180 | 10 | 2.5 | 1.0210 | 1.0030 | −1.8 % | +0.8, −1.9, −2.8, −3.1 | 0.199, 0.398, 0.002, 0.032 | 0.193, –, 0.019, 0.007 |
+
+**B1's rule, applied as written, adopts the finer wall: the texture effect is not converged.** The rule
+(`cfd/stage2/queues/S2f_verify.txt`; the report) was set at α 180 to choose the wall. Keep the 40 µm wall and maxCo 2.5
+if all of these hold; otherwise adopt the finer setting:
+- the smooth Cd(180) moves by at most 5 %;
+- the t-0.20 effect stays within ±5 points of +13.6 %;
+- the lift change keeps its sign, and the dominant shedding stays the same.
+
+Read against it (calculated):
+- **From 40 to 20 µm** the smooth Cd(180) moves +16.0 % (0.9026 to 1.0472), and the effect is 7.7 points from +13.6 %.
+  The finer wall is adopted.
+- **From 20 to 10 µm** the smooth Cd moves −2.5 %, and the effect lies 15.4 points from +13.6 %, 7.7 from the 20 µm
+  value. The rule's consequence is to adopt the 10 µm wall and test a finer one, which no run does yet.
+- **At α 90 no rule was set before S2i.** Read with the same ±5 points and 5 %, an addition after reading:
+  - the effect is +48.7, +93.9 and +59.1 % on the three walls at maxCo 2.5, +55.8 % on the 40 µm wall at half the
+    step, and +12.3 % on the 20 µm wall at half the step. No pair of neighbouring walls or steps agrees within
+    5 points;
+  - the smooth Cd moves +1.5 % from the 40 to the 20 µm wall and +12.1 % from the 20 to the 10 µm wall.
+- **Verdict:** the texture effect is not converged in wall spacing at α 180, nor in wall spacing or step at α 90.
+
+**Readings** (inferred).
+- **At α 90, half the step adds a slow lift oscillation to the smooth blade's shedding.**
+  - At maxCo 2.5 on the 40 and 20 µm walls the smooth blade sheds at St 0.65, in both lift and drag.
+  - At maxCo 1.25 its drag still peaks at the shedding frequency (St 0.65–0.75). The lift's largest peak moves to
+    St 0.05–0.06, with a larger swing (Cl_std 0.15–0.23).
+  - On the 10 µm wall at maxCo 2.5 it nearly stops shedding. Its Cd_std falls to 0.003 (from 0.047–0.057), its Cd
+    rises 12.1 % from the 20 µm wall, and the lift's largest peak moves to St 0.11. The drag's largest peak stays at
+    St 0.65 but is small. The +59.1 % there compares this weakly oscillating reference with a near-steady textured
+    run.
+- **At t 0.20 the flow sheds at St 0.73 in three of the five runs.** It is nearly steady in the other two (Cd_std at
+  most 0.0004): the 20 µm wall at maxCo 2.5, and the 10 µm wall.
+- **Half the step moves both runs on the 20 µm wall:** the smooth reference's Cd by +32.2 % (0.2201 to 0.2909), and
+  the t-0.20 run's by −23.5 % (0.4268 to 0.3266).
+  - The effect's fall from +93.9 to +12.3 % comes from both, not only from the textured run's near-steady state. On
+    the 40 µm wall, the same halving moves the smooth reference by −3.0 %.
+  - The +12.3 %, which anchors S2k's rule, runs +9.9 to +13.7 % by block.
+- **At α 180 the effect shrinks as the wall is refined, and three of the four textured records still drift.** By
+  block, the effect runs from +14.8 to +12.9 % (40 µm, maxCo 2.5), from +19.8 to +15.4 % (40 µm, 1.25) and from +0.8
+  to −3.1 % (10 µm). The −1.8 % on the 10 µm wall is the window mean of a falling record, not a settled value.
+- **An asymmetry:** at α 180 the step is tested on the 40 µm wall only (+3.3 points). The 20 and 10 µm walls have one
+  step each, and no run is planned for them.
+- **The equivalent-Ks matches (Results, 8 Dec) inherit this.** On the 20 µm wall at maxCo 2.5 they are 395, 564 and
+  743 µm at α 90 (t 0.05, 0.10, 0.20) and 426 µm at α 180. On the 40 µm wall they are 423 µm (α 90) and 878 µm
+  (α 180) (`b2_ks_equivalent.csv`). `b2_tex_convergence.csv` (Ks_flag) gives the flag for every run of the table.
+
+**Health.** Every record passes the drag-record health test (jump ratio below 0.5, or Cd_std below 1 % of Cd). All
+but one also pass the window screen of `../2026-12-16` (first pressure residual sampled from the log: median below
+0.01, under 5 % above 0.1; σ_w below 0.002; `window_record`).
+- The exception is the α-180 smooth run on the 20 µm wall: 19.2 % of its sampled window steps are above 0.1, and σ_w
+  is 0.32. The log is sampled from the byte at which the window's first step starts (`byte_frac_at`).
+- Its drag swings widely over 50–70 c/U and then holds, which the median in the jump ratio does not see (Results,
+  8 Dec: +6.0 % after 70 c/U).
+
+**What follows.**
+- **α 90:** S2k (`cfd/stage2/queues/S2k_tex_step.txt`, submitted 24 Dec) completes the square at the small steps, with
+  the 20 µm wall at maxCo 0.625 and the 10 µm wall at maxCo 1.25. Its rule anchors on the 20 µm wall's +12.3 % at
+  maxCo 1.25, whose blocks run +9.9 to +13.7 %.
+- **α 270:** the texture changes are now given against the A9c smooth reference (`b2_tex_levels.csv`, dCd_A9c_pct): −2.86,
+  +13.55, +43.99 and +60.74 % at t 0.025–0.20 mm. Their limits are stated in `../2026-12-16/README.md` (Long runs:
+  results). S2l tests t 0.20 at half the step.
+
+**Earlier text these results qualify** (left as written; to revise at the next edit):
+- **The α-270 reference rule and "the report prints a dash"** (lines 15–18): overtaken. The α-270 changes are now given
+  against the A9c reference.
+- **Results (8 Dec):** "from t 0.05 mm the flow is nearly steady (Cd_std ≤ 0.0004) with +44.8 to +93.9 % drag". This
+  holds on the 20 µm wall at maxCo 2.5. At half the step t 0.20 sheds, and the change is +12.3 %.
+- **Results (8 Dec):** "At α 270 … its rows are flagged and its equivalent Ks withheld until the continuation … is
+  pulled". The continuation's 0.21715 is noisy, 31.7 % above the A9c reference.
+- **Results (8 Dec), equivalent Ks:** "426 µm on the 20 µm wall" at α 180. On the 10 µm wall the texture's change
+  (−1.8 %) lies at or below Ks 0 (Ks_flag), so no Ks matches it. At α 90 the matches rest on the 20 µm wall at
+  maxCo 2.5.
+- **Results (8 Dec):** the α-270 equivalent Ks, withheld. Against the A9c reference no α-270 level matches a Ks in the
+  swept range (`b2_tex_levels.csv`, Ks_flag_A9c): t 0.025 lies at or below Ks 0, and t 0.05–0.20 above Ks 400.
+- **Results (8 Dec), Smaller step:** "Cd(180) 0.903 and 0.930 at maxCo 0.625 and 0.3125 (+2.9 % …)", with "the health of
+  those two runs … unverified". Under converged steps the values are 0.88398 and 0.88385 (−0.015 %), and the noisy
+  values are 2.2 and 5.2 % high (`../2026-12-16/README.md`, Long runs: results).
+- **The report** (`reports/cfd_verification_2026-12`), to revise with these:
+  - the keybox's α-90 "nearly steady flow from t = 0.05 mm up, with drag changes of +44.8 to +97.1 %", and the J3 text
+    that repeats it;
+  - the two sentences saying half maxCo "turns the smooth reference's regular shedding (St 0.65) into a slow
+    oscillation (St 0.06)". The drag keeps shedding, and the half step adds a slow lift oscillation;
+  - "A 10 µm check is needed before any texture level is quoted" (done: not converged);
+  - the status table's "flow-state switch between t 0.025 and 0.05 mm".

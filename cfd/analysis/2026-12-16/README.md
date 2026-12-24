@@ -1077,6 +1077,121 @@ optional stopping.
   record and reported. If the eight block means show a trend (the 95 % interval of a straight-line slope through them
   excludes zero), the value is given with that trend and no verdict.
 
+## Long runs: results (24 Dec 2026)
+
+The long runs and the half-step run ended on Unity on 17–18 Dec 2026 (US Eastern). The long B run at α 180 was pulled
+and read on 17 Dec (Long runs: first results); the others were pulled on 24 Dec. `long_runs.py` prints L1–L3 and
+writes `out/long_runs.csv` (measured, calculated).
+
+**α 180: settled, and the last halving is −0.015 %** (rules of 41555bc and 68f5111).
+- **B at maxCo 0.3125** (300–450 c/U) settles. Its last three changes are −0.02, +0.04 and −0.05 %, its settled mean
+  is 0.88385 over 350–450 c/U, and no step prints 'not converged'.
+- **Against BL's 0.88398 the last halving is −0.015 %** (calculated from the unrounded means). By 68f5111's rule this
+  replaces the report's +2.9 % from the two noisy records. Paired in order, the two records' 25-c/U blocks (L1) give
+  −0.06 to +0.02 %, so the halving is resolved to about 0.05 %: negligible either way.
+- **Its limit** (68f5111): the run restarted from BL's settled shedding state, on the medium mesh. It shows that this
+  state holds at half the step, not which state another start would select. The previous halving (maxCo 1.25 to
+  0.625) goes from a steady state (Cd 1.220) to shedding. The three-mesh check at maxCo 0.625 is running
+  (`cfd/section2d/queues/priority9_mesh0625.txt`).
+- **A9c's long run settles at 0.88425** over 200–300 c/U (changes −0.02, +0.01, +0.03 %). Part (ii) is +0.03 % against
+  B (limit 0.5 %). With part (i) (+0.14 %), **A9c matches B at α 180**.
+- **The noisy records' bias at α 180, at both small steps** (calculated): +2.2 % at maxCo 0.625 (0.903407 against
+  0.883984) and +5.2 % at maxCo 0.3125 (0.929953 against 0.883851).
+  - The windows differ: the noisy means are over 50–150 c/U from a cold start (their results.json). The converged means
+    are over 200–300 and 350–450 c/U, after BL's +0.67 % rise over its first 50 c/U (L1).
+  - The report's +2.9 % is the two biases' ratio (1.0522 / 1.0220) combined with the −0.015 % halving: +2.94 %.
+- **The cycles repeat** (L3; calculated). All three runs shed at St 0.225, with a period spread of at most 0.001 % and a
+  per-cycle mean Cd standard deviation of 0.0007–0.014 %. None has a resolved per-cycle trend: each 95 % interval,
+  corrected for the per-cycle means' serial correlation, includes zero. Their whole-cycle means (0.88395, 0.88421,
+  0.88387) lie within 0.01 % of their settled means.
+
+**α 270: the A9c run's cycles repeat, and its whole-cycle mean is Cd 0.16486.** Taking that mean is a departure from
+the settled rule, decided after the record was read.
+- **By the rule** it is not settled at its end (changes −1.04, +0.24, +0.64 %). Its last 25-c/U mean is 0.16573, with
+  a trend of +0.64 %, and no verdict.
+- **Its cycles repeat** (L3; calculated): 67 cycles over 204.25–300.62 c/U, period 1.4382 c/U (St 0.6953), period
+  spread 0.002 %. The drag swings with a standard deviation of 30.8 % of its mean.
+  - The per-cycle mean Cd has a standard deviation of 0.0027 % and a range of 0.0115 %.
+  - Its trend is −0.005 ± 0.017 % per 100 c/U (95 %, corrected for the per-cycle means' serial correlation): no
+    resolved trend.
+  - A limit cycle, then (inferred from the repeating cycles).
+- **A 25-c/U block holds 17.4 cycles, and its partial cycle moves the block mean.** The means of 25-c/U windows
+  started every 1 c/U span 1.46 % (calculated). That is why the settled rule fails here (inferred).
+- **The α-270 value is therefore the whole-cycle mean, Cd 0.16486** (calculated).
+- **Two departures, both decided after reading:**
+  - The whole-cycle mean replaces the settled rule's verdict.
+  - The extension and its rule are withdrawn. The rule was committed in 38b85f47 (24 Dec, 15:31 EST), after the job
+    was submitted and before any of its output was read. It is withdrawn because its 25-c/U blocks are moved by the
+    partial cycle, and the per-cycle means already repeat.
+  - The extension (Unity job 3691669) was cancelled; sacct gives 'CANCELLED, elapsed 00:57:52'. Its partial output was
+    not pulled and is not used.
+  - L3's per-cycle trend takes the place of the withdrawn rule's trend test. It finds no resolved trend (above).
+- **A9 (context) repeats its cycles as well:** St 0.6801, drag standard deviation 30.2 % of its mean, whole-cycle mean
+  0.16398 (L3), 0.53 % below A9c.
+  - Its frequency is 2.2 % lower, as W4's k of 1.022–1.024 for A9c against A9 shows.
+  - Its 25-c/U window means span 0.018 %, against A9c's 1.46 %, because each block holds 17.0 of its cycles
+    (inferred). That is why it passes the settled rule (0.16397).
+  - Its last 25-c/U mean is 1.06 % below A9c's (L2).
+
+**What it means for α 270** (calculated; inferred where labelled).
+- **The A9c (converged-coupling) reference is 24.1 % below the noisy reference** that `../2026-12-06/src/b2_effects.py`
+  used: 0.16486 against 0.21715, the continuation's last 300 c/U. The noisy value is 31.7 % above it (through the
+  departure).
+- **Against it, `b2_effects.py` now gives the texture's drag changes** on the 20 µm wall at maxCo 2.5
+  (`b2_tex_levels.csv`, dCd_A9c_pct): −2.9, +13.6, +44.0 and +60.7 % at t 0.025, 0.05, 0.10 and 0.20 mm. Against the
+  noisy reference they were −26.3, −13.8, +9.3 and +22.0 %.
+  - With the reference moved by the two stated A9c differences (below), they range over −4.0 to −2.5, +12.3 to +14.0,
+    +42.4 to +44.6 and +59.0 to +61.4 % (dCd_A9c_lo, _hi). That range is not a bound.
+  - Against this reference no α-270 level matches a Ks in the swept range (Ks_flag_A9c): t 0.025 lies at or below
+    Ks 0, and t 0.05–0.20 above Ks 400.
+- **What this reference is not** (stated):
+  - A9c does not match B at α 270: A9c2 is 1.13 % below B2 over one window (limit 0.5 %), and B2 itself fails
+    'converges'.
+  - α 270 has no long B run, so the α-180 match carries over only by inference.
+  - It is not step-tested yet (S2l, below).
+  - 'Converged-coupling' means its momentum is converged (carry 0.002); its pressure is not at B2's level (A second
+    asymmetry).
+  - Its numerics differ from the textured runs'.
+    - A9c takes 4 outer iterations, with U relaxed 0.9 and the pressure field relaxed 0.3 in the non-final ones, over
+      204–301 c/U.
+    - The textured runs take the standard 2, unrelaxed, over 50–150 c/U from a cold start.
+  - The clean-case shift indicates what A9c's numerics do on a clean case. It is +0.39 % over 159–160 c/U by the rule;
+    by 1-c/U block it runs −0.32 to +0.39 %, and over 150–160 c/U it is +0.077 %. That is one phase of the clean
+    case's slow oscillation (Runs added after B2 and A9c), an indication, not a bound.
+- **The changes are not shown converged, in two ways** (inferred):
+  - **In the step:** every textured α-270 run is near steady (Cd_std at most 0.0004), while the reference sheds. At
+    α 90 the same near-steady state on the 20 µm wall at maxCo 2.5 did not hold at half the step
+    (`../2026-12-06/README.md`, 24 Dec). S2l tests t 0.20 only, at maxCo 1.25, with the reference at maxCo 1.25
+    (`stage2/runs/_relaxA9cLh_a270_tex0_n10`, job 3695669); its rule is in its header.
+  - **In the wall spacing:** the 20 µm wall is not converged at α 90 or 180, and the report requires a 10 µm check
+    before any texture level is quoted. No α-270 run on the 10 µm wall exists.
+
+**Earlier text these results qualify** (left as written; to revise at the next edit):
+- **Intro:** "It gives no α-270 texture change because the α-270 smooth reference … 'has not settled'". Under converged
+  coupling it does (above).
+- **Finding 6:** "The +2.9 % between the two noisy runs is real for these settings". It is the difference of the two
+  noisy biases (+5.2 and +2.2 %). Under converged steps the last halving is −0.015 %.
+- **Answer 3:** "Whether the noisy state biases them is **untested**". At α 180 it is tested at both small steps (+2.2
+  and +5.2 %; the windows differ). At α 270 the noisy value is 31.7 % above the A9c reference, through the departure.
+- **Recommendation, Post-processing:** the noisy means "0.9034 ± 0.0010 and 0.9300 ± 0.0008 … 0.2172 ± 0.0018" are
+  quoted with "any bias … untested". They are +2.2 % and +5.2 % above the converged α-180 values, and 31.7 % above the
+  A9c α-270 reference (calculated).
+- **Restart results, What follows:** "A bias from the noisy state stays untested, and the α-270 texture changes are
+  still not given against 0.217 ± 0.002". Both are answered (above).
+- **Long runs: first results:** "The noisy mean at maxCo 0.3125 (0.930) stays untested until the run below". It is
+  5.2 % above B's 0.88385.
+- **The α-270 A9c run, extension:** "the 25-c/U means carry a modulation of about ±0.6 %", which "meets the 0.5 % rule
+  only by chance". The block means move from partial cycles (an alias of the cycle), not from a modulation of the
+  flow. The extension and its rule are withdrawn (above).
+- **Runs added after B2 and A9c, For the α-270 answer:** "If the long A9c run settles, its settled mean is the answer".
+  It did not settle by the rule. The answer is its whole-cycle mean, a departure (above).
+- **Open points:** 'Whether the noisy state biases the means … The long runs are to decide both'. The bias is +2.2 and
+  +5.2 % at α 180, and +31.7 % at α 270 (through the departure).
+- **The report** (`reports/cfd_verification_2026-12`), to revise with these:
+  - the α-270 note ("no α-270 change is given");
+  - "the α-180 drag is not shown to" settle with the step;
+  - the +2.9 % last halving at α 180.
+
 ## Open points
 - **Numerical or physical, directly.** Restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart
   results). "Numerical" rests on these (inferred):

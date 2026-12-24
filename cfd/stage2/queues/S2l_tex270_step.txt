@@ -1,19 +1,26 @@
 # The alpha-270 texture at half the step (J1, textured blade), submitted 24 Dec 2026.
 #
-# Against the converged smooth reference (the A9c run's whole-cycle mean, Cd 0.16485 over 202.8-300.6 c/U;
-# cfd/analysis/2026-12-16/out/long_runs.csv), the alpha-270 texture's drag changes on the 20 um wall at maxCo 2.5
-# are -2.9, +13.6, +44.0 and +60.8 % at t 0.025, 0.05, 0.10 and 0.20 mm (calculated from b2_tex_levels.csv). Every
+# Against the A9c (converged-coupling) smooth reference (the A9c run's whole-cycle mean, Cd 0.16486 over 204.25-300.62
+# c/U; cfd/analysis/2026-12-16/out/long_runs.csv; the 24 Dec rewrite of long_runs.py's L3 moved it from 0.164854), the alpha-270 texture's drag changes on the 20 um wall at maxCo 2.5
+# are -2.9, +13.6, +44.0 and +60.7 % at t 0.025, 0.05, 0.10 and 0.20 mm (calculated; b2_effects.py prints them since
+# 24 Dec as b2_tex_levels.csv's dCd_A9c_pct: -2.86, +13.55, +43.99, +60.74 %; the +60.8 first written here was a double
+# rounding). Every
 # textured run there is near steady (Cd_std <= 0.0004), while the smooth reference sheds at St 0.70. At alpha 90 the
 # same near-steady state on the 20 um wall at maxCo 2.5 did not hold at half the step (+93.9 to +12.3 %; S2k).
 #
 # The pair: t 0.20 mm here, from t = 0 at maxCo 1.25 (standard numerics, which are clean on the textured walls), and
 # the smooth reference at maxCo 1.25, A9c from the A9c run's 302-c/U fields for 100 c/U
 # (cfd/stage2/runs/_relaxA9cLh_a270_tex0_n10, submitted with this file).
-# Rules (set before the runs): the change at t 0.20 against the smooth reference at the same step. The reference
-# at maxCo 1.25 is the whole-cycle mean of its last 50 c/U if its per-cycle mean Cd repeats within 0.1 %
-# (long_runs.py, L3); otherwise its last 25-c/U mean with its trend, and no verdict. The change is step-converged if
-# it moves by at most 5 points from +60.8 %; otherwise both values are reported. The t-0.20 record is checked with
-# the clean test of cfd/analysis/2026-12-16; a record that fails it gets a B restart.
+# Rules (set before the runs; wording made exact on 24 Dec, before any output was read): the change at t 0.20 against
+# the smooth reference at the same step. The reference at maxCo 1.25 is the whole-cycle mean of its last 50 c/U if the
+# standard deviation of its per-cycle mean Cd is below 0.1 % (long_runs.py, L3, case a270h); otherwise its last 25-c/U
+# mean with its trend, and no verdict. The change is step-converged if it moves by at most 5 points from +60.7 %
+# (+60.74 % unrounded); otherwise both values are reported. Amended 24 Dec 2026, before any output was read: the
+# t-0.20 record is checked with the window screen over its averaging window (b2_effects.window_record: first pressure
+# residual sampled from the log, and sigma_w) and the drag-record health (b2_effects.record_health), in place of the
+# clean test over the last 10 c/U; a record that fails either gets a B restart. The pair shows whether each state
+# persists at half the step (the reference restarts from its maxCo-2.5 limit cycle, t 0.20 starts cold), not which
+# state a run from another start would select.
 #
 # SST, 23 m/s, Tu 1 %, seed 1, 150 c/U with the last 100 averaged.
 # Submit: python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2l_tex270_step.txt --ntasks 32

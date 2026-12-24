@@ -7,6 +7,10 @@ Reads (read only):
   cfd/stage2/results/stage2_polars.csv        rough wall (wf) and texture (tex) runs
   cfd/section2d/results/section_polars.csv    smooth wall-resolved section
   cfd/rotor2d/results/rotor_static.csv        static rotor
+  cfd/stage2/runs/<case>/{case.json, log.pimpleFoam, postProcessing/forceCoeffs1}   the texture runs of
+                                              b2_tex_convergence.csv (record_health, window_record; local, git-ignored)
+  cfd/analysis/2026-12-16/out/long_runs.csv   the alpha-270 A9c reference (run cfd/analysis/2026-12-16/src/long_runs.py
+                                              first; without it the dCd_A9c columns are blank)
   cfd/analysis/2026-10-15/out/roughness_wf_effects.csv   (check: the October rough-wall effects)
   reports/cfd_verification_2026-12/numbers.tex           (check: the B1 texture effects quoted in the report)
 Writes cfd/analysis/2026-12-06/out/:
@@ -16,6 +20,16 @@ Writes cfd/analysis/2026-12-06/out/:
                         ref_source ('run to 150 c/U', or for alpha 270 on the 20 um wall, once pulled, 'continued to
                         450 c/U, last 300')
   b2_ks_equivalent.csv  the Ks at which the rough-wall drag change equals each texture level's drag change
+  b2_tex_convergence.csv  added 24 Dec 2026 (J1, textured blade): alpha 90 and 180, t 0.20 against t 0 (seed 1) on
+                        each wall spacing (40, 20, 10 um: nseg 5, 10, 20) and maxCo run (S2c, S2f, S2i, S2k): Cd, Cl,
+                        St, Cd_std, Cl_std and cycles of both runs, the change, each record's health (jump ratio,
+                        lag-1, healthy), the window screen (window_record: first-residual median and share above 0.1,
+                        sigma_w, clean), the drag spectrum's peak St_cd and the change in each 25-c/U block
+                        (dCd_b1-b4, 50-75 ... 125-150 c/U)
+  b2_tex_levels.csv also carries, at alpha 270 on the 20 um wall (24 Dec 2026), the change against the A9c smooth
+                        reference's whole-cycle mean (Cd0_A9c, dCd_A9c_pct), its range with the reference moved by the
+                        two stated A9c differences (dCd_A9c_lo, _hi; not a bound) and the equivalent-Ks flag against
+                        that reference (Ks_flag_A9c); b2_tex_convergence.csv carries the same flag (Ks_flag)
   b2_timestep.csv       smooth section, medium mesh, alpha 90 and 180: Cd and Cl at each maxCo, observed order,
                         Richardson estimate and GCI (Celik et al. 2008) over the three smallest steps; drag-record
                         health (Cd_jump_ratio, Cd_lag1)
@@ -89,6 +103,11 @@ def wf_name(alpha, ks):
     return f"a{alpha:05.1f}_U23.0_SST_wf_Ks{ks}_Tu1.0_Co2.5n2"
 
 
+def tex_conv_name(alpha, t, nseg, maxco):
+    """Seed-1 SST texture case at 23 m/s on the 40 / 20 / 10 um wall (nseg 5 / 10 / 20) at a given maxCo."""
+    return f"a{alpha:05.1f}_U23.0_SST_tex{t:.3f}_s1{ {5: '', 10: '_n10', 20: '_n20'}[nseg]}_Tu1.0_Co{maxco:g}n2"
+
+
 def tex_name(alpha, t, seed, nseg):
     return f"a{alpha:05.1f}_U23.0_SST_tex{t:.3f}_s{seed}{'_n10' if nseg == 10 else ''}_Tu1.0_Co2.5n2"
 
@@ -121,9 +140,78 @@ def record_health(run_dir, window=None):
             float((x[:-1] * x[1:]).sum() / (x * x).sum()))
 
 
+def byte_frac_at(log, t_s):
+    """Fraction of the log's bytes at which its first step with 'Time = ' at or after t_s (s) starts (bisection on
+    byte offsets; a log's bytes per c/U are not uniform, so a fraction of the run's c/U is not a byte fraction)."""
+    import re as _re
+    size = log.stat().st_size
+    lo, hi = 0, size
+    with open(log, "rb") as fh:
+        for _ in range(40):
+            if hi - lo < 1 << 16:
+                break
+            mid = (lo + hi) // 2
+            fh.seek(mid)
+            m = _re.search(rb"\nTime = ([\d.eE+-]+)", fh.read(1 << 16))
+            if not m or float(m.group(1)) >= t_s:
+                hi = mid
+            else:
+                lo = mid
+    return lo / size
+
+
+def window_record(run_dir):
+    """The averaging window's record of a run (forceCoeffs1 samples, 0.02 c/U; case.json nAvg), and what the drag
+    record says beyond the jump ratio (24 Dec 2026): the window screen of cfd/analysis/2026-12-16 (first-pressure-solve
+    residuals sampled from 40 pieces of the log over the window: median and share above 0.1; sigma_w of the Cd
+    samples), the drag spectrum's largest peak (St_cd, cfd/post/section_summary.strouhal on Cd: blank when it returns
+    no value, e.g. when a drifting record puts more power at its two-cycle floor than at its peak) and the four 25-c/U
+    block means of Cd over the window. The log is sampled from the byte at which the window's first step starts
+    (byte_frac_at). clean is '' when the log gives no residuals. {} when the run folder is not on this machine."""
+    import json
+    import sys
+    run_dir = Path(run_dir)
+    if not (run_dir / "case.json").exists() or not (run_dir / "postProcessing" / "forceCoeffs1").exists():
+        return {}
+    sys.path.insert(0, str(REPO / "cfd/post"))
+    sys.path.insert(0, str(REPO / "cfd/analysis/2026-12-16/src"))
+    import section_summary as S
+    import jump_diagnosis as J
+    P = json.loads((run_dir / "case.json").read_text())
+    names, fc = S.read_table(run_dir / "postProcessing" / "forceCoeffs1", "coefficient.dat")
+    col = {n: i for i, n in enumerate(names)}
+    t, cd = fc[:, 0], fc[:, col["Cd"]]
+    tc, nav, nend = P["convTime"], float(P["nAvg"]), float(P["nConv"])
+    w = t >= max(t[0], t[-1] - nav * tc)
+    fs = tc / float(np.median(np.diff(t[w])))
+    lg = run_dir / "log.pimpleFoam"
+    res = J.sample_log(lg, byte_frac_at(lg, (nend - nav) * tc)) if lg.exists() else np.array([])
+    tcu = t / tc
+    edges = np.linspace(nend - nav, nend, 5)
+    blocks = [float(cd[(tcu > a + 1e-6) & (tcu <= b + 1e-6)].mean()) for a, b in zip(edges[:-1], edges[1:])]
+    return dict(res_med=float(np.median(res)) if res.size else "", res_frac=float(np.mean(res > J.R_HIGH)) if res.size else "",
+                sigma_w=float(J.sigma_white(cd[w], fs)), St_cd=float(S.strouhal(t[w], cd[w], P["cRef"], P["Uinf"])[0]),
+                blocks=blocks, clean=("" if not res.size else
+                                      bool(np.median(res) < J.CLEAN_MED and np.mean(res > J.R_HIGH) < J.CLEAN_FRAC
+                                           and J.sigma_white(cd[w], fs) < J.CLEAN_SW)))
+
+
 def healthy(jump_ratio, cd_std, cd_mean):
     """Healthy drag record: steady (Cd_std < 1 % of Cd) or smooth between samples; unknown ('') counts as healthy."""
     return jump_ratio == "" or cd_std < 0.01 * abs(cd_mean) or jump_ratio < JUMP_MAX
+
+
+def a9c_reference():
+    """The alpha-270 smooth reference under the A9c (converged-coupling) settings: the whole-cycle mean Cd of
+    _relaxA9cL_a270_tex0_n10 from cfd/analysis/2026-12-16/out/long_runs.csv, or None if that file or row is absent."""
+    import csv as _csv
+    pth = REPO / "cfd/analysis/2026-12-16/out/long_runs.csv"
+    if not pth.exists():
+        return None
+    for row in _csv.DictReader(open(pth)):
+        if row["case"] == "a270" and row["setting"] == "A9c" and row.get("wholecycle_mean_Cd"):
+            return float(row["wholecycle_mean_Cd"])
+    return None
 
 
 def cont270_reference(window=300.0):
@@ -208,9 +296,69 @@ def main():
                                     ref_St_peak_frac=f(b.get("St_peak_frac", "")), ref_jump_ratio=jr, ref_lag1=l1,
                                     ref_settled=bool(ref_settled), ref_source=ref_source,
                                     dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])), dCl=f(r["Cl_mean"]) - f(b["Cl_mean"])))
+    # alpha 270 (24 Dec 2026): the change against the A9c (converged-coupling) smooth reference's whole-cycle mean,
+    # cfd/analysis/2026-12-16/out/long_runs.csv (README there, 'Long runs: results'); blank at the other angles
+    # The range moves the reference by the two A9c differences stated with it (cfd/analysis/2026-12-16/README.md):
+    # up by B2's level above A9c2 (+1.13 %, relax_matrix.py W5, one window) and down by the clean-case shift
+    # (+0.39 % over 159-160 c/U, W6); neither is a bound.
+    A9C_B2, A9C_CLEAN = 1.13, 0.39
+    a9c = a9c_reference()
+    c270 = wf_curves.get(270.0)
+    for rec in tex:
+        ok = rec["alpha"] == 270.0 and rec["nseg"] == 10 and a9c is not None
+        rec["Cd0_A9c"] = a9c if ok else ""
+        rec["dCd_A9c_pct"] = pct(rec["Cd"], a9c) if ok else ""
+        rec["dCd_A9c_lo"] = pct(rec["Cd"], a9c * (1 + A9C_B2 / 100)) if ok else ""
+        rec["dCd_A9c_hi"] = pct(rec["Cd"], a9c / (1 + A9C_CLEAN / 100)) if ok else ""
+        dd = rec["dCd_A9c_pct"]
+        rec["Ks_flag_A9c"] = ("" if not ok or not c270 else "at or below Ks 0" if dd <= c270["curve"][0][1] else
+                              f"above Ks {c270['curve'][-1][0]}" if dd > c270["curve"][-1][1] else "within the swept Ks")
     write("b2_tex_levels.csv", tex, ["alpha", "nseg", "wall_um", "t_mm", "seed", "case", "Cd", "Cl", "St", "Cd_std", "Cd0",
                                      "Cd0_std", "ref_cycles", "ref_St_peak_frac", "ref_jump_ratio", "ref_lag1",
-                                     "ref_settled", "ref_source", "dCd_pct", "dCl"])
+                                     "ref_settled", "ref_source", "dCd_pct", "dCl", "Cd0_A9c", "dCd_A9c_pct", "dCd_A9c_lo",
+                                     "dCd_A9c_hi", "Ks_flag_A9c"])
+    for rec in tex:
+        if rec["dCd_A9c_pct"] != "":
+            print(f"alpha 270 wall 20 um t {rec['t_mm']} seed {rec['seed']}: Cd {rec['Cd']:.5f}; against the A9c reference "
+                  f"{rec['Cd0_A9c']:.6f}: {rec['dCd_A9c_pct']:+.2f} % (range {rec['dCd_A9c_lo']:+.2f} to "
+                  f"{rec['dCd_A9c_hi']:+.2f} %; {rec['Ks_flag_A9c']}); against the noisy {rec['Cd0']:.5f}: "
+                  f"{rec['dCd_pct']:+.2f} %")
+
+    # ------------------------------------------------------------ texture convergence: wall spacing and step (24 Dec 2026)
+    conv = []
+    for a in (90.0, 180.0):
+        for nseg, co in ((5, 2.5), (5, 1.25), (10, 2.5), (10, 1.25), (10, 0.625), (20, 2.5), (20, 1.25)):
+            n0, n1 = tex_conv_name(a, 0.0, nseg, co), tex_conv_name(a, 0.2, nseg, co)
+            if n0 not in st2 or n1 not in st2:
+                continue
+            b, r = st2[n0], st2[n1]
+            jr0, l10 = record_health(REPO / "cfd/stage2/runs" / n0)
+            jr1, l11 = record_health(REPO / "cfd/stage2/runs" / n1)
+            w0, w1 = window_record(REPO / "cfd/stage2/runs" / n0), window_record(REPO / "cfd/stage2/runs" / n1)
+            blk = ([pct(x1, x0) for x0, x1 in zip(w0["blocks"], w1["blocks"])] if w0 and w1 else ["", "", "", ""])
+            curve = wf_curves.get(a)
+            dd = pct(f(r["Cd_mean"]), f(b["Cd_mean"]))
+            ksf = ("" if not curve else "at or below Ks 0" if dd <= curve["curve"][0][1] else
+                   f"above Ks {curve['curve'][-1][0]}" if dd > curve["curve"][-1][1] else "within the swept Ks")
+            conv.append(dict(alpha=a, nseg=nseg, wall_um={5: 40, 10: 20, 20: 10}[nseg], maxCo=co, case0=n0, case=n1, Ks_flag=ksf,
+                             Cd0=f(b["Cd_mean"]), Cd=f(r["Cd_mean"]), dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])),
+                             Cl0=f(b["Cl_mean"]), Cl=f(r["Cl_mean"]), dCl=f(r["Cl_mean"]) - f(b["Cl_mean"]),
+                             St0=f(b["St"]), St=f(r["St"]), Cd0_std=f(b["Cd_std"]), Cd_std=f(r["Cd_std"]),
+                             Cl0_std=f(b["Cl_std"]), Cl_std=f(r["Cl_std"]),
+                             cycles0=f(b["n_cycles_avg"]), cycles=f(r["n_cycles_avg"]),
+                             jump0=jr0, lag1_0=l10, healthy0=bool(healthy(jr0, f(b["Cd_std"]), f(b["Cd_mean"]))),
+                             jump=jr1, lag1=l11, healthy=bool(healthy(jr1, f(r["Cd_std"]), f(r["Cd_mean"]))),
+                             St_cd0=w0.get("St_cd", ""), St_cd=w1.get("St_cd", ""),
+                             res_med0=w0.get("res_med", ""), res_frac0=w0.get("res_frac", ""), sigma_w0=w0.get("sigma_w", ""),
+                             clean0=w0.get("clean", ""), res_med=w1.get("res_med", ""), res_frac=w1.get("res_frac", ""),
+                             sigma_w=w1.get("sigma_w", ""), clean=w1.get("clean", ""),
+                             dCd_b1=blk[0], dCd_b2=blk[1], dCd_b3=blk[2], dCd_b4=blk[3]))
+    write("b2_tex_convergence.csv", conv, ["alpha", "nseg", "wall_um", "maxCo", "case0", "case", "Cd0", "Cd", "dCd_pct",
+                                           "Cl0", "Cl", "dCl", "St0", "St", "Cd0_std", "Cd_std", "Cl0_std", "Cl_std",
+                                           "cycles0", "cycles",
+                                           "jump0", "lag1_0", "healthy0", "jump", "lag1", "healthy", "St_cd0", "St_cd",
+                                           "res_med0", "res_frac0", "sigma_w0", "clean0", "res_med", "res_frac", "sigma_w",
+                                           "clean", "dCd_b1", "dCd_b2", "dCd_b3", "dCd_b4", "Ks_flag"])
 
     # ------------------------------------------------------------ equivalent Ks: rough-wall drag change = texture drag change
     eq = []

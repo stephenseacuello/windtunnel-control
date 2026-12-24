@@ -5,15 +5,18 @@
 #   alpha 90:  40 um wall maxCo 2.5 +48.7 %; 20 um 2.5 +93.9 %; 10 um 2.5 +59.1 %; 20 um 1.25 +12.3 %.
 #   alpha 180: 40 um +13.6 %; 20 um +5.9 %; 10 um -1.8 % (all maxCo 2.5).
 # At alpha 90 the flow state (near steady or shedding) changes with the wall spacing and the step: on the 20 um wall
-# both runs shed at maxCo 1.25, while t 0.20 is near steady at 2.5. The +93.9 % rests on that switch.
+# both runs shed at maxCo 1.25, while t 0.20 is near steady at 2.5. The fall from +93.9 to +12.3 % comes from both
+# runs: at half the step the smooth reference rises +32.2 % and t 0.20 falls -23.5 % (b2_tex_convergence.csv).
 #
 # These runs complete the alpha-90 square at the small steps: the 20 um wall at maxCo 0.625 (the step halved again)
 # and the 10 um wall at maxCo 1.25 (the wall halved at the smaller step).
 # Rules (set before the runs): the alpha-90 texture effect is converged if it moves by at most 5 points from the
 # 20 um wall at maxCo 1.25 (+12.3 %) both to the 20 um wall at 0.625 and to the 10 um wall at 1.25; otherwise the
-# effect is reported as the range of the small-step runs. Each record is checked with the clean test of
-# cfd/analysis/2026-12-16 (record_health); a record that fails it gets a B restart (converged coupling) from its
-# 150-c/U fields for 150 c/U, whose settled mean is its value.
+# effect is reported as the range of the small-step runs. Amended 24 Dec 2026, before any output was read: the clean
+# test over the last 10 c/U is replaced by the window screen over the averaging window (b2_effects.window_record:
+# first pressure residual sampled from the log, and sigma_w) together with the drag-record health
+# (b2_effects.record_health); a record that fails either gets a B restart (converged coupling) from its 150-c/U fields
+# for 150 c/U, whose settled mean is its value. The anchor +12.3 % runs +9.9 to +13.7 % by 25-c/U block.
 #
 # SST, 23 m/s, Tu 1 %, seed 1, 150 c/U with the last 100 averaged.
 # Submit: python3 cfd/hpc/submit.py --stage stage2 cfd/stage2/queues/S2k_tex_step.txt --ntasks 32
