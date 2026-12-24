@@ -1062,6 +1062,21 @@ were committed (41555bc). The other three long runs are still going.
   maxCo 0.625, from the noisy start (above). The long B run had the second candidate's settings but did not reach the
   hybrid's state.
 
+## The α-270 A9c run: extension and its rule (24 Dec 2026)
+
+Set before the extension is read. The long A9c run at α 270 (152–302 c/U) ended unsettled by the settled rule: its
+last three 25-c/U changes are −1.04, +0.24 and +0.64 % (calculated from its every-step record; the scripted
+`long_runs.py` verdict follows with the rest of the long runs). Its drag sheds at St 0.70 (standard deviation 31 % of
+its mean over 202–302 c/U), and the 25-c/U means carry a modulation of about ±0.6 % about their 100-c/U mean (0.16517).
+A run that keeps such a modulation meets the 0.5 % rule only by chance, so a longer run under that rule alone would be
+optional stopping.
+- **The run:** `stage2/runs/_relaxA9cLx_a270_tex0_n10`, the same settings from the 302-c/U fields, 302–402 c/U
+  (Unity job 3691669, about 25 h on 32 ranks).
+- **Rule (a departure from the settled rule, stated):** the α-270 value is the step-weighted mean Cd over 202–402 c/U,
+  given with the batch standard error of its eight 25-c/U blocks. The settled rule is still applied to the joined
+  record and reported. If the eight block means show a trend (the 95 % interval of a straight-line slope through them
+  excludes zero), the value is given with that trend and no verdict.
+
 ## Open points
 - **Numerical or physical, directly.** Restart (0) gave neither of its outcomes (lag-1 0.839–0.917; Restart
   results). "Numerical" rests on these (inferred):
