@@ -193,3 +193,40 @@ but one also pass the window screen of `../2026-12-16` (first pressure residual 
     oscillation (St 0.06)". The drag keeps shedding, and the half step adds a slow lift oscillation;
   - "A 10 µm check is needed before any texture level is quoted" (done: not converged);
   - the status table's "flow-state switch between t 0.025 and 0.05 mm".
+
+## The rough wall at the small steps (S2j, 24 Dec 2026)
+
+S2j (`cfd/stage2/queues/S2j_wf_smallstep.txt`) ran Ks 0 and 400 on the medium wf mesh at maxCo 1.25 and 0.625, at
+α 90 and 180. The runs ended on 24 Dec 2026 and took 1.4–5.6 h each on 8 ranks. `b2_effects.py` writes
+`out/b2_wf_step.csv` (calculated; means over 50–150 c/U).
+
+| α | maxCo | Ks-400 change in Cd | Ks-400 change in Cl |
+|---|---|---|---|
+| 90 | 5 | +44.40 % | +64.14 % |
+| 90 | 2.5 | +45.43 % | +67.01 % |
+| 90 | 1.25 | +46.59 % | +70.26 % |
+| 90 | 0.625 | +48.11 % | +75.71 % |
+| 180 | 5 | +5.81 % | −6.36 % |
+| 180 | 2.5 | +5.50 % | −7.31 % |
+| 180 | 1.25 | +5.74 % | −8.25 % |
+| 180 | 0.625 | +6.28 % | −8.94 % |
+
+**By S2j's rule** (set before the runs): a change stands if it keeps its sign at maxCo 2.5, 1.25 and 0.625 and moves by
+at most 5 points over the last halving; every record must pass the clean test over its last 10 c/U.
+- **All eight new records are clean,** and every change keeps its sign.
+- **The drag changes stand:** +48.1 % at α 90 and +6.3 % at α 180 at maxCo 0.625, after +1.5 and +0.5 points over the
+  last halving.
+- **The α-180 lift change stands:** −8.9 %, after −0.7 points.
+- **The α-90 lift change does not:** it moves +5.5 points over the last halving (+70.3 to +75.7 %), so it is given with
+  that band.
+- **No observed order** (calculated): at α 90 the drag change grows by 1.0, 1.2 and 1.5 points over the three
+  halvings, so the steps do not shrink. The smooth (Ks 0) drag falls by 1.2, 1.2 and 1.6 % per halving (0.1955,
+  0.1932, 0.1909, 0.1879).
+
+**The rough wall against the texture** (inferred): the rough wall's edge-on drag change holds at the small steps (+44
+to +48 %), while the resolved texture's does not (+12 to +94 %; above).
+
+**The smooth section at maxCo 0.625, coarse mesh** (`cfd/section2d/queues/priority9_mesh0625.txt`; interim). The coarse
+mesh gives Cd 0.21534 at α 90 and 0.91036 at α 180 (`section_polars.csv`). The three-mesh reading waits for the fine
+runs and, at α 180, for each mesh's B restart; the coarse one, `section2d/runs/_relaxBL_a180_coarse_Co0p625` (Unity
+job 3711995), runs from 150 to 300 c/U, as the medium mesh's.

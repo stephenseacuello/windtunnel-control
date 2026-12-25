@@ -26,6 +26,9 @@ Writes cfd/analysis/2026-12-06/out/:
                         lag-1, healthy), the window screen (window_record: first-residual median and share above 0.1,
                         sigma_w, clean), the drag spectrum's peak St_cd and the change in each 25-c/U block
                         (dCd_b1-b4, 50-75 ... 125-150 c/U)
+  b2_wf_step.csv        added 24 Dec 2026 (S2j): the rough wall (medium wf mesh) at maxCo 5, 2.5, 1.25 and 0.625, alpha 90
+                        and 180: Cd and Cl at Ks 0 and 400, the Ks-400 changes, and the clean test over each run's last
+                        10 c/U (clean_last)
   b2_tex_levels.csv also carries, at alpha 270 on the 20 um wall (24 Dec 2026), the change against the A9c smooth
                         reference's whole-cycle mean (Cd0_A9c, dCd_A9c_pct), its range with the reference moved by the
                         two stated A9c differences (dCd_A9c_lo, _hi; not a bound) and the equivalent-Ks flag against
@@ -196,6 +199,32 @@ def window_record(run_dir):
                                            and J.sigma_white(cd[w], fs) < J.CLEAN_SW)))
 
 
+def clean_last(run_dir, span=10.0):
+    """The clean test of cfd/analysis/2026-12-16 over a run's last `span` c/U: first-pressure-solve residuals sampled
+    from 40 pieces of the log from the byte where that stretch starts (median < 0.01, under 5 % above 0.1) and sigma_w
+    of the Cd samples (< 0.002). '' when the run folder or its log is not on this machine."""
+    import json
+    import sys
+    run_dir = Path(run_dir)
+    lg = run_dir / "log.pimpleFoam"
+    if not (run_dir / "case.json").exists() or not lg.exists():
+        return ""
+    sys.path.insert(0, str(REPO / "cfd/post"))
+    sys.path.insert(0, str(REPO / "cfd/analysis/2026-12-16/src"))
+    import section_summary as S
+    import jump_diagnosis as J
+    P = json.loads((run_dir / "case.json").read_text())
+    tc, nend = P["convTime"], float(P["nConv"])
+    names, fc = S.read_table(run_dir / "postProcessing" / "forceCoeffs1", "coefficient.dat")
+    t, cd = fc[:, 0], fc[:, {n: i for i, n in enumerate(names)}["Cd"]]
+    w = t / tc > nend - span
+    res = J.sample_log(lg, byte_frac_at(lg, (nend - span) * tc))
+    if not res.size:
+        return ""
+    sw = J.sigma_white(cd[w], tc / float(np.median(np.diff(t[w]))))
+    return bool(np.median(res) < J.CLEAN_MED and np.mean(res > J.R_HIGH) < J.CLEAN_FRAC and sw < J.CLEAN_SW)
+
+
 def healthy(jump_ratio, cd_std, cd_mean):
     """Healthy drag record: steady (Cd_std < 1 % of Cd) or smooth between samples; unknown ('') counts as healthy."""
     return jump_ratio == "" or cd_std < 0.01 * abs(cd_mean) or jump_ratio < JUMP_MAX
@@ -323,6 +352,33 @@ def main():
                   f"{rec['Cd0_A9c']:.6f}: {rec['dCd_A9c_pct']:+.2f} % (range {rec['dCd_A9c_lo']:+.2f} to "
                   f"{rec['dCd_A9c_hi']:+.2f} %; {rec['Ks_flag_A9c']}); against the noisy {rec['Cd0']:.5f}: "
                   f"{rec['dCd_pct']:+.2f} %")
+
+    # ------------------------------------------------------------ rough wall at the small steps (S2j, 24 Dec 2026)
+    # Ks 0 and 400 on the medium wf mesh at maxCo 5, 2.5, 1.25 and 0.625; the Ks-400 changes; the clean test of
+    # cfd/analysis/2026-12-16 over each run's last 10 c/U (S2j's rule, cfd/stage2/queues/S2j_wf_smallstep.txt)
+    wfs = []
+    for a in (90.0, 180.0):
+        for co, tag in ((5.0, ""), (2.5, "_Co2.5n2"), (1.25, "_Co1.25n2"), (0.625, "_Co0.625n2")):
+            n0, n4 = f"a{a:05.1f}_U23.0_SST_wf_Ks0_Tu1.0{tag}", f"a{a:05.1f}_U23.0_SST_wf_Ks400_Tu1.0{tag}"
+            if n0 not in st2 or n4 not in st2:
+                continue
+            b, r = st2[n0], st2[n4]
+            c0, c4 = clean_last(REPO / "cfd/stage2/runs" / n0), clean_last(REPO / "cfd/stage2/runs" / n4)
+            wfs.append(dict(alpha=a, maxCo=co, case0=n0, case=n4, Cd0=f(b["Cd_mean"]), Cd=f(r["Cd_mean"]),
+                            dCd_pct=pct(f(r["Cd_mean"]), f(b["Cd_mean"])), Cl0=f(b["Cl_mean"]), Cl=f(r["Cl_mean"]),
+                            dCl=f(r["Cl_mean"]) - f(b["Cl_mean"]), dCl_pct=pct(f(r["Cl_mean"]), f(b["Cl_mean"])),
+                            clean0=c0, clean=c4))
+    write("b2_wf_step.csv", wfs, ["alpha", "maxCo", "case0", "case", "Cd0", "Cd", "dCd_pct", "Cl0", "Cl", "dCl", "dCl_pct",
+                                  "clean0", "clean"])
+    for a in (90.0, 180.0):
+        rr = [x for x in wfs if x["alpha"] == a]
+        if len(rr) >= 2 and rr[-1]["maxCo"] == 0.625 and rr[-2]["maxCo"] == 1.25:
+            dd, dl = rr[-1]["dCd_pct"] - rr[-2]["dCd_pct"], rr[-1]["dCl_pct"] - rr[-2]["dCl_pct"]
+            signs = all(np.sign(x["dCd_pct"]) == np.sign(rr[0]["dCd_pct"]) for x in rr) and \
+                all(np.sign(x["dCl_pct"]) == np.sign(rr[0]["dCl_pct"]) for x in rr)
+            print(f"rough wall alpha {a:.0f}, Ks-400 change by maxCo " + ", ".join(f"{x['maxCo']:g}: Cd {x['dCd_pct']:+.2f} % "
+                  f"Cl {x['dCl_pct']:+.2f} %" for x in rr) + f"; last halving Cd {dd:+.2f}, Cl {dl:+.2f} points; signs "
+                  f"{'kept' if signs else 'change'}; clean " + str(all(x['clean0'] is True and x['clean'] is True for x in rr if x['maxCo'] <= 1.25)))
 
     # ------------------------------------------------------------ texture convergence: wall spacing and step (24 Dec 2026)
     conv = []

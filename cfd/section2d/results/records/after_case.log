@@ -693,3 +693,13 @@
 [render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2/fields)
 [record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_medium_Tu1.0_Co0.3125n2 : 3.86 MB, 42 files
 
+=== 2026-12-24 21:05:36 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/runs/a090.0_U23.0_SST_coarse_Tu1.0_Co0.625n2
+[record] a090.0_U23.0_SST_coarse_Tu1.0_Co0.625n2 (section, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_coarse_Tu1.0_Co0.625n2
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_coarse_Tu1.0_Co0.625n2/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a090.0_U23.0_SST_coarse_Tu1.0_Co0.625n2 : 3.99 MB, 42 files
+
+=== 2026-12-24 21:06:05 after_case /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/runs/a180.0_U23.0_SST_coarse_Tu1.0_Co0.625n2
+[record] a180.0_U23.0_SST_coarse_Tu1.0_Co0.625n2 (section, finished) -> /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_coarse_Tu1.0_Co0.625n2
+[render] pvbatch render_fields.py (/Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_coarse_Tu1.0_Co0.625n2/fields)
+[record] /Users/stepheneacuello/Projects/windtunnel-control/cfd/section2d/results/records/a180.0_U23.0_SST_coarse_Tu1.0_Co0.625n2 : 3.58 MB, 42 files
+
